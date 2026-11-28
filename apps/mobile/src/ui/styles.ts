@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+import { fonted } from './fonts'
 import { densified, scaled, type Density } from './scaleStyles'
 import { SIZE, withAlpha, type Theme } from './theme'
 
@@ -86,7 +87,7 @@ function createStyles({ colors }: Theme) {
     smallActionText: { fontSize: 14, fontWeight: '500', color: colors.accent },
     smallActionDanger: { fontSize: 14, fontWeight: '500', color: colors.danger },
     // A card of rows that are tapped, as the settings of a system are: a line each, with a thin line between.
-    menuCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: SIZE.radius, marginTop: 4, overflow: 'hidden' },
+    menuCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: SIZE.card, marginTop: 4, overflow: 'hidden' },
     menuRow: { minHeight: SIZE.target, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
     menuRowLast: { borderBottomWidth: 0 },
     menuText: { flex: 1, fontSize: 16, color: colors.text },
@@ -124,7 +125,7 @@ function createStyles({ colors }: Theme) {
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
-      borderRadius: 999,
+      borderRadius: SIZE.radius,
       paddingHorizontal: 16,
       justifyContent: 'center'
     },
@@ -186,7 +187,7 @@ function createStyles({ colors }: Theme) {
     // Who a message is from.
     markRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
     senderRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: SIZE.gap },
-    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+    avatar: { width: 40, height: 40, borderRadius: SIZE.avatar, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     avatarText: { color: '#ffffff', fontSize: 18, fontWeight: '700' },
     senderName: { fontSize: 16, fontWeight: '600', color: colors.text },
     senderAddress: { fontSize: 13, color: colors.muted },
@@ -194,13 +195,13 @@ function createStyles({ colors }: Theme) {
     // A question that has to be answered, and a choice of what to do.
     backdrop: { flex: 1, backgroundColor: '#00000099', justifyContent: 'center', padding: 24 },
     sheetBackdrop: { flex: 1, backgroundColor: '#00000099', justifyContent: 'flex-end' },
-    dialog: { backgroundColor: colors.surface, borderRadius: 12, padding: 16, gap: 8 },
+    dialog: { backgroundColor: colors.surface, borderRadius: SIZE.card, padding: 16, gap: 8 },
     dialogTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
     mono: { fontFamily: 'monospace', fontSize: 13, color: colors.text },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: SIZE.sheet,
+      borderTopRightRadius: SIZE.sheet,
       paddingHorizontal: 8,
       paddingTop: 8,
       paddingBottom: 24
@@ -257,7 +258,7 @@ function createStyles({ colors }: Theme) {
     // The people suggested under an address field, as one block that belongs to the field above it.
     // The tags of a message as small marks under its subject, and the sheet that sets them.
     tagRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
-    tagChip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 140 },
+    tagChip: { borderRadius: SIZE.tag, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 140 },
     tagChipText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
     tagList: { maxHeight: 280 },
     tagSheetRow: { minHeight: SIZE.target, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
@@ -349,7 +350,7 @@ function createStyles({ colors }: Theme) {
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: SIZE.radius,
+      borderRadius: SIZE.card,
       paddingHorizontal: 12,
       marginTop: 4
     },
@@ -368,11 +369,11 @@ function createStyles({ colors }: Theme) {
     fingerprint: { fontFamily: 'monospace', fontSize: 13, lineHeight: 19, color: colors.text, marginTop: 2 },
     fieldLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase', marginTop: 10 },
     keyCard: { gap: 2, paddingVertical: 12 },
-    tag: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.accentSoft, marginTop: 6 },
+    tag: { alignSelf: 'flex-start', borderRadius: SIZE.tag, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.accentSoft, marginTop: 6 },
     tagText: { fontSize: 12, fontWeight: '600', color: colors.accent },
-    tagDanger: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.dangerSoft, marginTop: 6 },
+    tagDanger: { alignSelf: 'flex-start', borderRadius: SIZE.tag, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.dangerSoft, marginTop: 6 },
     tagDangerText: { fontSize: 12, fontWeight: '600', color: colors.danger },
-    tagWarning: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: withAlpha(colors.warning, 0.12), marginTop: 6 },
+    tagWarning: { alignSelf: 'flex-start', borderRadius: SIZE.tag, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: withAlpha(colors.warning, 0.12), marginTop: 6 },
     tagWarningText: { fontSize: 12, fontWeight: '600', color: colors.warning },
     timeInput: { width: 90, textAlign: 'center', minHeight: 40, paddingVertical: 6 },
     attachments: { marginTop: SIZE.gap, marginBottom: 24 },
@@ -391,10 +392,10 @@ const cache = new Map<string, Styles>()
 
 /** The styles of a theme at a scale, made once: a theme is a constant, and a style sheet is not made on every render. */
 export function stylesFor(theme: Theme, factor: number = 1, density: Density = 'cozy'): Styles {
-  const key = `${theme.scheme}:${theme.colors.accent}:${factor}:${density}`
+  const key = `${theme.scheme}:${theme.style}:${factor}:${density}`
   let styles = cache.get(key)
   if (!styles) {
-    styles = densified(scaled(createStyles(theme), factor), density) as Styles
+    styles = densified(scaled(fonted(createStyles(theme)), factor), density) as Styles
     cache.set(key, styles)
   }
   return styles

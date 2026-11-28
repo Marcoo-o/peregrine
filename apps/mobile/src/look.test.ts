@@ -4,11 +4,11 @@ import { appHarness } from './testing/appHarness'
 import { migratedDatabase } from './testing/testDb'
 import { DENSE_STYLES, DENSITY_FACTOR, densified } from './ui/scaleStyles'
 import { shortDate } from './ui/shortDate'
-import { ACCENTS, themeFor, type AccentName } from './ui/theme'
+import { STYLE_LABELS, STYLES, themeFor, type StyleName } from './ui/theme'
 
 afterEach(() => look.set(DEFAULT_LOOK))
 
-describe('the accents', () => {
+describe('the colour worlds', () => {
   /** The relative luminance of a `#rrggbb` colour, as WCAG defines it. */
   const luminance = (hex: string): number => {
     const [r, g, b] = [1, 3, 5].map((start) => {
@@ -22,23 +22,29 @@ describe('the accents', () => {
     return (light + 0.05) / (dark + 0.05)
   }
 
-  for (const accent of Object.keys(ACCENTS) as AccentName[]) {
+  for (const style of STYLES) {
     for (const scheme of ['light', 'dark'] as const) {
-      it(`${accent} can be read as text on the pages of the ${scheme} scheme, and what is written on it can be read`, () => {
-        const { colors } = themeFor(scheme, accent)
+      it(`${style} can be read as text on the pages of the ${scheme} scheme, and what is written on it can be read`, () => {
+        const { colors } = themeFor(scheme, style)
         expect(contrast(colors.accent, colors.background)).toBeGreaterThanOrEqual(4.5)
         expect(contrast(colors.accent, colors.surface)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(colors.accent, colors.accentSoft)).toBeGreaterThanOrEqual(4.5)
         expect(contrast(colors.onAccent, colors.accent)).toBeGreaterThanOrEqual(4.5)
       })
     }
   }
 
-  it('is blue unless one was chosen, and a theme is made once for a scheme and an accent', () => {
-    expect(themeFor('light').colors.accent).toBe(ACCENTS.blue.light)
-    expect(themeFor('dark', 'teal').colors.accent).toBe(ACCENTS.teal.dark)
-    expect(themeFor('light', 'rose')).toBe(themeFor('light', 'rose'))
-    expect(themeFor('light', 'rose')).not.toBe(themeFor('light', 'blue'))
-    expect(themeFor('light', 'nonsense' as AccentName).colors.accent).toBe(ACCENTS.blue.light)
+  it('is Lagune unless one was chosen, and a theme is made once for a scheme and a world', () => {
+    expect(themeFor('light').style).toBe('lagune')
+    expect(themeFor('dark', 'waldlicht').style).toBe('waldlicht')
+    expect(themeFor('light', 'beerenglut')).toBe(themeFor('light', 'beerenglut'))
+    expect(themeFor('light', 'beerenglut')).not.toBe(themeFor('light', 'wiese'))
+    expect(themeFor('light', 'nonsense' as StyleName).style).toBe('lagune')
+  })
+
+  it('has six worlds, each with a name', () => {
+    expect(STYLES).toHaveLength(6)
+    for (const style of STYLES) expect(STYLE_LABELS[style].length).toBeGreaterThan(0)
   })
 })
 
@@ -93,17 +99,26 @@ describe('the look that is kept', () => {
   it('is the default when nothing was stored, and what was stored after, part by part', async () => {
     const { db } = await migratedDatabase()
     expect(await loadLook(db)).toEqual(DEFAULT_LOOK)
-    await saveLook(db, { accent: 'purple' })
+    await saveLook(db, { style: 'nebel' })
     await saveLook(db, { density: 'compact' })
-    expect(await loadLook(db)).toEqual({ accent: 'purple', dateFormat: 'relative', density: 'compact' })
+    expect(await loadLook(db)).toEqual({ style: 'nebel', dateFormat: 'relative', density: 'compact', groupByTime: true })
   })
 
   it('takes the default for each part that is not a choice, and for what is not JSON', async () => {
     const { db } = await migratedDatabase()
-    await db.run("INSERT INTO settings (name, value) VALUES ('look', ?)", JSON.stringify({ accent: 'neon', dateFormat: 'iso', density: 'huge' }))
-    expect(await loadLook(db)).toEqual({ accent: 'blue', dateFormat: 'iso', density: 'cozy' })
+    await db.run("INSERT INTO settings (name, value) VALUES ('look', ?)", JSON.stringify({ accent: 'blue', style: 'neon', dateFormat: 'iso', density: 'huge', groupByTime: 'yes' }))
+    expect(await loadLook(db)).toEqual({ style: 'lagune', dateFormat: 'iso', density: 'cozy', groupByTime: true })
     await db.run("UPDATE settings SET value = 'not json' WHERE name = 'look'")
     expect(await loadLook(db)).toEqual(DEFAULT_LOOK)
+  })
+
+  it('keeps whether the lists are divided by time, which is the case until it is switched off', async () => {
+    const { db } = await migratedDatabase()
+    expect((await loadLook(db)).groupByTime).toBe(true)
+    await saveLook(db, { groupByTime: false })
+    expect((await loadLook(db)).groupByTime).toBe(false)
+    await db.run("UPDATE settings SET value = ? WHERE name = 'look'", JSON.stringify({ groupByTime: 'no' }))
+    expect((await loadLook(db)).groupByTime).toBe(true)
   })
 
   it('has words for every choice, and tells those who watch it when it changes and not when it does not', () => {
@@ -111,8 +126,8 @@ describe('the look that is kept', () => {
     expect(DENSITIES.map((choice) => choice.density)).toEqual(['comfortable', 'cozy', 'compact'])
     let told = 0
     const stop = look.subscribe(() => told++)
-    look.set({ ...DEFAULT_LOOK, accent: 'teal' })
-    look.set({ ...DEFAULT_LOOK, accent: 'teal' })
+    look.set({ ...DEFAULT_LOOK, style: 'wiese' })
+    look.set({ ...DEFAULT_LOOK, style: 'wiese' })
     look.set(DEFAULT_LOOK)
     stop()
     expect(told).toBe(2)
@@ -120,10 +135,10 @@ describe('the look that is kept', () => {
 
   it('is set from the settings at once, and comes back over a start', async () => {
     const t = await appHarness()
-    await t.app.settings.setLook({ accent: 'rose', dateFormat: 'iso' })
-    expect(look.current).toEqual({ accent: 'rose', dateFormat: 'iso', density: 'cozy' })
+    await t.app.settings.setLook({ style: 'beerenglut', dateFormat: 'iso' })
+    expect(look.current).toEqual({ style: 'beerenglut', dateFormat: 'iso', density: 'cozy', groupByTime: true })
     look.set(DEFAULT_LOOK)
     await t.app.start()
-    expect(look.current).toEqual({ accent: 'rose', dateFormat: 'iso', density: 'cozy' })
+    expect(look.current).toEqual({ style: 'beerenglut', dateFormat: 'iso', density: 'cozy', groupByTime: true })
   })
 })

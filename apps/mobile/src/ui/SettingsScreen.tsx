@@ -4,7 +4,7 @@ import type { SettingsPage, SettingsState } from '../app/screens'
 import { delayLabel, LOCK_DELAYS } from '../lock'
 import { hasQuietHours, INTERVAL_CHOICES, UNDO_CHOICES } from '../settings'
 import { APPEARANCE_CHOICES, appearance, DATE_FORMATS, DENSITIES, FONT_SCALES, fontScale, look, type AppearanceMode, type FontScale, type Look } from '../appearance'
-import { ACCENTS, type AccentName } from './theme'
+import { STYLE_LABELS, STYLE_PREVIEW, STYLES } from './theme'
 import type { SafetySettings } from '../safety'
 import { useSafety } from './safety'
 import { useSort } from './sort'
@@ -104,10 +104,10 @@ export function SettingsScreen(props: {
           ))}
         </View>
 
-        <Text style={styles.section}>{t('Akzentfarbe')}</Text>
+        <Text style={styles.section}>{t('Farbwelt')}</Text>
         <View style={styles.actions}>
-          {(Object.keys(ACCENTS) as AccentName[]).map((accent) => (
-            <Chip key={accent} label={t(ACCENTS[accent].label)} dot={ACCENTS[accent].light} active={look.current.accent === accent} onPress={() => props.onLook({ accent })} />
+          {STYLES.map((style) => (
+            <Chip key={style} label={t(STYLE_LABELS[style])} dot={STYLE_PREVIEW[style]} active={look.current.style === style} onPress={() => props.onLook({ style })} />
           ))}
         </View>
 
