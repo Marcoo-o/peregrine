@@ -23,6 +23,7 @@ import type { Navigator } from './Navigator'
 import type { SettingsPage } from './screens'
 import type { Services } from './services'
 import type { AppStore } from './store'
+import { photos } from '../ui/photos'
 import { language, msg, saveLanguageChoice, t } from '../i18n'
 
 const NOT_ALLOWED =
@@ -96,6 +97,8 @@ export class SettingsController {
       return
     }
     await saveListSettings(db, { deviceContacts: on })
+    // The lists ask for the pictures again, which they now may or may not have.
+    photos.reset()
     await this.show()
   }
 

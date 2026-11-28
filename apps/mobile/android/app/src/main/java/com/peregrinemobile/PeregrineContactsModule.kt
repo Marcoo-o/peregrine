@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -99,7 +100,46 @@ class PeregrineContactsModule(context: ReactApplicationContext) : ReactContextBa
       .start()
   }
 
+  /**
+   * The small picture of each person among [addresses] who has one in the address book, as an address (lower case) and the URI of the picture.
+   * Only the pictures of the people asked about leave it; nobody without a picture is in the answer.
+   */
+  @ReactMethod
+  fun photos(addresses: ReadableArray, promise: Promise) {
+    val wanted = (0 until addresses.size()).mapNotNull { addresses.getString(it)?.trim()?.lowercase() }.filter { it.isNotEmpty() }.distinct()
+    if (!isPermitted() || wanted.isEmpty()) {
+      promise.resolve(Arguments.createMap())
+      return
+    }
+    Thread {
+        try {
+          val found = Arguments.createMap()
+          val email = ContactsContract.CommonDataKinds.Email
+          // A statement takes a limited number of values, so the addresses go in turns.
+          for (chunk in wanted.chunked(CHUNK)) {
+            val marks = chunk.joinToString(",") { "?" }
+            reactApplicationContext.contentResolver
+              .query(email.CONTENT_URI, arrayOf(email.ADDRESS, email.PHOTO_THUMBNAIL_URI), "LOWER(${email.ADDRESS}) IN ($marks)", chunk.toTypedArray(), null)
+              ?.use { cursor ->
+                while (cursor.moveToNext()) {
+                  val address = cursor.getString(0)?.trim()?.lowercase() ?: continue
+                  val photo = cursor.getString(1) ?: continue
+                  found.putString(address, photo)
+                }
+              }
+          }
+          promise.resolve(found)
+        } catch (e: SecurityException) {
+          promise.resolve(Arguments.createMap())
+        } catch (e: RuntimeException) {
+          promise.reject("E_CONTACTS", e.message ?: "The pictures could not be read", e)
+        }
+      }
+      .start()
+  }
+
   private companion object {
     const val REQUEST_CODE = 4712
+    const val CHUNK = 50
   }
 }

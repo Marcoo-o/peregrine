@@ -5,6 +5,7 @@ export interface NativeContacts {
   permitted(): Promise<boolean>
   ensurePermission(): Promise<boolean>
   search(typed: string, limit: number): Promise<{ name: string; address: string }[]>
+  photos(addresses: string[]): Promise<Record<string, string>>
 }
 
 /** The address book of the device, through the native module. */
@@ -23,5 +24,10 @@ export class RnContacts implements DeviceContacts {
     if (typed.trim() === '') return []
     const found = await this.native.search(typed, limit)
     return found.map(({ name, address }) => ({ name, address }))
+  }
+
+  async photos(addresses: string[]): Promise<Record<string, string>> {
+    if (addresses.length === 0) return {}
+    return this.native.photos(addresses)
   }
 }

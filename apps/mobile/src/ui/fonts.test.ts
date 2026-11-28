@@ -36,6 +36,6 @@ describe('the typeface', () => {
   it('is shipped as the files Android looks for, with its licence', () => {
     const fonts = join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'fonts')
     for (const family of Object.values(FONT)) expect(existsSync(join(fonts, `${family}.ttf`))).toBe(true)
-    expect(existsSync(join(fonts, 'OFL-Bricolage-Grotesque.txt'))).toBe(true)
+    expect(existsSync(join(fonts, 'ofl-bricolage-grotesque.txt'))).toBe(true)
   })
 })

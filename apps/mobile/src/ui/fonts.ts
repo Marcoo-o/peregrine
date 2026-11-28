@@ -3,10 +3,10 @@
  * a font by the name of its file, and a weight by a family of its own, so each of the four weights is one family. Apart from the styles and the platform so that it can be tested.
  */
 export const FONT = {
-  regular: 'Bricolage-Regular',
-  semibold: 'Bricolage-SemiBold',
-  bold: 'Bricolage-Bold',
-  extrabold: 'Bricolage-ExtraBold'
+  regular: 'bricolage-regular',
+  semibold: 'bricolage-semibold',
+  bold: 'bricolage-bold',
+  extrabold: 'bricolage-extrabold'
 } as const
 
 /** The family for what a style asks of the weight: what is not asked is regular, and what is between the weights we have goes to the nearer one. */

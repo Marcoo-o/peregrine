@@ -266,9 +266,16 @@ export class FakeContacts implements DeviceContacts {
   /** What the user answers when asked for the permission. */
   answer = true
   asked = 0
+  /** The picture of those who have one, by address in lower case. */
+  pictures: Record<string, string> = {}
 
   async permitted(): Promise<boolean> {
     return this.allowed
+  }
+
+  async photos(addresses: string[]): Promise<Record<string, string>> {
+    if (!this.allowed) return {}
+    return Object.fromEntries(addresses.filter((address) => this.pictures[address.toLowerCase()]).map((address) => [address.toLowerCase(), this.pictures[address.toLowerCase()]]))
   }
 
   async ensurePermission(): Promise<boolean> {
