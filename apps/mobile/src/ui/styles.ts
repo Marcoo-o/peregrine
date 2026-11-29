@@ -79,6 +79,8 @@ function createStyles({ colors }: Theme) {
     attachName: { fontSize: 15, fontWeight: '600', color: colors.text },
     attachMeta: { fontSize: 13, color: colors.muted, marginTop: 1 },
     // The sheet for the protection: a margin round everything in it, and a box for each address that has no key.
+    // What is in a sheet and is not a row (a title, a note) is held in from the edge as far as the rows are.
+    sheetMargin: { paddingHorizontal: 16 },
     protectSheet: { paddingHorizontal: 16, paddingTop: 12, gap: 4 },
     keyBox: { borderRadius: SIZE.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 8, marginTop: 12 },
     heroMark: { width: 52, height: 52, borderRadius: SIZE.card, alignItems: 'center', justifyContent: 'center' },

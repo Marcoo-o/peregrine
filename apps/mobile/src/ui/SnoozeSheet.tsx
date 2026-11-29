@@ -38,7 +38,7 @@ export function SnoozeSheet(props: {
       <Pressable style={styles.sheetBackdrop} onPress={close}>
         {/* A tap inside the sheet is not a tap beside it. */}
         <Pressable style={[styles.sheet, { paddingBottom: 24 + bottom }]} onPress={() => undefined}>
-          <Text accessibilityRole="header" style={styles.dialogTitle}>
+          <Text accessibilityRole="header" style={[styles.dialogTitle, styles.sheetMargin, { paddingTop: 12, paddingBottom: 8 }]}>
             {props.title ?? t('Später erinnern')}
           </Text>
           {options.map((option) => (
@@ -55,13 +55,15 @@ export function SnoozeSheet(props: {
             </Pressable>
           ))}
           {custom ? (
-            <CustomSnooze onChoose={choose} />
+            <View style={styles.sheetMargin}>
+              <CustomSnooze onChoose={choose} />
+            </View>
           ) : (
             <Pressable accessibilityRole="button" style={styles.tagSheetRow} onPress={() => setCustom(true)}>
               <Text style={styles.sheetText}>{t('Eigener Zeitpunkt …')}</Text>
             </Pressable>
           )}
-          <Text style={styles.hint}>{props.note ?? t('Gilt nur hier: auf anderen Geräten bleibt die Nachricht im Posteingang.')}</Text>
+          <Text style={[styles.hint, styles.sheetMargin, { marginTop: 8 }]}>{props.note ?? t('Gilt nur hier: auf anderen Geräten bleibt die Nachricht im Posteingang.')}</Text>
         </Pressable>
       </Pressable>
       </KeyboardAvoidingView>
