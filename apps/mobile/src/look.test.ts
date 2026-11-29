@@ -38,7 +38,7 @@ describe('the colour worlds', () => {
     expect(themeFor('light').style).toBe('lagune')
     expect(themeFor('dark', 'waldlicht').style).toBe('waldlicht')
     expect(themeFor('light', 'beerenglut')).toBe(themeFor('light', 'beerenglut'))
-    expect(themeFor('light', 'beerenglut')).not.toBe(themeFor('light', 'wiese'))
+    expect(themeFor('light', 'beerenglut')).not.toBe(themeFor('light', 'tinte'))
     expect(themeFor('light', 'nonsense' as StyleName).style).toBe('lagune')
   })
 
@@ -104,6 +104,12 @@ describe('the look that is kept', () => {
     expect(await loadLook(db)).toEqual({ style: 'nebel', dateFormat: 'relative', density: 'compact', groupByTime: true })
   })
 
+  it('gives the ink to whoever had chosen the meadow, which was taken out', async () => {
+    const { db } = await migratedDatabase()
+    await db.run("INSERT INTO settings (name, value) VALUES ('look', ?)", JSON.stringify({ style: 'wiese', dateFormat: 'short', density: 'cozy', groupByTime: false }))
+    expect(await loadLook(db)).toEqual({ style: 'tinte', dateFormat: 'short', density: 'cozy', groupByTime: false })
+  })
+
   it('takes the default for each part that is not a choice, and for what is not JSON', async () => {
     const { db } = await migratedDatabase()
     await db.run("INSERT INTO settings (name, value) VALUES ('look', ?)", JSON.stringify({ accent: 'blue', style: 'neon', dateFormat: 'iso', density: 'huge', groupByTime: 'yes' }))
@@ -126,8 +132,8 @@ describe('the look that is kept', () => {
     expect(DENSITIES.map((choice) => choice.density)).toEqual(['comfortable', 'cozy', 'compact'])
     let told = 0
     const stop = look.subscribe(() => told++)
-    look.set({ ...DEFAULT_LOOK, style: 'wiese' })
-    look.set({ ...DEFAULT_LOOK, style: 'wiese' })
+    look.set({ ...DEFAULT_LOOK, style: 'tinte' })
+    look.set({ ...DEFAULT_LOOK, style: 'tinte' })
     look.set(DEFAULT_LOOK)
     stop()
     expect(told).toBe(2)

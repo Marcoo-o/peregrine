@@ -809,7 +809,6 @@
   "Nebel": "Mist",
   "Ohne Datum": "No date",
   "Waldlicht": "Forest light",
-  "Wiese": "Meadow",
   "Aktionen": "Actions",
   "Aktionsleiste anpassen": "Change the action bar",
   "Allen": "All",
@@ -877,5 +876,6 @@
   "Ansicht": "View",
   "Nach Zeit gruppieren": "Group by time",
   "Heute, Gestern, Diese Woche, Dieser Monat": "Today, Yesterday, This week, This month",
-  "Suchen in {name}": "Search in {name}"
+  "Suchen in {name}": "Search in {name}",
+  "Tinte": "Ink"
 }

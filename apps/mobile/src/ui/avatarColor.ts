@@ -6,7 +6,7 @@ import type { StyleName } from './theme'
  */
 export const STYLE_AVATARS: Record<StyleName, { hue: number; span: number; saturation: number }> = {
   lagune: { hue: 170, span: 40, saturation: 45 },
-  wiese: { hue: 85, span: 50, saturation: 45 },
+  tinte: { hue: 215, span: 40, saturation: 35 },
   beerenglut: { hue: 335, span: 40, saturation: 50 },
   abendhimmel: { hue: 215, span: 40, saturation: 50 },
   nebel: { hue: 190, span: 30, saturation: 25 },
