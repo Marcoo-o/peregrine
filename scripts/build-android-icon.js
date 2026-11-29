@@ -1,5 +1,5 @@
 /**
- * Builds the launcher icon of the Android app from the falcon of the desktop's icon.
+ * Builds the launcher icon of the Android app from the seal of the desktop's icon.
  *
  * The sources are two SVG layers in apps/mobile/android/icon/ (foreground.svg, monochrome.svg) and the gradient of
  * resources/icon.svg as the background. From them it writes
@@ -21,7 +21,7 @@ const { app, BrowserWindow } = require('electron')
 const ICON = path.join(__dirname, '..', 'apps', 'mobile', 'android', 'icon')
 const RES = path.join(__dirname, '..', 'apps', 'mobile', 'android', 'app', 'src', 'main', 'res')
 /** The gradient of resources/icon.svg, from the top down. */
-const GRADIENT = ['#a78bfa', '#5b21b6']
+const GRADIENT = ['#ffefe0', '#ffc6a4']
 /** The edge of the picture of a legacy icon, by density. */
 const DENSITIES = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 }
 /** An adaptive icon is 108 units; what any launcher shows of it is the middle 72, and the safe zone is the middle 66. */
@@ -85,7 +85,7 @@ ${lines.join('\n')}
 }
 
 const backgroundVector = `<?xml version="1.0" encoding="utf-8"?>
-<!-- The background of the launcher icon: the violet gradient of the desktop's icon. ${NOTICE} -->
+<!-- The background of the launcher icon: the apricot gradient of the desktop's icon. ${NOTICE} -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -117,7 +117,7 @@ const adaptiveIcon = `<?xml version="1.0" encoding="utf-8"?>
 </adaptive-icon>
 `
 
-/** The picture of the icon as an SVG: the gradient and the falcon, cut to a shape out of the middle of the 108 units. */
+/** The picture of the icon as an SVG: the gradient and the seal, cut to a shape out of the middle of the 108 units. */
 function picture(foregroundInner, shape, size) {
   const { from, size: edge } = VISIBLE
   const clip =
@@ -160,7 +160,7 @@ app.on('ready', async () => {
   const monochrome = fs.readFileSync(path.join(ICON, 'monochrome.svg'), 'utf8')
 
   write(path.join(RES, 'drawable', 'ic_launcher_background.xml'), backgroundVector)
-  write(path.join(RES, 'drawable', 'ic_launcher_foreground.xml'), vectorOf(foreground, 'The foreground of the launcher icon: the falcon'))
+  write(path.join(RES, 'drawable', 'ic_launcher_foreground.xml'), vectorOf(foreground, 'The foreground of the launcher icon: the seal'))
   write(path.join(RES, 'drawable', 'ic_launcher_monochrome.xml'), vectorOf(monochrome, 'The monochrome layer of the launcher icon, for the themed icon'))
   write(path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml'), adaptiveIcon)
   write(path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher_round.xml'), adaptiveIcon)
