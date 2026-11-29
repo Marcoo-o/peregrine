@@ -1,5 +1,5 @@
 import * as openpgp from 'openpgp'
-import type { KeyFacts } from '@peregrine/core/keyHealth'
+import type { KeyFacts } from '@waxy/core/keyHealth'
 
 export interface GeneratedKeyPair {
   publicKeyArmored: string

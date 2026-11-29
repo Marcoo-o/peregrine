@@ -1,6 +1,6 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type { FilterAction, FilterCondition, FilterRule, FilterRuleInput } from '@peregrine/core/types'
+import type { FilterAction, FilterCondition, FilterRule, FilterRuleInput } from '@waxy/core/types'
 
 interface FilterRuleRow {
   id: string

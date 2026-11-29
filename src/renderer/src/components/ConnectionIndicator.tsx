@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { ConnectionState } from '@peregrine/core/types'
+import type { ConnectionState } from '@waxy/core/types'
 
 interface ConnectionIndicatorProps {
   state: ConnectionState | undefined

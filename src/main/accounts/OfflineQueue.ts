@@ -1,8 +1,8 @@
 import type { WebContents } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { ImapSession } from '@peregrine/core/imapSession'
-import { QueueRunner, type QueueLocalMail, type QueueStore } from '@peregrine/core/offlineQueue'
-import type { ComposeInput } from '@peregrine/core/types'
+import type { ImapSession } from '@waxy/core/imapSession'
+import { QueueRunner, type QueueLocalMail, type QueueStore } from '@waxy/core/offlineQueue'
+import type { ComposeInput } from '@waxy/core/types'
 import type { SqlDb } from '../db/sqlDb'
 import { getFolderById } from '../db/repositories/foldersRepo'
 import { deleteMessages, setPendingMove } from '../db/repositories/messagesRepo'
@@ -17,7 +17,7 @@ import {
 /**
  * Replays what was done while there was no connection: the desktop's side of it.
  *
- * The rules are in `QueueRunner` in `@peregrine/core`, which the phone's application runs as
+ * The rules are in `QueueRunner` in `@waxy/core`, which the phone's application runs as
  * well. What is here is what only the desktop knows: that the actions are rows of its database,
  * that a folder id is a row of its folders, that the window is told over IPC, and that the
  * timers are Node's. The methods are the ones the rest of the main process has always called.

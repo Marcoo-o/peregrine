@@ -1,6 +1,6 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type { Contact } from '@peregrine/core/types'
+import type { Contact } from '@waxy/core/types'
 
 interface ContactRow {
   id: string

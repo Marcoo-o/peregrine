@@ -11,7 +11,7 @@ import type {
   ConnectionTestResult,
   DiscoveryResult,
   ThunderbirdScanResult
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import {
   deleteAccount,
   insertAccount,

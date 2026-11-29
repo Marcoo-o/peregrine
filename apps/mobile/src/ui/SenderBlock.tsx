@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { parseAddress } from '@peregrine/smtp/headers'
+import { parseAddress } from '@waxy/smtp/headers'
 import { senderName } from '../senderName'
 import { Avatar } from './Avatar'
 import { useStyles } from './useStyles'

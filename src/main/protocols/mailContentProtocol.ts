@@ -1,7 +1,7 @@
 import { protocol } from 'electron'
 import { randomUUID } from 'node:crypto'
 
-export const MAIL_CONTENT_SCHEME = 'peregrine-mail'
+export const MAIL_CONTENT_SCHEME = 'waxy-mail'
 
 interface PublishedContent {
   html: string

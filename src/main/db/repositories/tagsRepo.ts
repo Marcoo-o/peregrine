@@ -1,7 +1,7 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type { Tag } from '@peregrine/core/types'
-import { keywordFor } from '@peregrine/core/tags'
+import type { Tag } from '@waxy/core/types'
+import { keywordFor } from '@waxy/core/tags'
 
 interface TagRow {
   id: string

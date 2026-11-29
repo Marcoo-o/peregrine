@@ -1,10 +1,10 @@
 import { errorText } from '@renderer/util/errorText'
-import { parseErrorCode } from '@peregrine/core/errorText'
+import { parseErrorCode } from '@waxy/core/errorText'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Download, KeyRound, Trash2, Upload, UploadCloud } from 'lucide-react'
-import type { AccountKeyInfo, AccountSummary, PgpKeyInfo } from '@peregrine/core/types'
-import { daysUntilExpiry, keyHealth, needsAttention } from '@peregrine/core/keyHealth'
+import type { AccountKeyInfo, AccountSummary, PgpKeyInfo } from '@waxy/core/types'
+import { daysUntilExpiry, keyHealth, needsAttention } from '@waxy/core/keyHealth'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { askForText } from '@renderer/state/promptStore'
 
@@ -27,8 +27,8 @@ function PgpSection({ account, refreshToken = 0 }: PgpSectionProps): JSX.Element
 
   async function reloadKeys(): Promise<void> {
     const [info, ring] = await Promise.all([
-      window.peregrine.pgp.getKeyInfo(account.id),
-      window.peregrine.pgp.listAccountKeys({ accountId: account.id })
+      window.waxy.pgp.getKeyInfo(account.id),
+      window.waxy.pgp.listAccountKeys({ accountId: account.id })
     ])
     setKeyInfo(info)
     setKeys(ring)
@@ -58,7 +58,7 @@ function PgpSection({ account, refreshToken = 0 }: PgpSectionProps): JSX.Element
 
   function handleGenerate(): void {
     void run('generate', async () => {
-      const info = await window.peregrine.pgp.generateKeyPair({
+      const info = await window.waxy.pgp.generateKeyPair({
         accountId: account.id,
         name: account.displayName || account.emailAddress,
         email: account.emailAddress
@@ -86,7 +86,7 @@ function PgpSection({ account, refreshToken = 0 }: PgpSectionProps): JSX.Element
       for (;;) {
         try {
           setKeyInfo(
-            await window.peregrine.pgp.importKeyPair({
+            await window.waxy.pgp.importKeyPair({
               accountId: account.id,
               privateKeyArmored: armored,
               passphrase
@@ -119,21 +119,21 @@ function PgpSection({ account, refreshToken = 0 }: PgpSectionProps): JSX.Element
   function handleDeleteKey(fingerprint: string): void {
     if (!window.confirm(t('settings.pgpConfirmDeleteKey'))) return
     void run('delete', async () => {
-      await window.peregrine.pgp.deleteAccountKey({ accountId: account.id, fingerprint })
+      await window.waxy.pgp.deleteAccountKey({ accountId: account.id, fingerprint })
       await reloadKeys()
     })
   }
 
   function handleActivate(fingerprint: string): void {
     void run('activate', async () => {
-      await window.peregrine.pgp.setActiveKey({ accountId: account.id, fingerprint })
+      await window.waxy.pgp.setActiveKey({ accountId: account.id, fingerprint })
       await reloadKeys()
     })
   }
 
   function handleExport(): void {
     void run('export', async () => {
-      const { savedPath } = await window.peregrine.pgp.exportPublicKey(account.id)
+      const { savedPath } = await window.waxy.pgp.exportPublicKey(account.id)
       if (savedPath) setNotice(savedPath)
     })
   }
@@ -150,7 +150,7 @@ function PgpSection({ account, refreshToken = 0 }: PgpSectionProps): JSX.Element
 
   function handlePublish(): void {
     void run('publish', async () => {
-      await window.peregrine.pgp.publishKey(account.id)
+      await window.waxy.pgp.publishKey(account.id)
       setNotice(t('settings.pgpPublished'))
     })
   }

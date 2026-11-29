@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Image, Text, View } from 'react-native'
-import { parseAddress } from '@peregrine/smtp/headers'
+import { parseAddress } from '@waxy/smtp/headers'
 import { senderName } from '../senderName'
 import { avatarColor, initialsOf } from './avatarColor'
 import { FONT } from './fonts'

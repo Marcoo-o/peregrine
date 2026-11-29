@@ -1,8 +1,8 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { FolderNode } from '@peregrine/core/types'
+import type { FolderNode } from '@waxy/core/types'
 import { listAccounts } from '../db/repositories/accountsRepo'
 import {
   deleteFolder,

@@ -1,4 +1,4 @@
-import { keywordFor } from '@peregrine/core/tags'
+import { keywordFor } from '@waxy/core/tags'
 import type { Tag } from './tags'
 
 /** What is asked for by tag in a search, and what is left of it for the rest of the syntax. */

@@ -1,4 +1,4 @@
-import type { FetchedMessage, ImapSession, MailboxEntry } from '@peregrine/core/imapSession'
+import type { FetchedMessage, ImapSession, MailboxEntry } from '@waxy/core/imapSession'
 import { nodeBackupCipher } from '../../../../packages/core/test-support/backupCipherNode'
 import { language, useSystemLanguages } from '../i18n'
 import { FakeSmtpServer } from '../../../../packages/smtp/test-support/fakeServer'

@@ -59,7 +59,7 @@ describe('the name of an automatic backup', () => {
   it('begins with what pruning looks for and sorts by time', () => {
     const a = autoBackupName(new Date(2026, 10, 8, 3, 0, 0))
     const b = autoBackupName(new Date(2026, 10, 15, 3, 0, 5))
-    expect(a).toBe('peregrine-backup-auto-2026-11-08_030000.pgbk')
+    expect(a).toBe('waxy-backup-auto-2026-11-08_030000.pgbk')
     expect([b, a].sort()).toEqual([a, b])
   })
 })

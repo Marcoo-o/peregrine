@@ -1,6 +1,6 @@
-import { discoverMailConfig, type FetchText } from '@peregrine/core/mailDiscovery'
-import { findPresetForEmail } from '@peregrine/core/providerPresets'
-import type { SecureMode } from '@peregrine/core/types'
+import { discoverMailConfig, type FetchText } from '@waxy/core/mailDiscovery'
+import { findPresetForEmail } from '@waxy/core/providerPresets'
+import type { SecureMode } from '@waxy/core/types'
 import { t } from './i18n'
 
 /** Where the settings that were found came from: the application's own list of the large providers, or what the address's domain publishes. */

@@ -2,7 +2,7 @@
 # Starts the throwaway Dovecot. Safe to run again: it replaces the previous instance and keeps
 # the mail, so a test can rely on a clean start only by calling reset.sh first.
 set -e
-D=/tmp/peregrine-dovecot
+D=/tmp/waxy-dovecot
 SRC="$(dirname "$(readlink -f "$0")")"
 mkdir -p "$D/run" "$D/home"
 id vmail >/dev/null 2>&1 || useradd -r -M -s /usr/sbin/nologin vmail

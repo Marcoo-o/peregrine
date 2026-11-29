@@ -1,5 +1,5 @@
-import { parseTimeOfDay, type NotificationPolicy } from '@peregrine/core/notificationPolicy'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { parseTimeOfDay, type NotificationPolicy } from '@waxy/core/notificationPolicy'
+import type { SqlDb } from '@waxy/core/sqlDb'
 
 /**
  * What the user has set about notifications, the same things the desktop has: whether there are any,

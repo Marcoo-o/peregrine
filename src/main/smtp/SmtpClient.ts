@@ -1,8 +1,8 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { createTransport, type Transporter } from 'nodemailer'
-import type { SecureMode } from '@peregrine/core/types'
+import type { SecureMode } from '@waxy/core/types'
 import { createSmtpLogger } from '../diagnostics/protocolLog'
 import { buildRawMessage, type OutgoingMessage } from './messageBuilder'
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FORMAT_MARK, insertLink, isFormattedHtml, renderHtml, toggleLines, toggleWrap } from './richText'
 
+const legacyBody = '<!--peregrine-markdown--><div>hello</div>'
 const body = (source: string): string => renderHtml(source).replace(FORMAT_MARK, '').replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '')
 
 describe('the HTML made from what was typed', () => {
@@ -105,5 +106,12 @@ describe('what the toolbar does to the text', () => {
       selection: { start: 37, end: 37 }
     })
     expect(insertLink('', { start: 0, end: 0 }, 'https://example.org').text).toBe('[https://example.org](https://example.org)')
+  })
+})
+
+describe('a draft from before the application was called Waxy', () => {
+  it('is still told to be formatted', () => {
+    expect(isFormattedHtml(legacyBody)).toBe(true)
+    expect(isFormattedHtml('<div>hello</div>')).toBe(false)
   })
 })

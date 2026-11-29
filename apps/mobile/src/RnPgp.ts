@@ -1,7 +1,7 @@
-import { decodeBase64, encodeBase64 } from '@peregrine/imap/mime'
+import { decodeBase64, encodeBase64 } from '@waxy/imap/mime'
 import type { NativeS2k } from './pgp/nativeS2k'
 
-/** What the native module `PeregrinePgp` has, as it has it: bytes as base64 strings. */
+/** What the native module `WaxyPgp` has, as it has it: bytes as base64 strings. */
 export interface PgpModule {
   iteratedS2k(algorithm: string, saltBase64: string, passphraseBase64: string, count: number): Promise<string>
 }

@@ -1,6 +1,6 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type { AttachmentMeta } from '@peregrine/core/types'
+import type { AttachmentMeta } from '@waxy/core/types'
 
 interface AttachmentRow {
   id: string

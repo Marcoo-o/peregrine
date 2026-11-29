@@ -1,6 +1,6 @@
 import type { SqlDb } from '../db/sqlDb'
 import { simpleParser } from 'mailparser'
-import type { MessageDetail, PgpStatus } from '@peregrine/core/types'
+import type { MessageDetail, PgpStatus } from '@waxy/core/types'
 import {
   listAccountPrivateKeys,
   listContactPublicKeysByEmail
@@ -15,7 +15,7 @@ import {
   verifyDetachedSignature,
   type SignatureCheck
 } from './pgpService'
-import { isInlineCleartextSigned, parsePgpMime } from '@peregrine/core/pgpMimeParser'
+import { isInlineCleartextSigned, parsePgpMime } from '@waxy/core/pgpMimeParser'
 
 /**
  * Turns a stored PGP message into something readable, on every read.

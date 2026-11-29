@@ -6,6 +6,7 @@ import { applyWindowTheme, titleBarOverlay, windowBackground } from './windowThe
 import { join } from 'path'
 import type { BetterSqliteDb } from './db/sqlDb'
 import { applyAppIdentity, registerDevShortcut } from './appIdentity'
+import { keepExistingDataDirectory } from './dataDirectory'
 import { closeDb, openDb } from './db/db'
 import { getAppSettings } from './db/repositories/appSettingsRepo'
 import { attachEditingMenu, configureSpellChecker, menuTexts } from './spellcheck'
@@ -34,6 +35,8 @@ import {
   registerMailContentSchemePrivileges
 } from './protocols/mailContentProtocol'
 
+// Before anything asks where the data is: what was made under the old name stays where it is.
+keepExistingDataDirectory()
 registerMailContentSchemePrivileges()
 applyAppIdentity()
 
@@ -82,7 +85,7 @@ function createWindow(): BrowserWindow {
   // itself, but that policy is a tag in a document, and this is the process that owns the
   // window. If anything ever manages to navigate the shell away from the app, the renderer
   // stops being the sandboxed page it was built as and becomes a remote page holding a preload
-  // bridge. Frames are not covered here: a message frame is held to peregrine-mail:// by the
+  // bridge. Frames are not covered here: a message frame is held to waxy-mail:// by the
   // application's own frame-src, and that is where it belongs.
   win.webContents.on('will-navigate', (event, url) => {
     const expected = process.env['ELECTRON_RENDERER_URL']

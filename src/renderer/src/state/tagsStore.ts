@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Tag } from '@peregrine/core/types'
+import type { Tag } from '@waxy/core/types'
 
 interface TagsState {
   tags: Tag[]
@@ -10,6 +10,6 @@ interface TagsState {
 
 export const useTagsStore = create<TagsState>((set, get) => ({
   tags: [],
-  load: async () => set({ tags: await window.peregrine.tags.list() }),
+  load: async () => set({ tags: await window.waxy.tags.list() }),
   byKeyword: () => new Map(get().tags.map((tag) => [tag.keyword, tag]))
 }))

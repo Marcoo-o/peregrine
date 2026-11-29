@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptySummary } from '@peregrine/core/pendingActions'
+import { emptySummary } from '@waxy/core/pendingActions'
 import { showsQueueStatus, type Screen } from './screens'
 import { AppStore } from './store'
 

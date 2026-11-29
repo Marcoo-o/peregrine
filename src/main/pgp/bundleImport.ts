@@ -1,8 +1,8 @@
 import type { SqlDb } from '../db/sqlDb'
 import { readFileSync } from 'node:fs'
 import * as openpgp from 'openpgp'
-import { assignKeys, isImportable, type KeyAssignment, type ScannedKey } from '@peregrine/core/keyImport'
-import type { KeyImportResult, KeyImportSource } from '@peregrine/core/types'
+import { assignKeys, isImportable, type KeyAssignment, type ScannedKey } from '@waxy/core/keyImport'
+import type { KeyImportResult, KeyImportSource } from '@waxy/core/types'
 import {
   describeKey,
   readKeyMaterial,
@@ -22,7 +22,7 @@ import { unlockPrivateKey } from './pgpService'
 /**
  * Taking a whole set of keys over at once.
  *
- * Peregrine's key handling was built one account at a time: paste an armored key, pick the
+ * Waxy's key handling was built one account at a time: paste an armored key, pick the
  * account, repeat. That is fine for one identity and unbearable for twelve, which is exactly
  * the shape a Thunderbird user arrives in. Here the addresses in a key's user IDs do the
  * filing, and the user confirms the result rather than assembling it.

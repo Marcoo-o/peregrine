@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { language, msg, t } from './i18n'
 
 /** What a list is ordered by, as the desktop offers it: when, from whom, what about, how large. */

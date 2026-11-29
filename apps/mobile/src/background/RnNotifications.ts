@@ -1,7 +1,7 @@
 import type { Notifications, SyncSchedule } from './devices'
 import type { MailNotification, MessageTarget, NotificationButtons } from './notifications'
 
-/** What the native module `PeregrineNotifications` offers, in the shapes that cross the bridge. */
+/** What the native module `WaxyNotifications` offers, in the shapes that cross the bridge. */
 export interface NativeNotifications {
   permitted(): Promise<boolean>
   ensurePermission(): Promise<boolean>
@@ -53,7 +53,7 @@ export class RnNotifications implements Notifications {
   }
 }
 
-/** What the native module `PeregrineSync` offers. */
+/** What the native module `WaxySync` offers. */
 export interface NativeSync {
   schedule(minutes: number): Promise<void>
   cancel(): Promise<void>

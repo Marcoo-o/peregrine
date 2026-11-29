@@ -1,11 +1,11 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type { SqlDb } from '../db/sqlDb'
 import { copyFile, open } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { dialog, shell, type BrowserWindow, type IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import { SNIFF_BYTES } from '@peregrine/core/fileType'
-import { refusalForOpening } from '@peregrine/core/attachmentSafety'
+import { SNIFF_BYTES } from '@waxy/core/fileType'
+import { refusalForOpening } from '@waxy/core/attachmentSafety'
 import { attachmentCacheSize, clearAttachmentCache } from '../attachments/cache'
 import {
   clearAttachmentLocalPaths,
@@ -90,7 +90,7 @@ export function registerAttachmentsIpc(
    *
    * Both checks sit here rather than in the window, because the window is where the judgement
    * used to be made and anything reaching this channel could have the file opened regardless.
-   * Nothing legitimate needs Peregrine to launch a program straight out of a message. Saving it
+   * Nothing legitimate needs Waxy to launch a program straight out of a message. Saving it
    * first leaves that decision with the person, where it belongs.
    */
   ipcMain.handle(

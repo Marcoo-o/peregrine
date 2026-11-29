@@ -12,8 +12,8 @@ const packages = join(__dirname, '..', '..', 'packages')
  */
 const ALLOWED: Record<string, string[]> = {
   core: [],
-  imap: ['@peregrine/core/'],
-  smtp: ['@peregrine/core/', '@peregrine/imap/']
+  imap: ['@waxy/core/'],
+  smtp: ['@waxy/core/', '@waxy/imap/']
 }
 
 /** Every module name a file asks for, by `import`, `export … from`, `import()` or `require`. */

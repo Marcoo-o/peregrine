@@ -1,5 +1,5 @@
 import i18next from '@renderer/i18n'
-import { isAppErrorCode, parseErrorCode, plainErrorMessage } from '@peregrine/core/errorText'
+import { isAppErrorCode, parseErrorCode, plainErrorMessage } from '@waxy/core/errorText'
 
 /**
  * The sentence to show for a failure. Translated when the main process named a cause.

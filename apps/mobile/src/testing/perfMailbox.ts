@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { addAccount } from '../accounts'
 import { syncFolders } from '../folders'
 import { account } from './appHarness'

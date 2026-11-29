@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 
 /** An account's own key: both halves, the private one open. */
 export interface OwnKey {

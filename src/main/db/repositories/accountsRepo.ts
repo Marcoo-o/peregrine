@@ -1,7 +1,7 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import { nextAccountColor } from '@peregrine/core/accountColors'
-import type { AccountSummary, SecureMode } from '@peregrine/core/types'
+import { nextAccountColor } from '@waxy/core/accountColors'
+import type { AccountSummary, SecureMode } from '@waxy/core/types'
 
 interface AccountRow {
   id: string

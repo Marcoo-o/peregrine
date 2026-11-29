@@ -1,7 +1,7 @@
 /**
  * Whether a key can still be relied on, and how urgently that changes.
  *
- * Peregrine reads expiry and revocation when a key is imported and then never mentions them
+ * Waxy reads expiry and revocation when a key is imported and then never mentions them
  * again. Both matter after the fact rather than at import time: an expired key of one's own
  * keeps signing, and nobody accepts the signature; a revoked key of someone else's keeps
  * being used to encrypt, and its owner has publicly said not to.

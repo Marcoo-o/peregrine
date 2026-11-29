@@ -1,5 +1,5 @@
-import type { ImapSession } from '@peregrine/core/imapSession'
-import type { QueueRunner } from '@peregrine/core/offlineQueue'
+import type { ImapSession } from '@waxy/core/imapSession'
+import type { QueueRunner } from '@waxy/core/offlineQueue'
 import {
   discardFailedActions,
   dropQueuedDraftSaves,
@@ -11,10 +11,10 @@ import {
   pendingSummary,
   queuedDraftSave,
   removePendingAction
-} from '@peregrine/core/pendingActionsStore'
-import type { PendingSummary } from '@peregrine/core/pendingActions'
-import type { SqlDb } from '@peregrine/core/sqlDb'
-import type { ComposeInput } from '@peregrine/core/types'
+} from '@waxy/core/pendingActionsStore'
+import type { PendingSummary } from '@waxy/core/pendingActions'
+import type { SqlDb } from '@waxy/core/sqlDb'
+import type { ComposeInput } from '@waxy/core/types'
 import { getFolderBySpecialUse, type Folder } from './folders'
 import { applyFlags, deleteMessages, setPendingMove } from './messages'
 

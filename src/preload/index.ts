@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { IpcChannels, type IpcEventMap, type IpcInvokeMap } from '../shared/ipcContracts'
-import type { PeregrineApi } from '../shared/preloadApi'
+import type { WaxyApi } from '../shared/preloadApi'
 
 function invoke<K extends keyof IpcInvokeMap>(
   channel: K,
@@ -19,7 +19,7 @@ function on<K extends keyof IpcEventMap>(
   return () => ipcRenderer.removeListener(channel, handler)
 }
 
-const api: PeregrineApi = {
+const api: WaxyApi = {
   /**
    * The real path behind a dropped File.
    *
@@ -281,4 +281,4 @@ const api: PeregrineApi = {
   }
 }
 
-contextBridge.exposeInMainWorld('peregrine', api)
+contextBridge.exposeInMainWorld('waxy', api)

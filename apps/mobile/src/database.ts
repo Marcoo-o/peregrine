@@ -1,5 +1,5 @@
 import { isSQLCipher, open } from '@op-engineering/op-sqlite'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { getDatabasePassphrase } from './native'
 import { OpSqliteDb } from './OpSqliteDb'
 import { migrate } from './schema'
@@ -34,7 +34,7 @@ async function openEncrypted(): Promise<SqlDb> {
     throw new Error('This build has no SQLCipher, so the database would not be encrypted')
   }
   const key = await getDatabasePassphrase()
-  const db = new OpSqliteDb(open({ name: 'peregrine.db', encryptionKey: key }))
+  const db = new OpSqliteDb(open({ name: 'waxy.db', encryptionKey: key }))
   // A file that was made with another key fails here, and not on some later query.
   await db.get('SELECT count(*) AS tables FROM sqlite_master')
   await migrate(db)

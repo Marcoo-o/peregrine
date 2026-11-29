@@ -10,7 +10,7 @@ import {
   Paperclip,
   Star
 } from 'lucide-react'
-import type { AccountSummary, Density, MessageSummary } from '@peregrine/core/types'
+import type { AccountSummary, Density, MessageSummary } from '@waxy/core/types'
 import {
   COLUMN_MAX_WIDTH,
   COLUMN_MIN_WIDTH,
@@ -19,7 +19,7 @@ import {
   parseColumnWidths,
   widthOf,
   type MessageColumnId
-} from '@peregrine/core/messageColumns'
+} from '@waxy/core/messageColumns'
 import { useMailboxStore } from '@renderer/state/mailboxStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { useElementSize } from '@renderer/hooks/useElementSize'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptySummary, MAX_ATTEMPTS, type PendingSummary } from '@peregrine/core/pendingActions'
+import { emptySummary, MAX_ATTEMPTS, type PendingSummary } from '@waxy/core/pendingActions'
 import { listFolders } from '../folders'
 import { appHarness } from '../testing/appHarness'
 import { failedText, isOnline, refreshQueueStatus, waitingText } from './queueStatus'

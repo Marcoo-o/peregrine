@@ -1,6 +1,6 @@
-import { keyserverUrl, splitAddress, wkdUrls } from '@peregrine/core/keyLookup'
+import { keyserverUrl, splitAddress, wkdUrls } from '@waxy/core/keyLookup'
 import { sha1 } from '@noble/hashes/legacy.js'
-import { encodeUtf8 } from '@peregrine/imap/utf8'
+import { encodeUtf8 } from '@waxy/imap/utf8'
 import { scanKeys, type ScannedKey } from './pgpService'
 
 /** Where a key was found: in the directory of the address's own domain, or on the keyserver. */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Pressable, Switch, Text, View } from 'react-native'
-import type { FilterAction, FilterCondition, FilterMatchMode, FilterRule, FilterRuleInput } from '@peregrine/core/types'
+import type { FilterAction, FilterCondition, FilterMatchMode, FilterRule, FilterRuleInput } from '@waxy/core/types'
 import type { FilterRulesState } from '../app/screens'
 import { ACTIONS, FIELDS, MATCH_MODES, NEW_ACTION, NEW_CONDITION, operatorsFor, ruleSummary } from '../filterRules'
 import { t } from '../i18n'

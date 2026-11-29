@@ -1,4 +1,4 @@
-import { adviseUnsubscribe, parseUnsubscribe, type UnsubscribeAdvice, type UnsubscribeOptions } from '@peregrine/core/unsubscribe'
+import { adviseUnsubscribe, parseUnsubscribe, type UnsubscribeAdvice, type UnsubscribeOptions } from '@waxy/core/unsubscribe'
 import type { ReadableMessage } from '../messageText'
 import type { MessageAssessment } from './assessment'
 

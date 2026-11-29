@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { ImapClientSession } from '@peregrine/imap/session'
+import { ImapClientSession } from '@waxy/imap/session'
 import { protocolLog } from '../diagnostics/protocolLog'
 import { createImapSession, protocolSink } from './createSession'
 import { ImapConnection } from './ImapConnection'

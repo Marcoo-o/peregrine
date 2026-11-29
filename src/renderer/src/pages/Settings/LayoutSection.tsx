@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { ReaderPosition } from '@peregrine/core/types'
+import type { ReaderPosition } from '@waxy/core/types'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import Segmented from '@renderer/components/Segmented'
 

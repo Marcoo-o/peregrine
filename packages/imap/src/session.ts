@@ -1,4 +1,4 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type {
   FetchedMessage,
   FullMessage,
@@ -7,7 +7,7 @@ import type {
   MailboxEntry,
   MailboxStatus,
   SyncFetchResult
-} from '@peregrine/core/imapSession'
+} from '@waxy/core/imapSession'
 import { ImapClient, ImapError, type ClientOptions, type CommandResult } from './client'
 import {
   astring,

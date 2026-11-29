@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { MessageSort } from '@peregrine/core/types'
+import type { MessageSort } from '@waxy/core/types'
 import {
   buildFilterSql,
   buildFtsMatchQuery,

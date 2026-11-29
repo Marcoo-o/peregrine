@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { AccentColor, DateFormat, Density, ThemeMode } from '@peregrine/core/types'
+import type { AccentColor, DateFormat, Density, ThemeMode } from '@waxy/core/types'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import Segmented from '@renderer/components/Segmented'
 import ColumnSettings from './ColumnSettings'

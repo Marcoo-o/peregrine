@@ -1,6 +1,6 @@
 import type { Contact, DeviceContacts } from './contacts'
 
-/** What the native module `PeregrineContacts` offers, in the shapes that cross the bridge. */
+/** What the native module `WaxyContacts` offers, in the shapes that cross the bridge. */
 export interface NativeContacts {
   permitted(): Promise<boolean>
   ensurePermission(): Promise<boolean>

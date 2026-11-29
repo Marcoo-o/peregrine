@@ -3,7 +3,7 @@ import { useDialog } from '@renderer/util/useDialog'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Download, X } from 'lucide-react'
-import type { ImportableAccount } from '@peregrine/core/thunderbirdPrefs'
+import type { ImportableAccount } from '@waxy/core/thunderbirdPrefs'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 
 interface ThunderbirdImportProps {
@@ -44,7 +44,7 @@ function ThunderbirdImport({
   const panelRef = useDialog(onClose, !running)
 
   useEffect(() => {
-    void window.peregrine.accounts
+    void window.waxy.accounts
       .scanThunderbird()
       .then(({ profilePath: path, accounts }) => {
         setProfilePath(path)
@@ -85,7 +85,7 @@ function ThunderbirdImport({
       if (!row.selected || row.account.blockers.length > 0 || row.password === '') continue
       update(index, { status: 'importing', error: undefined })
       try {
-        await window.peregrine.accounts.create({
+        await window.waxy.accounts.create({
           displayName: row.account.displayName,
           emailAddress: row.account.emailAddress,
           imapHost: row.account.imapHost,

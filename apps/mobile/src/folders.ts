@@ -1,5 +1,5 @@
-import type { MailboxEntry } from '@peregrine/core/imapSession'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { MailboxEntry } from '@waxy/core/imapSession'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { newId } from './ids'
 
 export interface Folder {

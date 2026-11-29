@@ -1,13 +1,13 @@
-import { failedChecks, parseAuthenticationResults, type AuthResults } from '@peregrine/core/authResults'
-import { analyzeLink, analyzeSender, type LinkAnalysis, type SenderFinding } from '@peregrine/core/linkSafety'
-import { assessSpam, type SpamAssessment } from '@peregrine/core/spamScore'
-import { parseAddress } from '@peregrine/smtp/headers'
+import { failedChecks, parseAuthenticationResults, type AuthResults } from '@waxy/core/authResults'
+import { analyzeLink, analyzeSender, type LinkAnalysis, type SenderFinding } from '@waxy/core/linkSafety'
+import { assessSpam, type SpamAssessment } from '@waxy/core/spamScore'
+import { parseAddress } from '@waxy/smtp/headers'
 import type { ReadableMessage } from '../messageText'
 
 /**
  * What can be said of a message from its headers, at once: the verdict of the server that delivered it,
  * the checks of its sender that failed, and what is wrong with who it says it is from. The rules are
- * those of the desktop, in `@peregrine/core`, and nothing here reaches out to ask anyone about the sender.
+ * those of the desktop, in `@waxy/core`, and nothing here reaches out to ask anyone about the sender.
  */
 export interface MessageAssessment {
   /** The server's verdict when it found the message borderline or spam. A clean one is not worth saying. */

@@ -1,5 +1,5 @@
-import type { FetchedMessage } from '@peregrine/core/imapSession'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { FetchedMessage } from '@waxy/core/imapSession'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { SEEN } from './flags'
 
 export interface StoredMessage {

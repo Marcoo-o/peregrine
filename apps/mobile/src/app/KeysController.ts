@@ -1,4 +1,4 @@
-import { encodeUtf8 } from '@peregrine/imap/utf8'
+import { encodeUtf8 } from '@waxy/imap/utf8'
 import { listAccounts } from '../accounts'
 import { attachmentContent, type AttachmentInfo } from '../attachments'
 import { explainError } from '../errors'

@@ -1,4 +1,4 @@
-import { encodeAscii } from '@peregrine/imap/utf8'
+import { encodeAscii } from '@waxy/imap/utf8'
 import {
   addressHeader,
   base64Lines,
@@ -214,7 +214,7 @@ function part(content: { headers: string[]; text: string }): string {
  */
 export function unique(random: () => number, texts: string[]): string {
   for (let attempt = 0; ; attempt++) {
-    const boundary = `=_peregrine_${token(random, 24)}${attempt === 0 ? '' : `_${attempt}`}`
+    const boundary = `=_waxy_${token(random, 24)}${attempt === 0 ? '' : `_${attempt}`}`
     if (!texts.some((text) => text.includes(boundary))) return boundary
   }
 }

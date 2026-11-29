@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { filterMessages, type ListFilter } from './listFilter'
 import { sortMessages, type ListSort } from './listSort'
 

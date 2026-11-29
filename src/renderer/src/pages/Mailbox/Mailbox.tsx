@@ -30,7 +30,7 @@ import type {
   MessageRef,
   MessageSummary,
   SearchResultItem
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import ContextMenu, {
   type ContextMenuItem,
   type ContextMenuState
@@ -62,7 +62,7 @@ import {
   parseShortcuts,
   SHORTCUT_ACTIONS,
   type ShortcutAction
-} from '@peregrine/core/shortcuts'
+} from '@waxy/core/shortcuts'
 import {
   parseSavedSearches,
   removeSavedSearch,
@@ -71,7 +71,7 @@ import {
   upsertSavedSearch,
   DEFAULT_SAVED_SEARCH_COLOR,
   type SavedSearch
-} from '@peregrine/core/savedSearches'
+} from '@waxy/core/savedSearches'
 import { buildForward, buildReply, buildReplyAll } from './replyHelpers'
 
 interface MailboxProps {
@@ -184,12 +184,12 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
   // Clicking a desktop notification jumps straight to that message, switching folders if needed.
   useEffect(() => {
-    return window.peregrine.events.onNotificationActivated(async (ref) => {
+    return window.waxy.events.onNotificationActivated(async (ref) => {
       const { folders: known, setView: switchView } = useMailboxStore.getState()
       const folder = known.find((f) => f.id === ref.folderId)
       if (folder) switchView({ kind: 'folder', folderId: folder.id })
       try {
-        const detail = await window.peregrine.messages.get(ref)
+        const detail = await window.waxy.messages.get(ref)
         setOpenMessageDetail(detail)
         setSelection([detail.id], detail.id)
       } catch (err) {
@@ -199,12 +199,12 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }, [])
 
   useEffect(() => {
-    const offScheduled = window.peregrine.events.onSendScheduled(({ pendingId }) =>
+    const offScheduled = window.waxy.events.onSendScheduled(({ pendingId }) =>
       offerUndoSend(pendingId)
     )
     // Failed, but not lost: it is in the queue and goes out on the next connection. Saying
     // only "sending failed" would read as "gone".
-    const offFailed = window.peregrine.events.onSendFailed(({ message }) =>
+    const offFailed = window.waxy.events.onSendFailed(({ message }) =>
       toastError(new Error(message), t('compose.sendQueued'))
     )
     return () => {
@@ -235,7 +235,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
   // New mail for a folder that is currently on screen should just appear.
   useEffect(() => {
-    return window.peregrine.events.onMailNew(({ folderId }) => {
+    return window.waxy.events.onMailNew(({ folderId }) => {
       const inView = useMailboxStore
         .getState()
         .targets()
@@ -248,7 +248,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   // A reminder came due in the main process: the message is back in its folder, so whatever
   // is on screen has to be read again.
   useEffect(() => {
-    return window.peregrine.events.onSnoozeDue(() => {
+    return window.waxy.events.onSnoozeDue(() => {
       void loadMessages(false, { sync: false })
       void loadSnoozedCount()
     })
@@ -256,7 +256,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
   useEffect(() => {
     void usePendingStore.getState().load()
-    return window.peregrine.events.onPendingActions((summary) => {
+    return window.waxy.events.onPendingActions((summary) => {
       usePendingStore.getState().set(summary)
       // The queue has just changed things on the server; the list may have been catching up
       // with a state that is now out of date.
@@ -272,7 +272,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     setSearching(true)
     const handle = setTimeout(() => {
       // No accountIds: search spans every mailbox, which is what a global search bar implies.
-      window.peregrine.search.messages({ query: searchQuery, limit: 80 }).then((results) => {
+      window.waxy.search.messages({ query: searchQuery, limit: 80 }).then((results) => {
         setSearchResults(results)
         setSearching(false)
       })
@@ -388,7 +388,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         action: {
           label: t('mailbox.undo'),
           run: async () => {
-            const { cancelled } = await window.peregrine.compose.cancelSend({ pendingId })
+            const { cancelled } = await window.waxy.compose.cancelSend({ pendingId })
             toastInfo(cancelled ? t('compose.sendCancelled') : t('compose.sendAlreadyGone'))
           }
         }
@@ -401,7 +401,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     try {
       const refs = actionRefs()
       if (refs.length === 0) return
-      await window.peregrine.tags.setOnMessages({ refs, tagId, apply })
+      await window.waxy.tags.setOnMessages({ refs, tagId, apply })
       await loadMessages(false, { sync: false })
     } catch (err) {
       toastError(err, t('mailbox.tagFailed'))
@@ -429,7 +429,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     const current = openMessageDetail
     if (!current) return
     try {
-      const detail = await window.peregrine.messages.get({
+      const detail = await window.waxy.messages.get({
         accountId: current.accountId,
         folderId: current.folderId,
         uid: current.uid
@@ -457,7 +457,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }): Promise<void> {
     setLoadingMessage(true)
     try {
-      setOpenMessageDetail(await window.peregrine.messages.get(ref))
+      setOpenMessageDetail(await window.waxy.messages.get(ref))
     } catch (err) {
       toastError(err, t('mailbox.openFailed'))
     } finally {
@@ -495,7 +495,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     select(message.accountId)
     if (markReadTimer.current) clearTimeout(markReadTimer.current)
     try {
-      const detail = await window.peregrine.messages.get({
+      const detail = await window.waxy.messages.get({
         accountId: message.accountId,
         folderId: message.folderId,
         uid: message.uid
@@ -523,7 +523,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
       if (!message.isRead && settings.markReadDelayMs >= 0) {
         const markRead = async (): Promise<void> => {
-          await window.peregrine.messages.markRead({
+          await window.waxy.messages.markRead({
             refs: [
               { accountId: message.accountId, folderId: message.folderId, uid: message.uid }
             ],
@@ -597,7 +597,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    */
   async function showScheduled(): Promise<void> {
     try {
-      const scheduled = await window.peregrine.messages.pendingScheduled()
+      const scheduled = await window.waxy.messages.pendingScheduled()
       if (scheduled.length === 0) return
       const when = (at: number): string =>
         new Intl.DateTimeFormat(undefined, {
@@ -615,7 +615,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           hint: t('pending.cancelSend'),
           icon: Clock,
           run: async () => {
-            usePendingStore.getState().set(await window.peregrine.messages.pendingCancel(entry.id))
+            usePendingStore.getState().set(await window.waxy.messages.pendingCancel(entry.id))
             toastInfo(t('pending.cancelled'))
           }
         }))
@@ -634,7 +634,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    */
   async function showWaiting(): Promise<void> {
     try {
-      const waiting = (await window.peregrine.messages.pendingWaiting()).filter(
+      const waiting = (await window.waxy.messages.pendingWaiting()).filter(
         (entry) => entry.kind !== 'send'
       )
       if (waiting.length === 0) return
@@ -651,7 +651,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           hint: t('pending.cancelAction'),
           icon: CloudOff,
           run: async () => {
-            usePendingStore.getState().set(await window.peregrine.messages.pendingCancel(entry.id))
+            usePendingStore.getState().set(await window.waxy.messages.pendingCancel(entry.id))
             // The list shows a queued move as a mark on the row, so it has to be re-read.
             // Without a sync: nothing changed on the server, only here.
             await loadMessages(false, { sync: false })
@@ -721,7 +721,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       run: async () => {
         try {
           for (const entry of undo) {
-            await window.peregrine.messages.move({
+            await window.waxy.messages.move({
               refs: entry.uids.map((uid) => ({
                 accountId: entry.accountId,
                 folderId: entry.folderId,
@@ -785,13 +785,13 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }
 
   const handleDelete = (): Promise<void> =>
-    runOnSelection((refs) => window.peregrine.messages.delete({ refs }), {
+    runOnSelection((refs) => window.waxy.messages.delete({ refs }), {
       errorKey: 'mailbox.deleteFailed',
       onDone: (result, count) => offerUndo(result, t('mailbox.movedToTrash', { count }))
     })
 
   const handleArchive = (): Promise<void> =>
-    runOnSelection((refs) => window.peregrine.messages.archive({ refs }), {
+    runOnSelection((refs) => window.waxy.messages.archive({ refs }), {
       errorKey: 'mailbox.archiveFailed',
       onDone: (result, count) =>
         result.movedCount === 0
@@ -806,7 +806,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    * saying where it went is indistinguishable from one that was lost.
    */
   const handleSnooze = (until: number | null): Promise<void> =>
-    runOnSelection((refs) => window.peregrine.messages.snooze({ refs, until }), {
+    runOnSelection((refs) => window.waxy.messages.snooze({ refs, until }), {
       errorKey: 'snooze.failed',
       onDone: (_result, count) => {
         void loadSnoozedCount()
@@ -828,7 +828,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     })
 
   const handleJunk = (): Promise<void> =>
-    runOnSelection((refs) => window.peregrine.messages.junk({ refs }), {
+    runOnSelection((refs) => window.waxy.messages.junk({ refs }), {
       errorKey: 'mailbox.junkFailed',
       onDone: (result, count) =>
         result.movedCount === 0
@@ -837,19 +837,19 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     })
 
   const handleMarkUnread = (): Promise<void> =>
-    runOnSelection((refs) => window.peregrine.messages.markRead({ refs, read: false }), {
+    runOnSelection((refs) => window.waxy.messages.markRead({ refs, read: false }), {
       errorKey: 'mailbox.markUnreadFailed'
     })
 
   const handleMarkRead = (): Promise<void> =>
-    runOnSelection((refs) => window.peregrine.messages.markRead({ refs, read: true }), {
+    runOnSelection((refs) => window.waxy.messages.markRead({ refs, read: true }), {
       closeReader: false,
       errorKey: 'mailbox.markReadFailed'
     })
 
   async function handleMoveTo(targetFolderId: string): Promise<void> {
     if (!targetFolderId) return
-    await runOnSelection((refs) => window.peregrine.messages.move({ refs, targetFolderId }), {
+    await runOnSelection((refs) => window.waxy.messages.move({ refs, targetFolderId }), {
       errorKey: 'mailbox.moveFailed',
       onDone: (result, count) => offerUndo(result, t('mailbox.moved', { count }))
     })
@@ -857,7 +857,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
   async function handleToggleFlag(message: MessageSummary): Promise<void> {
     try {
-      await window.peregrine.messages.setFlagged({
+      await window.waxy.messages.setFlagged({
         refs: [{ accountId: message.accountId, folderId: message.folderId, uid: message.uid }],
         flagged: !message.isFlagged
       })
@@ -872,7 +872,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     if (refs.length === 0) return
     const allFlagged = activeMessages.length > 0 && activeMessages.every((m) => m.isFlagged)
     try {
-      await window.peregrine.messages.setFlagged({ refs, flagged: !allFlagged })
+      await window.waxy.messages.setFlagged({ refs, flagged: !allFlagged })
       await loadMessages()
     } catch (err) {
       toastError(err, t('mailbox.flagFailed'))
@@ -880,7 +880,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }
 
   function openCompose(seed: ComposeInitialValues, forAccountId?: string): void {
-    void window.peregrine.compose
+    void window.waxy.compose
       .openWindow({ accountId: forAccountId ?? readerAccountId ?? accounts[0]?.id ?? '', ...seed })
       .catch((err) => toastError(err, t('compose.openFailed')))
   }
@@ -973,7 +973,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         id: 'markAllRead',
         label: t('mailbox.markFolderRead'),
         icon: CheckCheck,
-        run: () => void runFolderAction(() => window.peregrine.folders.markAllRead({ folderId: folder.id }))
+        run: () => void runFolderAction(() => window.waxy.folders.markAllRead({ folderId: folder.id }))
       },
       {
         id: 'newSubfolder',
@@ -984,7 +984,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           const name = await askForText({ title: t('mailbox.folderNamePrompt') })
           if (!name) return
           await runFolderAction(() =>
-            window.peregrine.folders.create({
+            window.waxy.folders.create({
               accountId: folder.accountId,
               parentFolderId: folder.id,
               name
@@ -1003,7 +1003,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             defaultValue: folder.displayName
           })
           if (!name || name === folder.displayName) return
-          await runFolderAction(() => window.peregrine.folders.rename({ folderId: folder.id, name }))
+          await runFolderAction(() => window.waxy.folders.rename({ folderId: folder.id, name }))
         }
       },
       {
@@ -1014,7 +1014,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         disabled: folder.specialUse !== null,
         run: () => {
           if (!window.confirm(t('mailbox.confirmDeleteFolder', { name: folder.displayName }))) return
-          void runFolderAction(() => window.peregrine.folders.delete({ folderId: folder.id }))
+          void runFolderAction(() => window.waxy.folders.delete({ folderId: folder.id }))
         }
       },
       ...(folder.specialUse === 'trash'
@@ -1028,7 +1028,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
               run: () => {
                 if (!window.confirm(t('mailbox.confirmEmptyTrash'))) return
                 void runFolderAction(() =>
-                  window.peregrine.folders.emptyTrash({ accountId: folder.accountId })
+                  window.waxy.folders.emptyTrash({ accountId: folder.accountId })
                 )
               }
             } as ContextMenuItem
@@ -1053,7 +1053,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     const refs = refsFor(ids)
     if (refs.length === 0) return
     try {
-      const result = await window.peregrine.messages.move({ refs, targetFolderId: folder.id })
+      const result = await window.waxy.messages.move({ refs, targetFolderId: folder.id })
       setOpenMessageDetail(null)
       setSelection([], null)
       await refresh()
@@ -1502,7 +1502,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
                       const name = await askForText({ title: t('mailbox.folderNamePrompt') })
                       if (!name) return
                       await runFolderAction(() =>
-                        window.peregrine.folders.create({
+                        window.waxy.folders.create({
                           accountId: account.id,
                           parentFolderId: null,
                           name

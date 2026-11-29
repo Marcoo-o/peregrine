@@ -1,4 +1,4 @@
-import { shouldNotify } from '@peregrine/core/notificationPolicy'
+import { shouldNotify } from '@waxy/core/notificationPolicy'
 import { listAccounts } from '../accounts'
 import { describeError } from '../errors'
 import type { Log, Services } from '../app/services'

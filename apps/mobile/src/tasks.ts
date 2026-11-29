@@ -1,11 +1,11 @@
-import { occursOn, parseRecurrence, serializeRecurrence, toDayKey, fromDayKey, type Recurrence } from '@peregrine/core/recurrence'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { occursOn, parseRecurrence, serializeRecurrence, toDayKey, fromDayKey, type Recurrence } from '@waxy/core/recurrence'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { newId } from './ids'
 import { msg } from './i18n'
 
 /**
  * The daily list, as the desktop has it: a task is a rule (what, and how often) and the days it was finished on; what is due on a day is worked out from the
- * rule and the clock (`@peregrine/core/recurrence`), nothing is written for days that have not come. A checklist item is ticked for a day and is open again the next.
+ * rule and the clock (`@waxy/core/recurrence`), nothing is written for days that have not come. A checklist item is ticked for a day and is open again the next.
  * A task made from a message keeps where the message is and its Message-ID, so that it can be found again when the message has been moved.
  */
 

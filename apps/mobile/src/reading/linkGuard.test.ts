@@ -43,8 +43,8 @@ describe('what is done with a link that was tapped', () => {
   it('does nothing with an address of any other kind, which is how a page reaches into the phone', () => {
     for (const url of [
       'javascript:alert(1)',
-      'file:///data/data/com.peregrinemobile/databases/x',
-      'content://com.peregrinemobile.provider/x',
+      'file:///data/data/com.waxymobile/databases/x',
+      'content://com.waxymobile.provider/x',
       'intent://scan/#Intent;scheme=zxing;end',
       'data:text/html,<p>x</p>',
       'sms:123',

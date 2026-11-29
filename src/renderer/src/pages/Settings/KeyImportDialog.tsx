@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Check, KeyRound, Lock, X } from 'lucide-react'
-import type { KeyAssignment, KeyNote } from '@peregrine/core/keyImport'
-import { isImportable } from '@peregrine/core/keyImport'
-import type { AccountSummary, KeyImportResult, KeyImportSource } from '@peregrine/core/types'
+import type { KeyAssignment, KeyNote } from '@waxy/core/keyImport'
+import { isImportable } from '@waxy/core/keyImport'
+import type { AccountSummary, KeyImportResult, KeyImportSource } from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 import { useDialog } from '@renderer/util/useDialog'
 
@@ -50,7 +50,7 @@ function KeyImportDialog({
   )
 
   useEffect(() => {
-    void window.peregrine.pgp
+    void window.waxy.pgp
       .scanKeySource({ source })
       .then((scan) => {
         setOrigin(scan.origin)
@@ -88,7 +88,7 @@ function KeyImportDialog({
   async function handleImport(): Promise<void> {
     setRunning(true)
     try {
-      const outcome = await window.peregrine.pgp.importKeys({
+      const outcome = await window.waxy.pgp.importKeys({
         source,
         fingerprints: [...chosen],
         passphrase

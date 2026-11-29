@@ -4,8 +4,8 @@
 # explained: JSON carries no comments, and half of these entries are decisions rather than
 # formalities.
 
-appId: io.github.marcoo-o.peregrine
-productName: Peregrine
+appId: io.github.marcoo-o.waxy
+productName: Waxy
 copyright: © 2026 Marco
 
 directories:
@@ -54,7 +54,7 @@ nsis:
   perMachine: false
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Peregrine
+  shortcutName: Waxy
   # Uninstalling clears the application away and leaves the profiles under %APPDATA%. The mail
   # is in there, and an uninstaller that deletes the post on its way out is data loss with a
   # progress bar.

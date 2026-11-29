@@ -5,7 +5,7 @@ import {
   MESSAGE_COLUMNS,
   parseColumns,
   type MessageColumnId
-} from '@peregrine/core/messageColumns'
+} from '@waxy/core/messageColumns'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 
 const ALL_COLUMNS = Object.keys(MESSAGE_COLUMNS) as MessageColumnId[]

@@ -1,5 +1,5 @@
 import { BrowserWindow, nativeTheme } from 'electron'
-import type { ThemeMode } from '@peregrine/core/types'
+import type { ThemeMode } from '@waxy/core/types'
 
 /**
  * The same values as `--bg` in the stylesheet.

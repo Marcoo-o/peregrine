@@ -1,6 +1,6 @@
 import type { Printer } from './printing'
 
-/** What the native module `PeregrinePrint` offers, as it offers it. */
+/** What the native module `WaxyPrint` offers, as it offers it. */
 export interface NativePrint {
   print(jobName: string, html: string): Promise<void>
 }

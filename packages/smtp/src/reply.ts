@@ -1,4 +1,4 @@
-import { decodeAscii } from '@peregrine/imap/utf8'
+import { decodeAscii } from '@waxy/imap/utf8'
 import { SmtpError } from './errors'
 
 /** One reply of the server: a three digit code and the lines of text that came with it. */

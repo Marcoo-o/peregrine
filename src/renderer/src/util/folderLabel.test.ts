@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { AccountSummary } from '@peregrine/core/types'
+import type { AccountSummary } from '@waxy/core/types'
 import { accountLabel, accountTitle } from './folderLabel'
 
 function account(overrides: Partial<AccountSummary> = {}): AccountSummary {
   return {
     id: 'a1',
     displayName: 'John',
-    emailAddress: 'john@peregrine.example',
+    emailAddress: 'john@waxy.example',
     imapHost: 'imap.example.org',
     imapPort: 993,
     imapSecure: 'tls',
@@ -32,9 +32,9 @@ describe('accountLabel', () => {
    */
   it('tells twelve mailboxes of the same person apart', () => {
     const accounts = [
-      account({ id: '1', emailAddress: 'john@peregrine.example' }),
-      account({ id: '2', emailAddress: 'finanzen@peregrine.example' }),
-      account({ id: '3', emailAddress: 'alex@peregrine.example', displayName: 'John D.' })
+      account({ id: '1', emailAddress: 'john@waxy.example' }),
+      account({ id: '2', emailAddress: 'finanzen@waxy.example' }),
+      account({ id: '3', emailAddress: 'alex@waxy.example', displayName: 'John D.' })
     ]
     const labels = accounts.map(accountLabel)
     expect(new Set(labels).size).toBe(3)
@@ -51,12 +51,12 @@ describe('accountLabel', () => {
 
 describe('accountTitle', () => {
   it('keeps the sender name reachable, just not as the label', () => {
-    expect(accountTitle(account())).toBe('John <john@peregrine.example>')
+    expect(accountTitle(account())).toBe('John <john@waxy.example>')
   })
 
   // A tooltip that repeats the label is noise.
   it('says nothing when there is nothing to add', () => {
     expect(accountTitle(account({ displayName: '' }))).toBeUndefined()
-    expect(accountTitle(account({ displayName: 'john@peregrine.example' }))).toBeUndefined()
+    expect(accountTitle(account({ displayName: 'john@waxy.example' }))).toBeUndefined()
   })
 })

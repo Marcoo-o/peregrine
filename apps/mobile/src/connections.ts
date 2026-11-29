@@ -1,4 +1,4 @@
-import type { ImapSession } from '@peregrine/core/imapSession'
+import type { ImapSession } from '@waxy/core/imapSession'
 import type { Account } from './accounts'
 
 /**

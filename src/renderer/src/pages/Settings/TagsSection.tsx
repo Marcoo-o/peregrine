@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, Trash2 } from 'lucide-react'
-import { TAG_COLORS } from '@peregrine/core/tags'
+import { TAG_COLORS } from '@waxy/core/tags'
 import { useTagsStore } from '@renderer/state/tagsStore'
 import { toastError } from '@renderer/state/toastStore'
 
@@ -24,7 +24,7 @@ function TagsSection(): JSX.Element {
   async function handleCreate(): Promise<void> {
     if (name.trim() === '') return
     try {
-      await window.peregrine.tags.create({ name: name.trim(), color })
+      await window.waxy.tags.create({ name: name.trim(), color })
       setName('')
       await load()
     } catch (err) {
@@ -44,7 +44,7 @@ function TagsSection(): JSX.Element {
               type="color"
               value={tag.color}
               onChange={async (e) => {
-                await window.peregrine.tags.update({
+                await window.waxy.tags.update({
                   tagId: tag.id,
                   name: tag.name,
                   color: e.target.value
@@ -58,7 +58,7 @@ function TagsSection(): JSX.Element {
               onChange={() => undefined}
               onBlur={async (e) => {
                 if (e.target.value.trim() === '' || e.target.value === tag.name) return
-                await window.peregrine.tags.update({
+                await window.waxy.tags.update({
                   tagId: tag.id,
                   name: e.target.value.trim(),
                   color: tag.color
@@ -79,7 +79,7 @@ function TagsSection(): JSX.Element {
               title={t('settings.tagDelete')}
               onClick={async () => {
                 if (!window.confirm(t('settings.confirmDeleteTag', { name: tag.name }))) return
-                await window.peregrine.tags.delete(tag.id)
+                await window.waxy.tags.delete(tag.id)
                 await load()
               }}
             >

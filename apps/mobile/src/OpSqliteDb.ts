@@ -1,4 +1,4 @@
-import type { RunResult, SqlDb } from '@peregrine/core/sqlDb'
+import type { RunResult, SqlDb } from '@waxy/core/sqlDb'
 
 type Scalar = string | number | boolean | null | ArrayBuffer | ArrayBufferView
 

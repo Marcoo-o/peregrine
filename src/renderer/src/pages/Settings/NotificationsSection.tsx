@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { useAccountsStore } from '@renderer/state/accountsStore'
-import { parseMutedAccounts, serializeMutedAccounts } from '@peregrine/core/notificationPolicy'
+import { parseMutedAccounts, serializeMutedAccounts } from '@waxy/core/notificationPolicy'
 
 /** What switching quiet hours on means before anything is adjusted. */
 const DEFAULT_QUIET = { from: '22:00', to: '07:00' }

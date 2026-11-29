@@ -1,9 +1,9 @@
 import type { SqlDb } from '../sqlDb'
-import { cancelPendingAction as cancel, discardFailedActions as discard } from '@peregrine/core/pendingActionsStore'
+import { cancelPendingAction as cancel, discardFailedActions as discard } from '@waxy/core/pendingActionsStore'
 import { setPendingMove } from './messagesRepo'
 
 /**
- * The queue's storage is in `@peregrine/core`, written once for the desktop and the phone. What is
+ * The queue's storage is in `@waxy/core`, written once for the desktop and the phone. What is
  * here is the one thing it cannot know: that the mark of a queued move is a column of the desktop's
  * messages. The names are the ones the rest of the main process has always imported.
  */
@@ -17,7 +17,7 @@ export {
   pendingSummary,
   recordPendingFailure,
   removePendingAction
-} from '@peregrine/core/pendingActionsStore'
+} from '@waxy/core/pendingActionsStore'
 
 function clearMoveMark(db: SqlDb, sourceFolderId: string, uids: number[]): Promise<void> {
   return setPendingMove(db, sourceFolderId, uids, null)

@@ -117,7 +117,7 @@ export interface AppSettings {
   /** Signs outgoing mail with the account key when one exists. */
   signByDefault: boolean
   /**
-   * Talks to mail servers with the client built into Peregrine instead of imapflow. Takes effect
+   * Talks to mail servers with the client built into Waxy instead of imapflow. Takes effect
    * when an account next connects.
    */
   experimentalImapClient: boolean

@@ -1,7 +1,7 @@
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { MessageRef, Tag } from '@peregrine/core/types'
+import type { MessageRef, Tag } from '@waxy/core/types'
 import { createTag, deleteTag, getTag, listTags, updateTag } from '../db/repositories/tagsRepo'
 import { getFolderById } from '../db/repositories/foldersRepo'
 import { setMessageKeyword } from '../db/repositories/messagesRepo'

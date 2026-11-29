@@ -1,5 +1,5 @@
-import { PENDING_ACTIONS_SCHEMA } from '@peregrine/core/pendingActionsStore'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { PENDING_ACTIONS_SCHEMA } from '@waxy/core/pendingActionsStore'
+import type { SqlDb } from '@waxy/core/sqlDb'
 
 /**
  * The phone's schema, one entry for each version. An entry is never changed once it has been in a
@@ -97,7 +97,7 @@ const MIGRATIONS: string[][] = [
   ['CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)'],
   // 4. The colour that tells an account from the others, as the desktop has it. The accounts that are
   // there are given one each in the order they were added, round robin through the six that
-  // `@peregrine/core/accountColors` had when this was written. They are written out here and not
+  // `@waxy/core/accountColors` had when this was written. They are written out here and not
   // imported, because an entry of this list says what it did then and is not to change with the list.
   [
     "ALTER TABLE accounts ADD COLUMN color TEXT NOT NULL DEFAULT '#2f5d9f'",

@@ -1,4 +1,4 @@
-import type { PendingSummary } from '@peregrine/core/pendingActions'
+import type { PendingSummary } from '@waxy/core/pendingActions'
 import type { ListSort } from '../listSort'
 import { DEFAULT_SORT } from '../listSort'
 import type { SafetySettings } from '../safety'

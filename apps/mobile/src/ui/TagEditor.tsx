@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Modal, Pressable, Text, TextInput } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { TAG_COLORS } from '@peregrine/core/tags'
+import { TAG_COLORS } from '@waxy/core/tags'
 import type { Tag } from '../tags'
 import { Button } from './controls'
 import { TagColors } from './TagColors'

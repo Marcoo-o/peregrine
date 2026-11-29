@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import type { Folder } from './folders'
 import { SEEN } from './flags'
 import { isInbox } from './unified'

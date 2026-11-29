@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { AccountSetup } from './AccountSetup'
 import { describeError } from '../errors'
 import { ComposeController } from './ComposeController'

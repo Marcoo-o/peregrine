@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { FetchedMessage, ImapSession } from '@peregrine/core/imapSession'
-import type { ComposeInput } from '@peregrine/core/types'
+import type { FetchedMessage, ImapSession } from '@waxy/core/imapSession'
+import type { ComposeInput } from '@waxy/core/types'
 import { addAccount } from './accounts'
 import { draftsFolderOf, keepQueuedDraft, saveDraft } from './drafts'
 import { syncFolders } from './folders'

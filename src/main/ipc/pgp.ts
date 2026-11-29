@@ -1,4 +1,4 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type { SqlDb } from '../db/sqlDb'
 import { dialog, type BrowserWindow, type IpcMain } from 'electron'
 import { writeFile } from 'node:fs/promises'
@@ -9,7 +9,7 @@ import type {
   KeyImportResult,
   KeyImportSource,
   PgpKeyInfo
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import {
   deleteAccountPgpKey,
   deleteContactPgpKey,
@@ -117,7 +117,7 @@ export function registerPgpIpc(
       if (!key || !win) return { savedPath: null }
 
       const account = await getAccount(db, args.accountId)
-      const suggested = `${account?.emailAddress ?? 'peregrine'}-public.asc`
+      const suggested = `${account?.emailAddress ?? 'waxy'}-public.asc`
       const result = await dialog.showSaveDialog(win, {
         defaultPath: suggested,
         filters: [{ name: 'PGP public key', extensions: ['asc'] }]

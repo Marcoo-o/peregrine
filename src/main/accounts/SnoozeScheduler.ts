@@ -1,7 +1,7 @@
 import type { SqlDb } from '../db/sqlDb'
 import { app, BrowserWindow, Notification, type WebContents } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import { parseMutedAccounts, shouldNotify, type NotificationPolicy } from '@peregrine/core/notificationPolicy'
+import { parseMutedAccounts, shouldNotify, type NotificationPolicy } from '@waxy/core/notificationPolicy'
 import { clearExpiredSnoozes, listDueSnoozed, nextSnoozeDue } from '../db/repositories/messagesRepo'
 import { getAppSettings } from '../db/repositories/appSettingsRepo'
 import { notificationTexts } from './notificationTexts'

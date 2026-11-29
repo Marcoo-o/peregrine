@@ -1,5 +1,5 @@
 import type { SqlDb } from '../sqlDb'
-import type { ContactKeyInfo, ContactKeySource } from '@peregrine/core/types'
+import type { ContactKeyInfo, ContactKeySource } from '@waxy/core/types'
 import { decryptSecret, encryptSecret } from '../../credentials/secureStore'
 
 /**

@@ -15,27 +15,30 @@ CODE="${2:-$(git -C "$ROOT" rev-list --count HEAD)}"
 
 # The key: the keystore made by make-keystore.sh and its alias, unless something else is set. The passwords are asked for here, in a terminal, when they are not
 # in the environment or in ~/.gradle/gradle.properties: they are not written anywhere, and are in the environment of this one build only.
-export PEREGRINE_RELEASE_STORE_FILE="${PEREGRINE_RELEASE_STORE_FILE:-$(cygpath -m "$HOME/.peregrine/release.keystore" 2>/dev/null || echo "$HOME/.peregrine/release.keystore")}"
-export PEREGRINE_RELEASE_KEY_ALIAS="${PEREGRINE_RELEASE_KEY_ALIAS:-peregrine}"
-if ! grep -qs "^peregrineReleaseStorePassword=" "$HOME/.gradle/gradle.properties" && [ -z "$PEREGRINE_RELEASE_STORE_PASSWORD" ]; then
+# The key made before the application was called Waxy is kept in ~/.peregrine, and is used where there is none in ~/.waxy.
+STORE_DIR="$HOME/.waxy"
+[ -e "$STORE_DIR/release.keystore" ] || [ ! -e "$HOME/.peregrine/release.keystore" ] || STORE_DIR="$HOME/.peregrine"
+export WAXY_RELEASE_STORE_FILE="${WAXY_RELEASE_STORE_FILE:-$(cygpath -m "$STORE_DIR/release.keystore" 2>/dev/null || echo "$STORE_DIR/release.keystore")}"
+export WAXY_RELEASE_KEY_ALIAS="${WAXY_RELEASE_KEY_ALIAS:-peregrine}"
+if ! grep -qsE "^(waxy|peregrine)ReleaseStorePassword=" "$HOME/.gradle/gradle.properties" && [ -z "$WAXY_RELEASE_STORE_PASSWORD" ] && [ -z "$PEREGRINE_RELEASE_STORE_PASSWORD" ]; then
   if [ -t 0 ]; then
-    read -r -s -p "Keystore password (nothing is shown): " PEREGRINE_RELEASE_STORE_PASSWORD
+    read -r -s -p "Keystore password (nothing is shown): " WAXY_RELEASE_STORE_PASSWORD
     echo
-    read -r -s -p "Key password (empty if it is the same): " PEREGRINE_RELEASE_KEY_PASSWORD
+    read -r -s -p "Key password (empty if it is the same): " WAXY_RELEASE_KEY_PASSWORD
     echo
-    export PEREGRINE_RELEASE_STORE_PASSWORD PEREGRINE_RELEASE_KEY_PASSWORD="${PEREGRINE_RELEASE_KEY_PASSWORD:-$PEREGRINE_RELEASE_STORE_PASSWORD}"
+    export WAXY_RELEASE_STORE_PASSWORD WAXY_RELEASE_KEY_PASSWORD="${WAXY_RELEASE_KEY_PASSWORD:-$WAXY_RELEASE_STORE_PASSWORD}"
   else
-    echo "No password: run this in a terminal, or set PEREGRINE_RELEASE_STORE_PASSWORD." >&2
+    echo "No password: run this in a terminal, or set WAXY_RELEASE_STORE_PASSWORD." >&2
     exit 1
   fi
 fi
 
 ( cd "$ROOT/apps/mobile/android" && ./gradlew :app:assembleRelease \
-    -PperegrineVersionName="$VERSION" -PperegrineVersionCode="$CODE" -PperegrineRequireReleaseKey=true )
+    -PwaxyVersionName="$VERSION" -PwaxyVersionCode="$CODE" -PwaxyRequireReleaseKey=true )
 
 OUT="$ROOT/dist-android"
 mkdir -p "$OUT"
-NAME="peregrine-$VERSION.apk"
+NAME="waxy-$VERSION.apk"
 cp "$ROOT/apps/mobile/android/app/build/outputs/apk/release/app-release.apk" "$OUT/$NAME"
 ( cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256" )
 bash "$HERE/verify-apk.sh" "$OUT/$NAME"

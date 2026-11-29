@@ -9,7 +9,7 @@ import { join } from 'node:path'
  * Start menu shortcut it creates. A test holds the two together. The notification itself carries
  * no picture of its own: the header says whose it is, and that is enough.
  */
-export const APP_ID = 'io.github.marcoo-o.peregrine'
+export const APP_ID = 'io.github.marcoo-o.waxy'
 
 /** Has to run before the first notification, and before the app is ready. */
 export function applyAppIdentity(): void {
@@ -41,7 +41,7 @@ export function registerDevShortcut(): void {
     'Windows',
     'Start Menu',
     'Programs',
-    'Peregrine.lnk'
+    'Waxy.lnk'
   )
   const wanted = {
     target: process.execPath,
@@ -49,7 +49,7 @@ export function registerDevShortcut(): void {
     cwd: root,
     icon: join(root, 'resources', 'icon.ico'),
     iconIndex: 0,
-    description: 'Peregrine',
+    description: 'Waxy',
     appUserModelId: APP_ID
   }
 

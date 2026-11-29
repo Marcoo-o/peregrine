@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { AccountSummary, FolderNode } from '@peregrine/core/types'
+import type { AccountSummary, FolderNode } from '@waxy/core/types'
 import { UNIFIED_SPECIAL_USES, type UnifiedSpecialUse } from '@renderer/state/mailboxStore'
 
 /**

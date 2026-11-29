@@ -11,7 +11,7 @@ let directory: string
 let file: string
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'peregrine-db-'))
+  directory = mkdtempSync(join(tmpdir(), 'waxy-db-'))
   file = join(directory, 'mail.db')
 })
 

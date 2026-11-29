@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native'
-import { TAG_COLORS } from '@peregrine/core/tags'
+import { TAG_COLORS } from '@waxy/core/tags'
 import { useStyles } from './useStyles'
 import { t } from '../i18n'
 

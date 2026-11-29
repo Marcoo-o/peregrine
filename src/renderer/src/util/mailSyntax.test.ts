@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { highlightMailSource } from './mailSyntax'
 
 const MESSAGE = [
-  'From: John Doe <john@peregrine.example>',
+  'From: John Doe <john@waxy.example>',
   'Subject: Rechnung 4711',
   'Content-Type: multipart/mixed;',
   ' boundary="grenze"',
@@ -21,7 +21,7 @@ describe('highlightMailSource', () => {
     expect(first).toEqual({
       kind: 'headerName',
       name: 'From',
-      text: 'John Doe <john@peregrine.example>'
+      text: 'John Doe <john@waxy.example>'
     })
   })
 

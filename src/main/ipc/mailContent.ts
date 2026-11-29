@@ -1,6 +1,6 @@
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import { mailContentCsp, type MailContentPolicy } from '@peregrine/core/mailCsp'
+import { mailContentCsp, type MailContentPolicy } from '@waxy/core/mailCsp'
 import { publishMailContent } from '../protocols/mailContentProtocol'
 
 export function registerMailContentIpc(ipcMain: IpcMain): void {

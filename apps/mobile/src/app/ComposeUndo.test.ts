@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { listAllActions } from '@peregrine/core/pendingActionsStore'
+import { listAllActions } from '@waxy/core/pendingActionsStore'
 import { emptyDraft } from '../draft'
 import { DEFAULT_SEND_SETTINGS, loadSendSettings, saveSendSettings } from '../settings'
 import { appHarness, eventually } from '../testing/appHarness'

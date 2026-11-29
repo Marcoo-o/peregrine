@@ -32,7 +32,7 @@ describe('making a backup', () => {
     await t.app.backup.make('long enough', 'long enough', OPTIONS)
     expect(t.files.saved).toHaveLength(1)
     const [saved] = t.files.saved
-    expect(saved.name).toMatch(/^peregrine-backup-\d{4}-\d{2}-\d{2}_\d{4}\.pgbk$/)
+    expect(saved.name).toMatch(/^waxy-backup-\d{4}-\d{2}-\d{2}_\d{4}\.pgbk$/)
     expect(t.shown().notice).toContain('1 Konto')
     expect(t.shown().notice).toContain('1 Kontakt')
     expect(await openBackup(t.app.backup['services'].backupCipher, saved.content, 'long enough')).toMatchObject({ bundle: { accounts: [{ password: 'demo-secret' }] } })
@@ -133,6 +133,6 @@ describe('the words for a backup', () => {
   })
 
   it('names the file by the day and the minute', () => {
-    expect(backupFileName(new Date(2026, 10, 9, 8, 5))).toBe('peregrine-backup-2026-11-09_0805.pgbk')
+    expect(backupFileName(new Date(2026, 10, 9, 8, 5))).toBe('waxy-backup-2026-11-09_0805.pgbk')
   })
 })

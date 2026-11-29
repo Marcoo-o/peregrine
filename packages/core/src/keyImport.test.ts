@@ -22,25 +22,25 @@ function key(overrides: Partial<ScannedKey> & { fingerprint: string }): ScannedK
 }
 
 const accounts: AccountAddress[] = [
-  { id: 'acc-john', emailAddress: 'john@peregrine.example' },
-  { id: 'acc-alex', emailAddress: 'alex@peregrine.example' }
+  { id: 'acc-john', emailAddress: 'john@waxy.example' },
+  { id: 'acc-alex', emailAddress: 'alex@waxy.example' }
 ]
 
 describe('addressesFromUserIds', () => {
   it('pulls the address out of a full user ID', () => {
-    expect(addressesFromUserIds(['John <john@peregrine.example>'])).toEqual([
-      'john@peregrine.example'
+    expect(addressesFromUserIds(['John <john@waxy.example>'])).toEqual([
+      'john@waxy.example'
     ])
   })
 
   it('accepts a bare address', () => {
-    expect(addressesFromUserIds(['alex@peregrine.example'])).toEqual(['alex@peregrine.example'])
+    expect(addressesFromUserIds(['alex@waxy.example'])).toEqual(['alex@waxy.example'])
   })
 
   // Case is the sender's choice; the mapping must not be.
   it('lower-cases and drops repeats', () => {
-    expect(addressesFromUserIds(['A <John@peregrine.example>', 'B <john@peregrine.example>'])).toEqual([
-      'john@peregrine.example'
+    expect(addressesFromUserIds(['A <John@waxy.example>', 'B <john@waxy.example>'])).toEqual([
+      'john@waxy.example'
     ])
   })
 
@@ -52,7 +52,7 @@ describe('addressesFromUserIds', () => {
 describe('assignKeys', () => {
   it('files a key under the account carrying its address', () => {
     const [assignment] = assignKeys(
-      [key({ fingerprint: 'aaa', addresses: ['john@peregrine.example'] })],
+      [key({ fingerprint: 'aaa', addresses: ['john@waxy.example'] })],
       accounts,
       { now: NOW }
     )
@@ -74,7 +74,7 @@ describe('assignKeys', () => {
   // One key can carry several of the user's own addresses; both accounts should get it.
   it('reaches every account whose address the key carries', () => {
     const [assignment] = assignKeys(
-      [key({ fingerprint: 'ccc', addresses: ['john@peregrine.example', 'alex@peregrine.example'] })],
+      [key({ fingerprint: 'ccc', addresses: ['john@waxy.example', 'alex@waxy.example'] })],
       accounts,
       { now: NOW }
     )
@@ -83,7 +83,7 @@ describe('assignKeys', () => {
 
   it('notes a sealed private key', () => {
     const [assignment] = assignKeys(
-      [key({ fingerprint: 'ddd', addresses: ['john@peregrine.example'], privateUnlocked: false })],
+      [key({ fingerprint: 'ddd', addresses: ['john@waxy.example'], privateUnlocked: false })],
       accounts,
       { now: NOW }
     )
@@ -95,7 +95,7 @@ describe('assignKeys', () => {
       [
         key({
           fingerprint: 'eee',
-          addresses: ['john@peregrine.example'],
+          addresses: ['john@waxy.example'],
           expiresAt: '2026-01-01T00:00:00Z'
         })
       ],
@@ -108,7 +108,7 @@ describe('assignKeys', () => {
 
   it('notes a key that is already stored, whatever the case of the fingerprint', () => {
     const [assignment] = assignKeys(
-      [key({ fingerprint: 'ABC123', addresses: ['john@peregrine.example'] })],
+      [key({ fingerprint: 'ABC123', addresses: ['john@waxy.example'] })],
       accounts,
       { knownFingerprints: ['abc123'], now: NOW }
     )
@@ -119,7 +119,7 @@ describe('assignKeys', () => {
   // A public key for one's own address cannot decrypt anything addressed to it.
   it('rejects a public-only key that matches an account', () => {
     const [assignment] = assignKeys(
-      [key({ fingerprint: 'fff', addresses: ['john@peregrine.example'], hasPrivate: false })],
+      [key({ fingerprint: 'fff', addresses: ['john@waxy.example'], hasPrivate: false })],
       accounts,
       { now: NOW }
     )
@@ -140,8 +140,8 @@ describe('assignKeys', () => {
   it('marks both keys when two belong to the same account, and takes both', () => {
     const assignments = assignKeys(
       [
-        key({ fingerprint: 'h1', addresses: ['john@peregrine.example'] }),
-        key({ fingerprint: 'h2', addresses: ['john@peregrine.example'] })
+        key({ fingerprint: 'h1', addresses: ['john@waxy.example'] }),
+        key({ fingerprint: 'h2', addresses: ['john@waxy.example'] })
       ],
       accounts,
       { now: NOW }
@@ -156,9 +156,9 @@ describe('assignKeys', () => {
   it('leaves untouched accounts out of that note', () => {
     const assignments = assignKeys(
       [
-        key({ fingerprint: 'i1', addresses: ['john@peregrine.example'] }),
-        key({ fingerprint: 'i2', addresses: ['john@peregrine.example'] }),
-        key({ fingerprint: 'i3', addresses: ['alex@peregrine.example'] })
+        key({ fingerprint: 'i1', addresses: ['john@waxy.example'] }),
+        key({ fingerprint: 'i2', addresses: ['john@waxy.example'] }),
+        key({ fingerprint: 'i3', addresses: ['alex@waxy.example'] })
       ],
       accounts,
       { now: NOW }
@@ -183,7 +183,7 @@ describe('assignKeys without a reachable passphrase', () => {
     key({ fingerprint: 'k-' + address, addresses: [address], privateUnlocked: false })
 
   it('will not take a sealed key onto an account of one’s own', () => {
-    const [assignment] = assignKeys([sealed('john@peregrine.example')], accounts, {
+    const [assignment] = assignKeys([sealed('john@waxy.example')], accounts, {
       passphraseAvailable: false,
       now: NOW
     })
@@ -213,7 +213,7 @@ describe('assignKeys without a reachable passphrase', () => {
   })
 
   it('asks for the passphrase when the user can actually supply it', () => {
-    const [assignment] = assignKeys([sealed('john@peregrine.example')], accounts, {
+    const [assignment] = assignKeys([sealed('john@waxy.example')], accounts, {
       passphraseAvailable: true,
       now: NOW
     })

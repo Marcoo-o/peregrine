@@ -1,5 +1,5 @@
-import { appError } from '@peregrine/core/errorText'
-import { keyserverUrl, KEYSERVER_BASE, wkdUrls } from '@peregrine/core/keyLookup'
+import { appError } from '@waxy/core/errorText'
+import { keyserverUrl, KEYSERVER_BASE, wkdUrls } from '@waxy/core/keyLookup'
 import { createHash } from 'node:crypto'
 import { normalizeDiscoveredKey } from './pgpService'
 

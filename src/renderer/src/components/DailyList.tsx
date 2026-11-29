@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { CalendarArrowDown, GripVertical, Mail, Plus, Repeat, Trash2, X } from 'lucide-react'
-import type { DailyMail, DailyTask } from '@peregrine/core/types'
-import { parseRecurrence, serializeRecurrence, type Recurrence } from '@peregrine/core/recurrence'
+import type { DailyMail, DailyTask } from '@waxy/core/types'
+import { parseRecurrence, serializeRecurrence, type Recurrence } from '@waxy/core/recurrence'
 import { useTasksStore } from '@renderer/state/tasksStore'
 import { toastInfo } from '@renderer/state/toastStore'
 
@@ -105,7 +105,7 @@ function TaskRow({
             // stop being true the moment the message is moved, and the Message-ID stored
             // beside them is what finds it again.
             onClick={() => {
-              void window.peregrine.tasks.resolveMessage(task.id).then((ref) => {
+              void window.waxy.tasks.resolveMessage(task.id).then((ref) => {
                 if (ref) onOpenMail(ref)
                 else toastInfo(t('daily.mailGone'))
               })

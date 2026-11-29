@@ -1,4 +1,4 @@
-import type { DateFormat } from '@peregrine/core/types'
+import type { DateFormat } from '@waxy/core/types'
 
 const KILOBYTE = 1024
 

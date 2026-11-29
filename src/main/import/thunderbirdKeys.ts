@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import * as openpgp from 'openpgp'
-import { addressesFromUserIds, type ScannedKey } from '@peregrine/core/keyImport'
+import { addressesFromUserIds, type ScannedKey } from '@waxy/core/keyImport'
 import { findThunderbirdProfile } from './thunderbird'
 
 /**

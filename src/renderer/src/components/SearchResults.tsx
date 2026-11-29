@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { SearchResultItem } from '@peregrine/core/types'
+import type { SearchResultItem } from '@waxy/core/types'
 
 interface SearchResultsProps {
   results: SearchResultItem[]

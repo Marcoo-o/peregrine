@@ -1,4 +1,4 @@
-import type { MessageSummary } from '@peregrine/core/types'
+import type { MessageSummary } from '@waxy/core/types'
 
 export interface ThreadNode {
   message: MessageSummary

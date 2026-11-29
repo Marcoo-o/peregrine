@@ -1,7 +1,7 @@
-import type { Transport, TransportConnectOptions } from '@peregrine/imap/transport'
-import { decodeBase64, encodeBase64 } from '@peregrine/imap/mime'
+import type { Transport, TransportConnectOptions } from '@waxy/imap/transport'
+import { decodeBase64, encodeBase64 } from '@waxy/imap/mime'
 
-/** What `PeregrineTransportModule.kt` offers. */
+/** What `WaxyTransportModule.kt` offers. */
 export interface NativeTransport {
   connect(host: string, port: number, tls: boolean): Promise<number>
   start(id: number): void
@@ -18,11 +18,11 @@ export interface Events {
   ): { remove(): void }
 }
 
-const DATA_EVENT = 'PeregrineTransportData'
-const CLOSE_EVENT = 'PeregrineTransportClose'
+const DATA_EVENT = 'WaxyTransportData'
+const CLOSE_EVENT = 'WaxyTransportClose'
 
 /**
- * The phone's `Transport`: the native module under the client from @peregrine/imap.
+ * The phone's `Transport`: the native module under the client from @waxy/imap.
  *
  * The certificate is checked against the host that was asked for, in the native module, which has
  * no way to be told not to. Nothing here can weaken that, and nothing here should try.

@@ -22,10 +22,10 @@ import {
   Star,
   Trash2
 } from 'lucide-react'
-import type { AttachmentMeta, FolderNode, MessageDetail } from '@peregrine/core/types'
-import { analyzeLink, analyzeSender, type LinkAnalysis } from '@peregrine/core/linkSafety'
-import { analyzeAttachmentName } from '@peregrine/core/attachmentSafety'
-import { failedChecks } from '@peregrine/core/authResults'
+import type { AttachmentMeta, FolderNode, MessageDetail } from '@waxy/core/types'
+import { analyzeLink, analyzeSender, type LinkAnalysis } from '@waxy/core/linkSafety'
+import { analyzeAttachmentName } from '@waxy/core/attachmentSafety'
+import { failedChecks } from '@waxy/core/authResults'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 import SuspiciousBanner from './SuspiciousBanner'
@@ -67,9 +67,9 @@ interface MessageReaderProps {
   actions: ReaderActions
 }
 
-const HEIGHT_MESSAGE_SOURCE = 'peregrine-mail-reader'
+const HEIGHT_MESSAGE_SOURCE = 'waxy-mail-reader'
 
-// Runs inside the sandboxed peregrine-mail:// document to report its content height back to
+// Runs inside the sandboxed waxy-mail:// document to report its content height back to
 // the host page, so the reader panel can grow to fit the message instead of double-scrolling.
 // The exact text is hashed into the document's CSP (script-src 'sha256-...') so only this
 // known-safe snippet may execute. Any script surviving DOMPurify would still be blocked.
@@ -200,7 +200,7 @@ function AttachmentBar({
               }
               // The main process reads the first bytes and refuses what runs, or what is
               // not what its name claims. Both are reported here rather than failing quietly.
-              void window.peregrine.attachments
+              void window.waxy.attachments
                 .open({
                   messageId: message.id,
                   attachmentId: attachment.id
@@ -222,7 +222,7 @@ function AttachmentBar({
             className="attachment-save"
             title={t('mailbox.saveAttachment')}
             onClick={() =>
-              void window.peregrine.attachments.saveAs({
+              void window.waxy.attachments.saveAs({
                 messageId: message.id,
                 attachmentId: attachment.id,
                 suggestedName: attachment.filename || 'attachment'
@@ -258,7 +258,7 @@ function MessageReader({
    */
   const [knownDomains, setKnownDomains] = useState<string[]>([])
   useEffect(() => {
-    void window.peregrine.contacts.list().then((contacts) => {
+    void window.waxy.contacts.list().then((contacts) => {
       const domains = new Set<string>()
       for (const contact of contacts) {
         if (contact.frequency < 3) continue
@@ -280,7 +280,7 @@ function MessageReader({
   /**
    * Prints the open message, or writes it to a PDF.
    *
-   * The page is built and sanitised here and handed over as a `peregrine-mail://` URL. The
+   * The page is built and sanitised here and handed over as a `waxy-mail://` URL. The
    * same protocol the reading pane is served through, with the same restrictions. The main
    * process only opens it in a window nobody sees.
    */
@@ -293,21 +293,21 @@ function MessageReader({
         cc: t('compose.cc'),
         date: t('mailbox.columns.date')
       }, showRemoteContent)
-      const { url } = await window.peregrine.mailContent.publish({
+      const { url } = await window.waxy.mailContent.publish({
         html,
         // No script hash: the print page has nothing to run, and the height reporting the
         // reading pane needs would be meaningless on paper.
         policy: { surface: 'print', allowRemoteImages: showRemoteContent }
       })
       if (toPdf) {
-        const { savedPath } = await window.peregrine.print.toPdf({
+        const { savedPath } = await window.waxy.print.toPdf({
           url,
           suggestedName: suggestedPdfName(message)
         })
         if (savedPath) toastInfo(t('mailbox.pdfSaved', { path: savedPath }))
         return
       }
-      await window.peregrine.print.message(url)
+      await window.waxy.print.message(url)
     } catch (err) {
       toastError(err, t('mailbox.printFailed'))
     }
@@ -443,7 +443,7 @@ function MessageReader({
       return
     }
     let cancelled = false
-    void window.peregrine.contacts.list(address).then((contacts) => {
+    void window.waxy.contacts.list(address).then((contacts) => {
       if (cancelled) return
       const match = contacts.find((c) => c.email.toLowerCase() === address.toLowerCase())
       setFirstContact(match != null && match.frequency <= 1)
@@ -471,7 +471,7 @@ function MessageReader({
     let cancelled = false
     sha256Base64(RESIZE_SCRIPT).then((scriptHash) => {
       if (cancelled) return
-      window.peregrine.mailContent
+      window.waxy.mailContent
         .publish({
           html: injectIntoDocument(sanitizedHtml, readingMode),
           policy: { surface: 'reader', allowRemoteImages: showRemoteContent, scriptHash }

@@ -1,8 +1,8 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { FilterRule, FilterRuleInput } from '@peregrine/core/types'
+import type { FilterRule, FilterRuleInput } from '@waxy/core/types'
 import { importThunderbirdFilters, type FilterImportResult } from '../import/thunderbirdFilters'
 import {
   createFilterRule,

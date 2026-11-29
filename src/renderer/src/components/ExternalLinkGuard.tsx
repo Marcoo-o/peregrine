@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { analyzeLink, type LinkAnalysis } from '@peregrine/core/linkSafety'
+import { analyzeLink, type LinkAnalysis } from '@waxy/core/linkSafety'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import LinkConfirmDialog from './LinkConfirmDialog'
 
@@ -17,14 +17,14 @@ function ExternalLinkGuard(): JSX.Element | null {
   const [pending, setPending] = useState<LinkAnalysis | null>(null)
 
   useEffect(() => {
-    return window.peregrine.events.onLinkActivated(({ url }) => {
+    return window.waxy.events.onLinkActivated(({ url }) => {
       const analysis = analyzeLink(url)
       const suspicious = warnSuspiciousLinks && analysis.findings.length > 0
       if (suspicious || confirmAllLinks) {
         setPending(analysis)
         return
       }
-      void window.peregrine.links.openExternal(url)
+      void window.waxy.links.openExternal(url)
     })
   }, [warnSuspiciousLinks, confirmAllLinks])
 
@@ -35,7 +35,7 @@ function ExternalLinkGuard(): JSX.Element | null {
       analysis={pending}
       onCancel={() => setPending(null)}
       onConfirm={() => {
-        void window.peregrine.links.openExternal(pending.href)
+        void window.waxy.links.openExternal(pending.href)
         setPending(null)
       }}
     />

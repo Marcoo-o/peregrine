@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { MessageDetail } from '@peregrine/core/types'
+import type { MessageDetail } from '@waxy/core/types'
 import { buildForward, buildReply, buildReplyAll } from './replyHelpers'
 
 function message(overrides: Partial<MessageDetail> = {}): MessageDetail {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Plus, Trash2 } from 'lucide-react'
-import type { Identity } from '@peregrine/core/types'
+import type { Identity } from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 
 interface IdentitiesEditorProps {
@@ -24,7 +24,7 @@ function IdentitiesEditor({ accountId }: IdentitiesEditorProps): JSX.Element {
   const [signature, setSignature] = useState('')
 
   async function reload(): Promise<void> {
-    setIdentities(await window.peregrine.identities.list(accountId))
+    setIdentities(await window.waxy.identities.list(accountId))
   }
 
   useEffect(() => {
@@ -34,7 +34,7 @@ function IdentitiesEditor({ accountId }: IdentitiesEditorProps): JSX.Element {
   async function handleAdd(): Promise<void> {
     if (!email.includes('@')) return
     try {
-      await window.peregrine.identities.create({
+      await window.waxy.identities.create({
         accountId,
         displayName: name.trim(),
         emailAddress: email.trim(),
@@ -54,7 +54,7 @@ function IdentitiesEditor({ accountId }: IdentitiesEditorProps): JSX.Element {
     if (!window.confirm(t('settings.confirmRemoveIdentity', { address: identity.emailAddress }))) {
       return
     }
-    const { removed } = await window.peregrine.identities.delete(identity.id)
+    const { removed } = await window.waxy.identities.delete(identity.id)
     // The last identity of an account is kept: without one the account could not send at all.
     if (!removed) toastInfo(t('settings.identityLastKept'))
     await reload()
@@ -83,7 +83,7 @@ function IdentitiesEditor({ accountId }: IdentitiesEditorProps): JSX.Element {
             ) : (
               <button
                 onClick={async () => {
-                  await window.peregrine.identities.setDefault(identity.id)
+                  await window.waxy.identities.setDefault(identity.id)
                   await reload()
                 }}
               >

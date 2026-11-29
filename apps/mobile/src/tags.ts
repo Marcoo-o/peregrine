@@ -1,5 +1,5 @@
-import { isTagKeyword, keywordFor, TAG_COLORS, type Tag } from '@peregrine/core/tags'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { isTagKeyword, keywordFor, TAG_COLORS, type Tag } from '@waxy/core/tags'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { newId } from './ids'
 
 export type { Tag }

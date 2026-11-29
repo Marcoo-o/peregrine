@@ -3,7 +3,7 @@
 A throwaway server for `src/main/imap/conformance.test.ts`, which runs the same scenarios through
 imapflow and through the client in this package and compares the answers. It holds no real mail, one
 account (`test`, password `test`) and a certificate made on the spot. It runs as a process of its own
-from `/tmp/peregrine-dovecot`, not as a service, so it leaves nothing behind but that folder.
+from `/tmp/waxy-dovecot`, not as a service, so it leaves nothing behind but that folder.
 
 Linux, or WSL on Windows. Dovecot has to be installed (`sudo apt install dovecot-imapd openssl`), and
 if the package starts its own service, stop and disable that one, which is not the one used here
@@ -29,5 +29,5 @@ does after fifteen seconds of quiet, and for the greeting that a server never se
 asked for STARTTLS on a port that already expects TLS.
 
 The same suite works against any other server, a real account included. It only touches folders it
-creates itself, named `peregrine-conformance-…`, and deletes them at the end. Leave the two
+creates itself, named `waxy-conformance-…`, and deletes them at the end. Leave the two
 `IMAP_TEST_*` ports out if there is no STARTTLS port to test, and `IMAP_TEST_PORT` defaults to 993.

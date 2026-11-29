@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { FetchedMessage } from '@peregrine/core/imapSession'
-import { TAG_COLORS } from '@peregrine/core/tags'
+import type { FetchedMessage } from '@waxy/core/imapSession'
+import { TAG_COLORS } from '@waxy/core/tags'
 import { addAccount } from './accounts'
 import { syncFolders } from './folders'
 import { saveMessages } from './messages'

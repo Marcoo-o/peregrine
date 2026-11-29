@@ -1,5 +1,5 @@
-import { encodeBase64 } from '@peregrine/imap/mime'
-import { encodeUtf8 } from '@peregrine/imap/utf8'
+import { encodeBase64 } from '@waxy/imap/mime'
+import { encodeUtf8 } from '@waxy/imap/utf8'
 import { SmtpError } from './errors'
 
 const CRLF = '\r\n'

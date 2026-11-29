@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Download, Trash2 } from 'lucide-react'
-import type { ProtocolLogState } from '@peregrine/core/types'
+import type { ProtocolLogState } from '@waxy/core/types'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 
@@ -23,13 +23,13 @@ function DiagnosticsSection(): JSX.Element {
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    void window.peregrine.diagnostics.get().then(setState)
+    void window.waxy.diagnostics.get().then(setState)
   }, [])
 
   useEffect(() => {
     if (!state.recording) return
     const handle = setInterval(() => {
-      void window.peregrine.diagnostics.get().then(setState)
+      void window.waxy.diagnostics.get().then(setState)
     }, POLL_MS)
     return () => clearInterval(handle)
   }, [state.recording])
@@ -40,7 +40,7 @@ function DiagnosticsSection(): JSX.Element {
 
   async function handleExport(): Promise<void> {
     try {
-      const { savedPath } = await window.peregrine.diagnostics.export()
+      const { savedPath } = await window.waxy.diagnostics.export()
       if (savedPath) toastInfo(t('diagnostics.exported'))
     } catch (err) {
       toastError(err, t('diagnostics.exportFailed'))
@@ -67,7 +67,7 @@ function DiagnosticsSection(): JSX.Element {
           type="checkbox"
           checked={state.recording}
           onChange={(e) =>
-            void window.peregrine.diagnostics.setRecording(e.target.checked).then(setState)
+            void window.waxy.diagnostics.setRecording(e.target.checked).then(setState)
           }
         />
         {t('diagnostics.record')}
@@ -79,7 +79,7 @@ function DiagnosticsSection(): JSX.Element {
           type="checkbox"
           checked={state.verbose}
           onChange={(e) =>
-            void window.peregrine.diagnostics.setVerbose(e.target.checked).then(setState)
+            void window.waxy.diagnostics.setVerbose(e.target.checked).then(setState)
           }
         />
         {t('diagnostics.verbose')}
@@ -95,7 +95,7 @@ function DiagnosticsSection(): JSX.Element {
         <span className="settings-hint">
           {t('diagnostics.entryCount', { count: state.entries.length })}
         </span>
-        <button onClick={() => void window.peregrine.diagnostics.clear().then(setState)}>
+        <button onClick={() => void window.waxy.diagnostics.clear().then(setState)}>
           <Trash2 size={14} strokeWidth={1.75} />
           {t('diagnostics.clear')}
         </button>

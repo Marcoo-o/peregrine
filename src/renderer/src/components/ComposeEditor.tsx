@@ -9,8 +9,8 @@ import type {
   Contact,
   Identity,
   EmailAddress
-} from '@peregrine/core/types'
-import { attachmentsFromPaths, shouldWarnAboutAttachment } from '@peregrine/core/attachmentHints'
+} from '@waxy/core/types'
+import { attachmentsFromPaths, shouldWarnAboutAttachment } from '@waxy/core/attachmentHints'
 import { toastError } from '@renderer/state/toastStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import RecipientInput, { splitRecipients } from './RecipientInput'
@@ -97,7 +97,7 @@ function ComposeEditor({
   const [identityId, setIdentityId] = useState<string | undefined>(initialValues?.identityId)
 
   useEffect(() => {
-    void window.peregrine.identities.list().then((all) => {
+    void window.waxy.identities.list().then((all) => {
       setIdentities(all)
       // Keep whatever the seed chose (a reply answers from the address it was sent to);
       // otherwise start from this account's default.
@@ -128,7 +128,7 @@ function ComposeEditor({
   }, [draftUid])
 
   useEffect(() => {
-    window.peregrine.contacts.list().then(setContacts)
+    window.waxy.contacts.list().then(setContacts)
   }, [])
 
   function buildPayload(): ComposeInput {
@@ -154,7 +154,7 @@ function ComposeEditor({
     if (sentRef.current) return
     setSaving(true)
     try {
-      const result = await window.peregrine.compose.saveDraft(buildPayload())
+      const result = await window.waxy.compose.saveDraft(buildPayload())
       setDraftUid(result.draftUid)
       setSavedAt(result.savedAt)
       dirtyRef.current = false
@@ -192,7 +192,7 @@ function ComposeEditor({
   }
 
   async function handlePickAttachments(): Promise<void> {
-    const { filePaths } = await window.peregrine.attachments.pickFiles()
+    const { filePaths } = await window.waxy.attachments.pickFiles()
     addAttachments(filePaths)
   }
 
@@ -204,7 +204,7 @@ function ComposeEditor({
    * still lands in the editor, so only drops carrying files are taken.
    */
   function handleDrop(event: DragEvent<HTMLDivElement>): void {
-    const paths = [...event.dataTransfer.files].map((file) => window.peregrine.filePath(file))
+    const paths = [...event.dataTransfer.files].map((file) => window.waxy.filePath(file))
     if (paths.length === 0) return
     event.preventDefault()
     addAttachments(paths)
@@ -226,7 +226,7 @@ function ComposeEditor({
 
     setSending(true)
     try {
-      const result = await window.peregrine.compose.send({ ...buildPayload(), sendAt })
+      const result = await window.waxy.compose.send({ ...buildPayload(), sendAt })
       sentRef.current = true
       // With a grace period the window closes at once and the countdown runs in the mailbox;
       // keeping the composer open would suggest the mail had not gone yet.
@@ -241,7 +241,7 @@ function ComposeEditor({
   async function handleDiscard(): Promise<void> {
     if (draftUidRef.current != null) {
       try {
-        await window.peregrine.compose.deleteDraft({ accountId, uid: draftUidRef.current })
+        await window.waxy.compose.deleteDraft({ accountId, uid: draftUidRef.current })
       } catch (err) {
         toastError(err, t('compose.draftDeleteFailed'))
       }

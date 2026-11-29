@@ -1,5 +1,5 @@
-import { decodeUtf8, encodeUtf8 } from '@peregrine/imap/utf8'
-import { parseAddress } from '@peregrine/smtp/headers'
+import { decodeUtf8, encodeUtf8 } from '@waxy/imap/utf8'
+import { parseAddress } from '@waxy/smtp/headers'
 import { explainError } from '../errors'
 import { importVcards, listBook, removeContact, saveContact, toVcards } from '../contactBook'
 import type { Services } from './services'

@@ -55,7 +55,7 @@ case "$1" in
     ;;
   down)
     if [ -n "$(sink_pid)" ]; then kill "$(sink_pid)" 2>/dev/null || true; rm -f "$STATE/sink.pid"; fi
-    linux bash -c 'if [ -f /tmp/peregrine-dovecot/run/master.pid ]; then kill "$(cat /tmp/peregrine-dovecot/run/master.pid)" && echo stopped; fi'
+    linux bash -c 'if [ -f /tmp/waxy-dovecot/run/master.pid ]; then kill "$(cat /tmp/waxy-dovecot/run/master.pid)" && echo stopped; fi'
     ;;
   *)
     sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'

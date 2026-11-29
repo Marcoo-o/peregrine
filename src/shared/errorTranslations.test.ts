@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ERROR_CODES, isAppErrorCode } from '@peregrine/core/errorText'
+import { ERROR_CODES, isAppErrorCode } from '@waxy/core/errorText'
 import de from '../renderer/src/i18n/locales/de.json'
 import en from '../renderer/src/i18n/locales/en.json'
 

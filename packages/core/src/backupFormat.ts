@@ -7,7 +7,7 @@
  * What does the sealing is the platform's: the phone's native side, the desktop's Node. This file is only what is written, so that both write and read the same.
  */
 
-/** What a file begins with: Peregrine Backup, version 1 of the container. */
+/** What a file begins with: Waxy Backup, version 1 of the container. */
 export const BACKUP_MAGIC = 'PGBK1'
 
 /** What is currently recommended for PBKDF2 with HMAC-SHA-256. */

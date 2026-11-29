@@ -1,8 +1,8 @@
 import type { SqlDb } from '../db/sqlDb'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseThunderbirdFilters, type ImportableFilterRule } from '@peregrine/core/thunderbirdFilters'
-import type { FilterAction } from '@peregrine/core/types'
+import { parseThunderbirdFilters, type ImportableFilterRule } from '@waxy/core/thunderbirdFilters'
+import type { FilterAction } from '@waxy/core/types'
 import { createFilterRule, setFilterRuleEnabled } from '../db/repositories/filterRulesRepo'
 import { getAccount } from '../db/repositories/accountsRepo'
 import { listFolders } from '../db/repositories/foldersRepo'
@@ -15,7 +15,7 @@ export interface FilterImportResult {
 }
 
 /**
- * Finds the rules file belonging to one Peregrine account.
+ * Finds the rules file belonging to one Waxy account.
  *
  * Matched by address rather than by host: Thunderbird numbers the mail directory when
  * several accounts sit on one server (`mail.example-1.com`), so the folder name says

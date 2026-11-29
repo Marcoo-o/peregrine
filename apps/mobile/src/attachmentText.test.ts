@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyzeAttachmentName } from '@peregrine/core/attachmentSafety'
+import { analyzeAttachmentName } from '@waxy/core/attachmentSafety'
 import { formatSize, refusalText, refusedFilesText, riskText } from './attachmentText'
 
 describe('a size', () => {

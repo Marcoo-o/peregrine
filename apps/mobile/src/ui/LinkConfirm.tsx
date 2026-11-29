@@ -1,5 +1,5 @@
 import { Modal, Pressable, Text, View } from 'react-native'
-import type { LinkAnalysis } from '@peregrine/core/linkSafety'
+import type { LinkAnalysis } from '@waxy/core/linkSafety'
 import { linkFindingText } from '../reading/warningText'
 import { Button } from './controls'
 import { useStyles } from './useStyles'

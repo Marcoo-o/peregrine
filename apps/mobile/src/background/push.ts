@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { listAccounts, type Account } from '../accounts'
 import { describeError } from '../errors'
 import { loadNotificationSettings } from '../settings'

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight, ShieldAlert } from 'lucide-react'
-import type { LinkAnalysis, SenderFinding } from '@peregrine/core/linkSafety'
-import type { SpamAssessment } from '@peregrine/core/spamScore'
+import type { LinkAnalysis, SenderFinding } from '@waxy/core/linkSafety'
+import type { SpamAssessment } from '@waxy/core/spamScore'
 
 interface SuspiciousBannerProps {
   senderFindings: SenderFinding[]

@@ -8,7 +8,7 @@ import {
   verifyDetachedSignature,
   type GeneratedKeyPair
 } from '../pgp/pgpService'
-import { parsePgpMime } from '@peregrine/core/pgpMimeParser'
+import { parsePgpMime } from '@waxy/core/pgpMimeParser'
 import { buildContentEntity, buildEncryptedMessage, buildSignedMessage } from './pgpMime'
 import type { OutgoingMessage } from './messageBuilder'
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Search } from 'lucide-react'
-import type { AccountSummary } from '@peregrine/core/types'
-import { SAVED_SEARCH_COLORS, toggleAccountScope, type SavedSearch } from '@peregrine/core/savedSearches'
+import type { AccountSummary } from '@waxy/core/types'
+import { SAVED_SEARCH_COLORS, toggleAccountScope, type SavedSearch } from '@waxy/core/savedSearches'
 import { useDialog } from '@renderer/util/useDialog'
 
 interface SavedSearchDialogProps {

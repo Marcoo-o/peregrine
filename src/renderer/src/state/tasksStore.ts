@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { DailyList, TaskInput } from '@peregrine/core/types'
+import type { DailyList, TaskInput } from '@waxy/core/types'
 
 interface TasksState {
   list: DailyList
@@ -34,7 +34,7 @@ export const useTasksStore = create<TasksState>((set, get) => ({
 
   load: async () => {
     try {
-      set({ list: await window.peregrine.tasks.today(), loaded: true })
+      set({ list: await window.waxy.tasks.today(), loaded: true })
     } catch (err) {
       console.error('reading the daily list failed:', err)
       set({ loaded: true })
@@ -42,37 +42,37 @@ export const useTasksStore = create<TasksState>((set, get) => ({
   },
 
   create: async (input) => {
-    await window.peregrine.tasks.create(input)
+    await window.waxy.tasks.create(input)
     await get().load()
   },
 
   setDone: async (taskId, done) => {
-    await window.peregrine.tasks.setDone({ taskId, done })
+    await window.waxy.tasks.setDone({ taskId, done })
     await get().load()
   },
 
   setItemDone: async (itemId, done) => {
-    await window.peregrine.tasks.setItemDone({ itemId, done })
+    await window.waxy.tasks.setItemDone({ itemId, done })
     await get().load()
   },
 
   addItem: async (taskId, title) => {
-    await window.peregrine.tasks.addItem({ taskId, title })
+    await window.waxy.tasks.addItem({ taskId, title })
     await get().load()
   },
 
   deleteItem: async (itemId) => {
-    await window.peregrine.tasks.deleteItem(itemId)
+    await window.waxy.tasks.deleteItem(itemId)
     await get().load()
   },
 
   remove: async (taskId) => {
-    await window.peregrine.tasks.delete(taskId)
+    await window.waxy.tasks.delete(taskId)
     await get().load()
   },
 
   update: async (taskId, patch) => {
-    await window.peregrine.tasks.update({ taskId, ...patch })
+    await window.waxy.tasks.update({ taskId, ...patch })
     await get().load()
   },
 
@@ -92,12 +92,12 @@ export const useTasksStore = create<TasksState>((set, get) => ({
     tasks.splice(toIndex, 0, moved)
     set((state) => ({ list: { ...state.list, tasks } }))
 
-    await window.peregrine.tasks.reorder({ taskIds: tasks.map((task) => task.id) })
+    await window.waxy.tasks.reorder({ taskIds: tasks.map((task) => task.id) })
     await get().load()
   },
 
   defer: async (taskId) => {
-    const result = await window.peregrine.tasks.defer({ taskId })
+    const result = await window.waxy.tasks.defer({ taskId })
     await get().load()
     return result
   }

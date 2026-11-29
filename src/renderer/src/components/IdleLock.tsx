@@ -26,7 +26,7 @@ function IdleLock({ enabled }: IdleLockProps): null {
     if (!enabled || autoLockMinutes <= 0) return
 
     const lock = (): void => {
-      void window.peregrine.profiles.lock()
+      void window.waxy.profiles.lock()
     }
     const reset = (): void => {
       if (timer.current) clearTimeout(timer.current)

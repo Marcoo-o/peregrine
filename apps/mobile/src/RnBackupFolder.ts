@@ -1,7 +1,7 @@
-import { encodeBase64 } from '@peregrine/imap/mime'
+import { encodeBase64 } from '@waxy/imap/mime'
 import type { BackupFolder } from './autoBackup'
 
-/** What the native module `PeregrineBackup` offers for a scheduled backup, as it offers it. */
+/** What the native module `WaxyBackup` offers for a scheduled backup, as it offers it. */
 export interface NativeBackupFolder {
   state(): Promise<{ folder: string | null; hasPassword: boolean }>
   chooseFolder(): Promise<string | null>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
-import type { Contact } from '@peregrine/core/types'
+import type { Contact } from '@waxy/core/types'
 
 interface RecipientInputProps {
   label: string

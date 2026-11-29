@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FileKey, Import } from 'lucide-react'
-import type { KeyImportSource } from '@peregrine/core/types'
+import type { KeyImportSource } from '@waxy/core/types'
 import { useAccountsStore } from '@renderer/state/accountsStore'
 import KeyImportDialog from './KeyImportDialog'
 
@@ -23,7 +23,7 @@ function KeyTransferSection({ onImported }: KeyTransferSectionProps): JSX.Elemen
   const [source, setSource] = useState<KeyImportSource | null>(null)
 
   async function chooseFile(): Promise<void> {
-    const chosen = await window.peregrine.pgp.chooseKeyFile()
+    const chosen = await window.waxy.pgp.chooseKeyFile()
     if (chosen) setSource({ kind: 'file', path: chosen.path })
   }
 

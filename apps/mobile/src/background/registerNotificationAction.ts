@@ -6,7 +6,7 @@ import { createPlatform } from '../platform'
 import { NOTIFICATION_ACTIONS, runNotificationAction, type NotificationActionName } from './notificationAction'
 
 /** The key the native side starts the task by. It is `NotificationActionScheduler.TASK_KEY` there. */
-const TASK_KEY = 'PeregrineNotificationAction'
+const TASK_KEY = 'WaxyNotificationAction'
 
 /** What the native side hands the task: which button, and the message it was on. */
 interface ActionData {

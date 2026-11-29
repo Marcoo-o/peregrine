@@ -15,7 +15,7 @@ export function LockScreen(props: { onUnlock: () => void }) {
   return (
     <View style={styles.lockScreen}>
       <Text accessibilityRole="header" style={styles.lockTitle}>
-        {t('Peregrine ist gesperrt')}
+        {t('Waxy ist gesperrt')}
       </Text>
       <Text style={styles.hint}>{t('Gib die Bildschirmsperre dieses Telefons ein, um deine Nachrichten zu sehen.')}</Text>
       <Button label={t('Entsperren')} onPress={props.onUnlock} />

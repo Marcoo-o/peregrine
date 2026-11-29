@@ -1,10 +1,10 @@
 import { errorText } from '@renderer/util/errorText'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ACCOUNT_COLORS } from '@peregrine/core/accountColors'
+import { ACCOUNT_COLORS } from '@waxy/core/accountColors'
 import { ArrowLeft, Save } from 'lucide-react'
 import IdentitiesEditor from './IdentitiesEditor'
-import type { AccountSummary, SecureMode } from '@peregrine/core/types'
+import type { AccountSummary, SecureMode } from '@waxy/core/types'
 
 interface AccountEditorProps {
   account: AccountSummary
@@ -34,7 +34,7 @@ function AccountEditor({ account, onDone }: AccountEditorProps): JSX.Element {
     setSaving(true)
     setError(null)
     try {
-      await window.peregrine.accounts.update({
+      await window.waxy.accounts.update({
         accountId: account.id,
         displayName,
         signature,

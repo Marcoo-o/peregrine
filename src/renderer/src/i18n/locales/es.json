@@ -23,7 +23,7 @@
     "wrongPassphrase": "La frase de contraseña es incorrecta."
   },
   "app": {
-    "title": "Peregrine",
+    "title": "Waxy",
     "loading": "Cargando…"
   },
   "wizard": {
@@ -58,7 +58,7 @@
       "mozilla": "Configuración tomada de la base de datos de Thunderbird. Compruébela, por favor.",
       "srv": "Configuración tomada de los registros DNS del dominio. Compruébela, por favor.",
       "preset": "Configuración tomada de la lista integrada. Compruébela, por favor.",
-      "oauth2": "Este proveedor exige iniciar sesión mediante OAuth2, algo que Peregrine todavía no sabe hacer. Aquí una contraseña por sí sola no funcionará.",
+      "oauth2": "Este proveedor exige iniciar sesión mediante OAuth2, algo que Waxy todavía no sabe hacer. Aquí una contraseña por sí sola no funcionará.",
       "none": "No se ha encontrado ninguna configuración. Introduzca los servidores y los puertos a mano."
     }
   },
@@ -264,7 +264,7 @@
       "tags": "Etiquetas",
       "notifications": "Notificaciones",
       "diagnostics": "Diagnóstico de conexión",
-      "about": "Acerca de Peregrine"
+      "about": "Acerca de Waxy"
     },
     "forAccount": "Para la cuenta",
     "noAccounts": "Todavía no hay ninguna cuenta configurada.",
@@ -625,7 +625,7 @@
     "confirmOpen": "Abrir \"{{name}}\" ejecutará un programa. Continúe solo si confía en este archivo.\n\n¿Abrir de todos modos?",
     "refusedTitle": "Adjunto no abierto",
     "refused": {
-      "executable": "El contenido de este archivo es un programa ejecutable, se llame como se llame. Peregrine no los inicia. Guárdelo primero si de verdad confía en él.",
+      "executable": "El contenido de este archivo es un programa ejecutable, se llame como se llame. Waxy no los inicia. Guárdelo primero si de verdad confía en él.",
       "mismatch": "El contenido de este archivo no concuerda con su extensión. Así es exactamente como se disfraza un programa de documento."
     }
   },
@@ -661,7 +661,7 @@
     "scanFailed": "No se han podido leer las claves",
     "noThunderbird": "No se ha encontrado ningún perfil de Thunderbird con claves.",
     "emptyFile": "Este archivo no contiene ninguna clave OpenPGP.",
-    "thunderbirdSealed": "Sus claves secretas están en Thunderbird, pero selladas con una frase de contraseña que Thunderbird genera él mismo y guarda en su propio almacén. Peregrine, deliberadamente, no lee ese almacén. Las claves públicas ajenas sí se pueden traer directamente. Para las suyas, use la vía de la exportación (véanse las instrucciones).",
+    "thunderbirdSealed": "Sus claves secretas están en Thunderbird, pero selladas con una frase de contraseña que Thunderbird genera él mismo y guarda en su propio almacén. Waxy, deliberadamente, no lee ese almacén. Las claves públicas ajenas sí se pueden traer directamente. Para las suyas, use la vía de la exportación (véanse las instrucciones).",
     "private": "secreta",
     "noUserId": "Sin identificador de usuario",
     "noTarget": "sin destino",
@@ -753,7 +753,7 @@
     "createFailed": "No se ha podido crear el perfil",
     "nameTaken": "Ese nombre ya está ocupado; en el selector no se distinguirían el uno del otro.",
     "newProfilePassword": "Contraseña (opcional)",
-    "newChooserHint": "A partir del segundo perfil, Peregrine pregunta al arrancar cuál abrir. En ese selector también se pueden eliminar perfiles."
+    "newChooserHint": "A partir del segundo perfil, Waxy pregunta al arrancar cuál abrir. En ese selector también se pueden eliminar perfiles."
   },
   "source": {
     "title": "Código fuente y cabeceras",
@@ -780,12 +780,12 @@
     "copy": "Copiar los datos",
     "copied": "Datos copiados",
     "copyFailed": "No se ha podido copiar",
-    "noUpdates": "Peregrine no busca actualizaciones por su cuenta. Una versión nueva se instala volviendo a ejecutar el programa de instalación. Los perfiles se conservan."
+    "noUpdates": "Waxy no busca actualizaciones por su cuenta. Una versión nueva se instala volviendo a ejecutar el programa de instalación. Los perfiles se conservan."
   },
   "diagnostics": {
-    "intro": "Registra lo que Peregrine envía a los servidores y lo que responden. Cada línea lleva el intervalo respecto a la anterior de la misma conexión. Ahí es donde se va el tiempo.",
+    "intro": "Registra lo que Waxy envía a los servidores y lo que responden. Cada línea lleva el intervalo respecto a la anterior de la misma conexión. Ahí es donde se va el tiempo.",
     "ownClient": "Usar el cliente de correo integrado para las conexiones",
-    "ownClientHint": "Experimental. Peregrine habla IMAP por sí mismo en lugar de usar la biblioteca imapflow. Se aplica la próxima vez que una cuenta se conecte, por ejemplo al reiniciar Peregrine. Si algo falla, desactívalo y cuéntanos qué ocurrió.",
+    "ownClientHint": "Experimental. Waxy habla IMAP por sí mismo en lugar de usar la biblioteca imapflow. Se aplica la próxima vez que una cuenta se conecte, por ejemplo al reiniciar Waxy. Si algo falla, desactívalo y cuéntanos qué ocurrió.",
     "record": "Grabando",
     "recordHint": "Desactivado de forma predeterminada. Las contraseñas no se registran nunca: en LOGIN y AUTHENTICATE se descarta toda la lista de argumentos, incluido el nombre de usuario.",
     "verbose": "Incluir las respuestas FETCH individuales",

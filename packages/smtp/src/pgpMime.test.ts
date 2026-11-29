@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePgpMime } from '@peregrine/core/pgpMimeParser'
+import { parsePgpMime } from '@waxy/core/pgpMimeParser'
 import { composeProtected } from './compose'
 import { encryptedBody, signedBody } from './pgpMime'
 

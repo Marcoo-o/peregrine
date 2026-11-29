@@ -1,4 +1,4 @@
-import type { SecureMode } from '@peregrine/core/types'
+import type { SecureMode } from '@waxy/core/types'
 import type { Account, AccountPatch, NewAccount } from '../accounts'
 import type { FoundServers } from '../discovery'
 import { smtpSettingsOf } from '../send'

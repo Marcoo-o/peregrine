@@ -180,7 +180,7 @@ export function SettingsScreen(props: {
           <SwitchRow label={t('Kontakte des Geräts vorschlagen')} value={list.deviceContacts} onChange={props.onDeviceContacts} />
         </View>
         <Text style={styles.hint}>
-          {t('Beim Tippen einer Adresse schlägt Peregrine auch Personen aus dem Adressbuch des Geräts vor. Sie werden nur zum Vorschlagen gelesen und nirgends gespeichert.')}
+          {t('Beim Tippen einer Adresse schlägt Waxy auch Personen aus dem Adressbuch des Geräts vor. Sie werden nur zum Vorschlagen gelesen und nirgends gespeichert.')}
         </Text>
         {list.deviceContacts && !contactsPermitted ? (
           <Text style={styles.error}>{t('Das System lässt das Lesen der Kontakte nicht zu. Das lässt sich in den Systemeinstellungen ändern.')}</Text>
@@ -249,7 +249,7 @@ export function SettingsScreen(props: {
         </View>
         {settings.enabled && !permitted ? (
           <Text style={styles.error}>
-            {t('Das System lässt keine Benachrichtigungen von Peregrine zu. Das lässt sich in den Systemeinstellungen ändern.')}
+            {t('Das System lässt keine Benachrichtigungen von Waxy zu. Das lässt sich in den Systemeinstellungen ändern.')}
           </Text>
         ) : null}
         {notice ? <Text style={styles.hint}>{notice}</Text> : null}
@@ -262,7 +262,7 @@ export function SettingsScreen(props: {
               <SwitchRow label={t('Verbindung offen halten')} value={push.keepConnection} disabled={off} onChange={props.onKeepConnection} />
             </View>
             <Text style={styles.hint}>
-              {t('Peregrine hält die Verbindung zum Mailserver selbst offen und meldet neue Nachrichten sofort, statt im Abstand von Minuten oder Stunden. Solange das an ist, zeigt Android eine dauerhafte Benachrichtigung, und der Akku wird etwas stärker beansprucht. Damit die Verbindung auch hält, wenn das Telefon ruht, Peregrine von der Akkuoptimierung ausnehmen.')}
+              {t('Waxy hält die Verbindung zum Mailserver selbst offen und meldet neue Nachrichten sofort, statt im Abstand von Minuten oder Stunden. Solange das an ist, zeigt Android eine dauerhafte Benachrichtigung, und der Akku wird etwas stärker beansprucht. Damit die Verbindung auch hält, wenn das Telefon ruht, Waxy von der Akkuoptimierung ausnehmen.')}
             </Text>
             {push.keepConnection ? <Button label={t('Akkuoptimierung öffnen')} variant="secondary" onPress={props.onBatterySettings} /> : null}
           </>

@@ -1,6 +1,6 @@
 import { errorText } from '@renderer/util/errorText'
 import { create } from 'zustand'
-import type { AccountSummary } from '@peregrine/core/types'
+import type { AccountSummary } from '@waxy/core/types'
 
 interface AccountsState {
   accounts: AccountSummary[]
@@ -19,7 +19,7 @@ export const useAccountsStore = create<AccountsState>((set, get) => ({
   load: async () => {
     set({ loading: true, error: null })
     try {
-      const accounts = await window.peregrine.accounts.list()
+      const accounts = await window.waxy.accounts.list()
       set({
         accounts,
         loading: false,

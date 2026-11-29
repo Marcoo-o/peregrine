@@ -7,7 +7,7 @@
 # file the message is a short plain-text one; with one, the file is the whole message and only the headers that are missing are added. The mail is delivered
 # with doveadm, so it shows up on the next look of the application, which is what the tests of notifications need.
 set -e
-D=/tmp/peregrine-dovecot
+D=/tmp/waxy-dovecot
 ACCOUNT="$1"; FROM="$2"; SUBJECT="$3"; NUMBER="$4"; FILE="$5"
 if [ -z "$ACCOUNT" ] || [ -z "$FROM" ] || [ -z "$SUBJECT" ] || [ -z "$NUMBER" ]; then
   echo 'usage: seed.sh <account> "<Name <address>>" "<subject>" <unique number> [file.eml]' >&2

@@ -10,7 +10,7 @@ import { IpcChannels } from '@shared/ipcContracts'
  * trusting path to the same HTML. A message that cannot script the reading pane must not be
  * able to script a print window either.
  *
- * So the renderer hands over a finished `peregrine-mail://` URL, the same protocol the
+ * So the renderer hands over a finished `waxy-mail://` URL, the same protocol the
  * reading pane uses, and this opens it in a window nobody ever sees.
  */
 

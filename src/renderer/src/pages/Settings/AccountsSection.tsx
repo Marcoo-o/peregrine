@@ -22,7 +22,7 @@ function AccountsSection({ onAddAccount }: AccountsSectionProps): JSX.Element {
 
   async function handleRemove(accountId: string): Promise<void> {
     if (!window.confirm(t('settings.confirmRemoveAccount'))) return
-    await window.peregrine.accounts.remove(accountId)
+    await window.waxy.accounts.remove(accountId)
     void load()
   }
 

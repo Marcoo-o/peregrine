@@ -11,14 +11,14 @@ function PrivacySection(): JSX.Element {
   const [clearing, setClearing] = useState(false)
 
   useEffect(() => {
-    window.peregrine.attachments.cacheInfo().then(({ sizeBytes }) => setCacheBytes(sizeBytes))
+    window.waxy.attachments.cacheInfo().then(({ sizeBytes }) => setCacheBytes(sizeBytes))
   }, [])
 
   async function handleClearCache(): Promise<void> {
     setClearing(true)
     try {
-      await window.peregrine.attachments.clearCache()
-      const { sizeBytes } = await window.peregrine.attachments.cacheInfo()
+      await window.waxy.attachments.clearCache()
+      const { sizeBytes } = await window.waxy.attachments.cacheInfo()
       setCacheBytes(sizeBytes)
     } catch (err) {
       toastError(err, t('settings.clearCacheFailed'))

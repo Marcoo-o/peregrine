@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { ImapSessionOptions } from '@peregrine/core/imapSession'
+import type { ImapSessionOptions } from '@waxy/core/imapSession'
 import { FakeServer } from '../test-support/fakeServer'
 import { ImapError } from './client'
 import { ImapClientSession } from './session'

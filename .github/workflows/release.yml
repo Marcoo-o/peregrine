@@ -76,7 +76,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: peregrine-${{ runner.os }}
+          name: waxy-${{ runner.os }}
           path: ${{ matrix.artifacts }}
           if-no-files-found: error
 
@@ -111,7 +111,7 @@ jobs:
       # were installers.
       - uses: actions/download-artifact@v8
         with:
-          pattern: peregrine-*
+          pattern: waxy-*
           path: artifacts
           merge-multiple: true
 
@@ -130,13 +130,13 @@ jobs:
           {
             cat <<'TEXT'
           ### Windows
-          `Peregrine-<version>-Setup.exe`. The installer is not signed, so SmartScreen warns
+          `Waxy-<version>-Setup.exe`. The installer is not signed, so SmartScreen warns
           on first launch: choose "More info" and then "Run anyway".
 
           ### Linux
           `.AppImage` runs without being installed once it is marked executable
           (`chmod +x`). The `.deb` is for Debian and Ubuntu, install it with
-          `sudo apt install ./Peregrine-<version>-amd64.deb`.
+          `sudo apt install ./Waxy-<version>-amd64.deb`.
           TEXT
             echo
             echo '### SHA-256'

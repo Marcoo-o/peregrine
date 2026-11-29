@@ -1,4 +1,4 @@
-import type { AttachmentFinding, OpeningRefusal } from '@peregrine/core/attachmentSafety'
+import type { AttachmentFinding, OpeningRefusal } from '@waxy/core/attachmentSafety'
 import type { RefusedFile } from './draft'
 import { MAX_ATTACHMENT_BYTES } from './files'
 import { t } from './i18n'
