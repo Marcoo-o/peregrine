@@ -137,14 +137,13 @@ export default function App() {
         <DrawerContext.Provider value={drawerControl}>
           <SafeAreaView edges={bleed ? ['left', 'right', 'bottom'] : undefined} style={bleed ? styles.pageBleed : styles.page}>
             {application && !state.locked && showsQueueStatus(state.screen) ? (
-              <SafeAreaView edges={bleed ? ['top'] : []} style={{ backgroundColor: colors.background, paddingHorizontal: bleed ? 16 : 0 }}>
-                <StatusLine
-                  online={isOnline(state)}
-                  waiting={state.waiting}
-                  onDiscard={() => application.discardFailedActions()}
-                  onScheduled={() => application.compose.showScheduled()}
-                />
-              </SafeAreaView>
+              <StatusLine
+                bleed={bleed}
+                online={isOnline(state)}
+                waiting={state.waiting}
+                onDiscard={() => application.discardFailedActions()}
+                onScheduled={() => application.compose.showScheduled()}
+              />
             ) : null}
             <TagsContext.Provider value={state.tags}>
               <SafetyContext.Provider value={state.safety}>

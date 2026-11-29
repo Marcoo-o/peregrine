@@ -867,5 +867,6 @@
     "one": "{count} unread message",
     "other": "{count} unread messages"
   },
-  "Auswahl": "Selection"
+  "Auswahl": "Selection",
+  "{count} ungelesen": "{count} unread"
 }
