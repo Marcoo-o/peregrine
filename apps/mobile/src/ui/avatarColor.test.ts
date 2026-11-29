@@ -14,7 +14,9 @@ function luminance(hex: string): number {
 describe('the pictures of people who have none', () => {
   it('gives a person the same colour every time, and different people different ones', () => {
     expect(avatarColor('Dana Ortiz', 'lagune')).toBe(avatarColor('Dana Ortiz', 'lagune'))
-    const colours = new Set(['Dana Ortiz', 'Sam Fischer', 'Lena Brandt', 'Jonas Weber', 'Maren Schulz', 'Paketdienst'].map((name) => avatarColor(name, 'lagune')))
+    const colours = new Set(
+      ['Dana Ortiz', 'Sam Fischer', 'Lena Brandt', 'Jonas Weber', 'Maren Schulz', 'Paketdienst'].map((name) => avatarColor(name, 'lagune'))
+    )
     expect(colours.size).toBeGreaterThan(3)
   })
 
@@ -31,7 +33,7 @@ describe('the pictures of people who have none', () => {
     for (const style of STYLES) {
       for (let n = 0; n < 400; n++) {
         const colour = avatarColor(`Absender ${n} ${String.fromCharCode(65 + (n % 26))}`, style)
-        expect((1.05) / (luminance(colour) + 0.05), `${style} ${colour}`).toBeGreaterThanOrEqual(4.5)
+        expect(1.05 / (luminance(colour) + 0.05), `${style} ${colour}`).toBeGreaterThanOrEqual(4.5)
       }
     }
   })

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Layout (Runde 6)</title>
+<style>
+  * { box-sizing:border-box; margin:0; }
+  body { font:15px/1.45 system-ui, 'Segoe UI', sans-serif; background:#20232a; color:#e9ebef; padding:24px 20px 40px; }
+  h1 { font-size:22px; } p.lead { color:#b4bbc7; max-width:860px; margin:6px 0 10px; } ul { color:#b4bbc7; max-width:860px; margin:0 0 20px 20px; } li { margin:2px 0; }
+  .bar { display:flex; gap:10px; margin-bottom:22px; } button { font:inherit; padding:9px 16px; border-radius:10px; border:1px solid #3a3f4b; background:#2a2e37; color:#e9ebef; cursor:pointer; } button:hover { background:#333845; }
+  .grid { display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; }
+  figure { width:390px; } figcaption { margin-bottom:10px; font-weight:700; }
+  .phone { width:390px; height:780px; border-radius:38px; border:9px solid #0c0d10; background:#000; overflow:hidden; box-shadow:0 16px 50px #0008; } iframe { width:100%; height:100%; border:0; background:#fff; }
+</style>
+</head>
+<body>
+<h1>Das Layout: F3 mit der Suche aus F2</h1>
+<p class="lead">Ein Reiter mit Icons, Aktionsleiste unten, schlanker Kopf (etwas höher als in F3), die Suche ersetzt den Kopf. Beide Anzeigen sind live und klickbar.</p>
+<ul>
+  <li><b>Gruppen einklappen:</b> auf die Überschrift tippen (Heute, Gestern, Diese Woche, Dieser Monat, Dieses Jahr, 2025, 2024). Die Gruppierung selbst schaltest du in „Ansicht“ in der Leiste ein oder aus. Bei der Suche bleiben alle Treffer sichtbar.</li>
+  <li><b>Suche:</b> Lupe im Kopf. Daneben drei Filter-Schalter (ungelesen, markiert, mit Anhang).</li>
+  <li><b>Menü</b> (drei Striche): Konten, Ordner und Tags wieder großzügig in einer Spalte wie in Runde 4.</li>
+</ul>
+<div class="bar"><button onclick="load()">Zurücksetzen</button></div>
+<div class="grid">
+  <figure><figcaption>Hell</figcaption><div class="phone"><iframe data-src="g-final.html" data-mode="light" title="Hell"></iframe></div></figure>
+  <figure><figcaption>Dunkel</figcaption><div class="phone"><iframe data-src="g-final.html" data-mode="dark" title="Dunkel"></iframe></div></figure>
+</div>
+<script>
+  function load() { document.querySelectorAll('iframe').forEach((f) => { f.src = f.dataset.src + '?r=' + Date.now() + '#' + f.dataset.mode }) }
+  load()
+</script>
+</body>
+</html>

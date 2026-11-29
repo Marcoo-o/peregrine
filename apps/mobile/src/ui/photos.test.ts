@@ -3,7 +3,10 @@ import { PhotoStore } from './photos'
 
 function loaderOf(pictures: Record<string, string>) {
   const asked: string[][] = []
-  return { asked, load: async (addresses: string[]) => (asked.push(addresses), Object.fromEntries(addresses.filter((a) => pictures[a]).map((a) => [a, pictures[a]]))) }
+  return {
+    asked,
+    load: async (addresses: string[]) => (asked.push(addresses), Object.fromEntries(addresses.filter((a) => pictures[a]).map((a) => [a, pictures[a]])))
+  }
 }
 
 describe('the pictures of the people messages are from', () => {

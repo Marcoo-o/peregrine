@@ -76,7 +76,15 @@ export function UnifiedScreen(props: {
         </>
       )}
       <View style={styles.bleedPad}>
-        <ListHead chipsOnly title={roleLabel(role)} subtitle={t('Alle Konten')} total={messages.length} shown={shown.length} filter={filter} onFilter={setFilter} />
+        <ListHead
+          chipsOnly
+          title={roleLabel(role)}
+          subtitle={t('Alle Konten')}
+          total={messages.length}
+          shown={shown.length}
+          filter={filter}
+          onFilter={setFilter}
+        />
         {problems.map((problem) => (
           <Text key={problem.accountId} style={styles.error}>
             {problem.accountName}: {problem.error}
@@ -110,7 +118,13 @@ export function UnifiedScreen(props: {
                 showPreview={props.state.showPreview}
                 account={item.accountName}
                 accountColor={item.accountColor}
-                pendingNote={item.pendingMoveTo ? t('wird verschoben, sobald es geht') : role === 'snoozed' && item.snoozedUntil !== null ? backAtText(item.snoozedUntil) : undefined}
+                pendingNote={
+                  item.pendingMoveTo
+                    ? t('wird verschoben, sobald es geht')
+                    : role === 'snoozed' && item.snoozedUntil !== null
+                      ? backAtText(item.snoozedUntil)
+                      : undefined
+                }
                 choosing={selection.selecting}
                 chosen={selection.isChosen(item)}
                 count={conversationOf.get(`${item.folderId}:${item.uid}`)?.count}
@@ -128,7 +142,12 @@ export function UnifiedScreen(props: {
         }}
       />
       {selection.selecting ? (
-        <SelectionBar selection={selection} snoozedList={role === 'snoozed'} flagLists={selection.picked.map((message) => message.flags)} onCreateTag={props.onCreateTag} />
+        <SelectionBar
+          selection={selection}
+          snoozedList={role === 'snoozed'}
+          flagLists={selection.picked.map((message) => message.flags)}
+          onCreateTag={props.onCreateTag}
+        />
       ) : (
         <ActionBar context="list" handlers={{ compose: props.onCompose, search: props.onSearch, refresh: props.onRefresh, settings: props.onSettings }} />
       )}

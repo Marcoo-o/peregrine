@@ -142,7 +142,6 @@ export function MessageScreen(props: {
           from={message?.from || summary.sender}
           to={message?.to ?? ''}
           cc={message?.cc ?? ''}
-          color={account.color}
         />
         <Text style={styles.itemMeta}>{writtenAt(summary.dateMs)}</Text>
         <TagChips flags={summary.flags} all />

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C2: Salbei</title>
+<style>
+  /* Salbei: fresh sage and sun yellow, a head with a wavy edge, rounded letters, rows grouped by day, squircle avatars. */
+  :root { --font:ui-rounded, 'SF Pro Rounded', Nunito, Quicksand, 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; --av-radius:15px; --av-sat:48%; --av-light:46%; --bub-light:89%;
+    --bg:#f5f7ef; --surface:#fdfef9; --text:#1d2a21; --muted:#6f7d70; --line:#e3e8d9; --accent:#2e8b57; --accent-soft:#dff1e4; --on-accent:#fff;
+    --hero:linear-gradient(135deg,#9bd9a8,#5bb784 60%,#3b9f72); --hero-text:#0f3a24; --hero-chip:#ffffff66; --dot:#f2a81d; --pulse:#f2a81d66;
+    --fab:linear-gradient(135deg,#43b57e,#2e8b57); --fab-shadow:#2e8b5755; --swipe-a:#d9822b; --swipe-r:#2e8b57; --toast:#1d2a21; --toast-accent:#9bd9a8;
+    --bird-body:#f6f3e4; --bird-head:#2f6b4a; --bird-wing:#4f8f6b; --beak:#f5b82e; }
+  :root[data-theme=dark] { --bg:#111a14; --surface:#18231c; --text:#eaf3ec; --muted:#94a89a; --line:#25352b; --accent:#6fd09a; --accent-soft:#1f3a2b; --on-accent:#0d2417;
+    --hero:linear-gradient(135deg,#1f5a3f,#2a7a55 60%,#2f8a5e); --hero-text:#eafff1; --hero-chip:#ffffff22; --dot:#f5c04a; --pulse:#f5c04a55;
+    --fab:linear-gradient(135deg,#7fdca8,#4fb883); --fab-shadow:#6fd09a44; --swipe-a:#b8691f; --swipe-r:#2f8a5e; --toast:#22362a; --toast-accent:#9bd9a8;
+    --bird-body:#e9f1e4; --bird-head:#8fd0ac; --bird-wing:#6fb18a; --beak:#f5b82e; }
+</style>
+<link rel="stylesheet" href="c-engine.css">
+</head>
+<body>
+<script src="shared.js"></script>
+<script>window.VARIANT = { header:'wave', nav:'fab', groupByDay:true, title:'Peregrine', greeting:['🌿','☀️','🌙'], subtail:'sprießen im Posteingang', empty:['🌱','Alles gelesen.','Hier wächst gerade nichts Neues.'] }</script>
+<script src="c-engine.js"></script>
+</body>
+</html>

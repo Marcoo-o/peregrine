@@ -1,7 +1,19 @@
 import { useState, useSyncExternalStore, type ReactElement } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { addSlot, BAR_ACTIONS, BAR_CONTEXTS, barConfig, freeActions, MAX_SLOTS, moveSlot, removeSlot, type BarAction, type BarConfig, type BarContext } from '../actionBar'
+import {
+  addSlot,
+  BAR_ACTIONS,
+  BAR_CONTEXTS,
+  barConfig,
+  freeActions,
+  MAX_SLOTS,
+  moveSlot,
+  removeSlot,
+  type BarAction,
+  type BarConfig,
+  type BarContext
+} from '../actionBar'
 import { ActionSheet, type SheetAction } from './ActionSheet'
 import { BAR_INFO, useBarControl } from './barActions'
 import { Chip } from './controls'
@@ -85,7 +97,12 @@ export function ActionBar(props: {
               onPress={props.handlers[action]}
             >
               <View style={[styles.slotIcon, info.primary && styles.slotIconPrimary, on && !info.primary && styles.slotIconOn]}>
-                <Icon name={info.icon} size={22} color={info.primary ? colors.onAccent : on ? colors.accent : colors.text} fill={on && action === 'star' ? colors.accent : undefined} />
+                <Icon
+                  name={info.icon}
+                  size={22}
+                  color={info.primary ? colors.onAccent : on ? colors.accent : colors.text}
+                  fill={on && action === 'star' ? colors.accent : undefined}
+                />
               </View>
               <Text style={styles.slotText} numberOfLines={1}>
                 {t(info.short)}
@@ -93,12 +110,7 @@ export function ActionBar(props: {
             </Pressable>
           )
         })}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('Weitere Aktionen')}
-          style={styles.slot}
-          onPress={props.onMore ?? (() => setMenu(true))}
-        >
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Weitere Aktionen')} style={styles.slot} onPress={props.onMore ?? (() => setMenu(true))}>
           <View style={styles.slotIcon}>
             <Icon name="more" size={22} color={colors.text} />
           </View>
@@ -131,7 +143,9 @@ function BarCustomizer(props: { visible: boolean; onClose: () => void }) {
             <Text accessibilityRole="header" style={styles.dialogTitle}>
               {t('Aktionsleiste anpassen')}
             </Text>
-            <Text style={styles.hint}>{t('Die Leiste hat vier Plätze und „Mehr“. Was nicht auf der Leiste steht, ist unter „Mehr“, nichts geht verloren.')}</Text>
+            <Text style={styles.hint}>
+              {t('Die Leiste hat vier Plätze und „Mehr“. Was nicht auf der Leiste steht, ist unter „Mehr“, nichts geht verloren.')}
+            </Text>
             <View style={styles.actions}>
               {BAR_CONTEXTS.map((name) => (
                 <Chip key={name} label={t(CONTEXT_NAMES[name])} active={name === context} onPress={() => setContext(name)} />
@@ -141,13 +155,30 @@ function BarCustomizer(props: { visible: boolean; onClose: () => void }) {
               <View key={action} style={styles.tagSheetRow}>
                 <Icon name={BAR_INFO[action].icon} size={20} color={colors.accent} />
                 <Text style={[styles.sheetText, styles.fill]}>{t(BAR_INFO[action].label)}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('{name} nach links', { name: t(BAR_INFO[action].label) })} disabled={index === 0} style={[styles.iconButton, index === 0 && styles.buttonDisabled]} onPress={() => change(moveSlot(slots, index, -1))}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('{name} nach links', { name: t(BAR_INFO[action].label) })}
+                  disabled={index === 0}
+                  style={[styles.iconButton, index === 0 && styles.buttonDisabled]}
+                  onPress={() => change(moveSlot(slots, index, -1))}
+                >
                   <Icon name="back" size={20} />
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('{name} nach rechts', { name: t(BAR_INFO[action].label) })} disabled={index === slots.length - 1} style={[styles.iconButton, index === slots.length - 1 && styles.buttonDisabled]} onPress={() => change(moveSlot(slots, index, 1))}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('{name} nach rechts', { name: t(BAR_INFO[action].label) })}
+                  disabled={index === slots.length - 1}
+                  style={[styles.iconButton, index === slots.length - 1 && styles.buttonDisabled]}
+                  onPress={() => change(moveSlot(slots, index, 1))}
+                >
                   <Icon name="next" size={20} />
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('{name} von der Leiste nehmen', { name: t(BAR_INFO[action].label) })} style={styles.iconButton} onPress={() => change(removeSlot(slots, index))}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('{name} von der Leiste nehmen', { name: t(BAR_INFO[action].label) })}
+                  style={styles.iconButton}
+                  onPress={() => change(removeSlot(slots, index))}
+                >
                   <Icon name="close" size={20} />
                 </Pressable>
               </View>
@@ -155,7 +186,14 @@ function BarCustomizer(props: { visible: boolean; onClose: () => void }) {
             <Text style={styles.section}>{slots.length >= MAX_SLOTS ? t('Hinzufügen (die Leiste ist voll)') : t('Hinzufügen')}</Text>
             <View style={styles.actions}>
               {freeActions(slots, context).map((action) => (
-                <Chip key={action} label={t(BAR_INFO[action].short)} icon={BAR_INFO[action].icon} active={false} disabled={slots.length >= MAX_SLOTS} onPress={() => change(addSlot(slots, action, context))} />
+                <Chip
+                  key={action}
+                  label={t(BAR_INFO[action].short)}
+                  icon={BAR_INFO[action].icon}
+                  active={false}
+                  disabled={slots.length >= MAX_SLOTS}
+                  onPress={() => change(addSlot(slots, action, context))}
+                />
               ))}
             </View>
           </ScrollView>

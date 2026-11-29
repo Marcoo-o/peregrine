@@ -1,11 +1,12 @@
 import { Text, View } from 'react-native'
 import { parseAddress } from '@peregrine/smtp/headers'
 import { senderName } from '../senderName'
+import { Avatar } from './Avatar'
 import { useStyles } from './useStyles'
 import { t } from '../i18n'
 
-/** Who a message is from: a circle in the colour of the account it came to, the name, the address, and who else it went to. */
-export function SenderBlock(props: { from: string; to: string; cc: string; color: string }) {
+/** Who a message is from: their picture (or initials), the name, the address, and who else it went to. */
+export function SenderBlock(props: { from: string; to: string; cc: string }) {
   const styles = useStyles()
   const name = senderName(props.from)
   const { address } = parseAddress(props.from)
@@ -13,9 +14,7 @@ export function SenderBlock(props: { from: string; to: string; cc: string; color
   return (
     <View>
       <View style={styles.senderRow}>
-        <View style={[styles.avatar, { backgroundColor: props.color }]}>
-          <Text style={styles.avatarText}>{(name || '?').charAt(0).toUpperCase()}</Text>
-        </View>
+        <Avatar sender={props.from} size={44} />
         <View style={styles.fill}>
           <Text style={styles.senderName} numberOfLines={1}>
             {name}

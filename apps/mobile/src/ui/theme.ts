@@ -91,7 +91,13 @@ export function withAlpha(hex: string, opacity: number): string {
 /** Two `#rrggbb` colours mixed, `amount` of the second. */
 export function mixColors(first: string, second: string, amount: number): string {
   const channel = (hex: string, index: number): number => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16)
-  return `#${[0, 1, 2].map((index) => Math.round(channel(first, index) + (channel(second, index) - channel(first, index)) * amount).toString(16).padStart(2, '0')).join('')}`
+  return `#${[0, 1, 2]
+    .map((index) =>
+      Math.round(channel(first, index) + (channel(second, index) - channel(first, index)) * amount)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`
 }
 
 function build(scheme: SchemeName, styleName: StyleName): Theme {

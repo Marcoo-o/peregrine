@@ -36,7 +36,10 @@ export const foldedGroups = {
  * The items of a list as what it draws: divided by time with a heading for each part when the user wants that, else only the items. A part that was folded
  * has only its heading. The way to fold or open one is `toggle`.
  */
-export function useGroupedEntries<T>(items: readonly T[], dateOf: (item: T) => number | null): { entries: Array<ListEntry<T>>; grouped: boolean; toggle: (key: string) => void } {
+export function useGroupedEntries<T>(
+  items: readonly T[],
+  dateOf: (item: T) => number | null
+): { entries: Array<ListEntry<T>>; grouped: boolean; toggle: (key: string) => void } {
   const { groupByTime: grouped } = useLook()
   const hidden = useSyncExternalStore(foldedGroups.subscribe, () => foldedGroups.current)
   const entries = useMemo(

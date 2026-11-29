@@ -116,7 +116,10 @@ export const barConfig = {
     return current
   },
   set(next: BarConfig): void {
-    if (BAR_CONTEXTS.every((context) => next[context].length === current[context].length && next[context].every((action, at) => action === current[context][at]))) return
+    if (
+      BAR_CONTEXTS.every((context) => next[context].length === current[context].length && next[context].every((action, at) => action === current[context][at]))
+    )
+      return
     current = next
     listeners.forEach((listener) => listener())
   },

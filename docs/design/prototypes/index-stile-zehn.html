@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stile (Runde 7)</title>
+<style>
+  * { box-sizing:border-box; margin:0; }
+  body { font:15px/1.45 system-ui, 'Segoe UI', sans-serif; background:#20232a; color:#e9ebef; padding:24px 20px 50px; }
+  h1 { font-size:22px; } p.lead { color:#b4bbc7; max-width:900px; margin:6px 0 14px; }
+  .bar { display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap; } button { font:inherit; padding:9px 16px; border-radius:10px; border:1px solid #3a3f4b; background:#2a2e37; color:#e9ebef; cursor:pointer; } button:hover { background:#333845; } button.on { background:#e9ebef; color:#20232a; }
+  .grid { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  figure { width:312px; } figcaption { margin-bottom:10px; min-height:132px; } figcaption b { display:block; font-size:17px; } .sw i { display:inline-block; width:18px; height:18px; border-radius:50%; margin:4px 4px 4px 0; border:1px solid #fff4; } .ft { display:block; color:#e9ebef; font-size:13px; font-weight:600; } .ds { display:block; color:#b4bbc7; font-size:13px; line-height:1.4; margin-top:2px; }
+  .phone { width:312px; height:610px; border-radius:30px; border:7px solid #0c0d10; background:#000; overflow:hidden; box-shadow:0 14px 40px #0008; } iframe { width:390px; height:780px; border:0; background:#fff; transform:scale(.764); transform-origin:0 0; }
+  figure a { color:#9db8ff; font-size:13px; display:inline-block; margin-top:8px; }
+</style>
+</head>
+<body>
+<h1>Zehn Stile auf dem festen Layout</h1>
+<p class="lead">Gleiches Layout, andere Ausprägung: Palette (hell und dunkel), Schrift und Formensprache. Alle Phones sind live und klickbar; „Groß öffnen“ zeigt einen Stil in voller Größe. Alle Text-Farbpaare sind rechnerisch auf Lesbarkeit geprüft (mindestens 4,5:1, Fließtext meist über 7:1). Die Schriften sind freie Open-Source-Schriften (OFL), die in der App mitgeliefert werden könnten.</p>
+<div class="bar"><button id="b-light" onclick="mode='light';load()">Hell</button><button id="b-dark" onclick="mode='dark';load()">Dunkel</button></div>
+<div class="grid">
+<figure><figcaption><b>Aprikose</b><span class="sw"><i style="background:#fbf6ee"></i><i style="background:#ffc27d"></i><i style="background:#f26a6a"></i><i style="background:#c24a24"></i><i style="background:#2a2118"></i></span><span class="ft">Nunito</span><span class="ds">Warm und freundlich: Creme, Aprikose, Tomatenrot. Runde Schrift, runde Formen. Die nächste Verwandte von C.</span></figcaption><div class="phone"><iframe data-style="aprikose" title="Aprikose"></iframe></div><a href="g-final.html?style=aprikose" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Salbei</b><span class="sw"><i style="background:#f4f7ee"></i><i style="background:#a9dcb2"></i><i style="background:#4aa87a"></i><i style="background:#2e7d4f"></i><i style="background:#1c2a20"></i></span><span class="ft">Lexend</span><span class="ds">Ruhig und frisch: Salbeigrün mit Sonnenakzent. Die Schrift Lexend wurde für gute Lesbarkeit entwickelt. Abgerundete Quadrate statt Kreise.</span></figcaption><div class="phone"><iframe data-style="salbei" title="Salbei"></iframe></div><a href="g-final.html?style=salbei" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Tinte</b><span class="sw"><i style="background:#f5f3ec"></i><i style="background:#1b2a49"></i><i style="background:#1b2a49"></i><i style="background:#2447b8"></i><i style="background:#151b2b"></i></span><span class="ft">Source Serif 4 (Überschriften), Inter</span><span class="ds">Seriös und ruhig: Papierweiß und Tintenblau. Überschriften in einer Serifenschrift (Source Serif), Text in Inter. Enge Ecken, wie ein gutes Magazin.</span></figcaption><div class="phone"><iframe data-style="tinte" title="Tinte"></iframe></div><a href="g-final.html?style=tinte" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Beere</b><span class="sw"><i style="background:#fbf3f2"></i><i style="background:#b3304f"></i><i style="background:#7e2145"></i><i style="background:#a3254a"></i><i style="background:#2b1620"></i></span><span class="ft">Fraunces (Überschriften), DM Sans</span><span class="ds">Kräftig und warm: tiefes Beerenrot mit rosigem Hintergrund. Weiche Serifen-Überschriften (Fraunces), Text in DM Sans.</span></figcaption><div class="phone"><iframe data-style="beere" title="Beere"></iframe></div><a href="g-final.html?style=beere" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Meeresbrise</b><span class="sw"><i style="background:#eef6f5"></i><i style="background:#0a3341"></i><i style="background:#127f84"></i><i style="background:#c93f27"></i><i style="background:#12302f"></i></span><span class="ft">Plus Jakarta Sans</span><span class="ds">Frisch und klar: tiefes Petrol im Kopf, luftiges Aqua darunter, Koralle als warme Farbe. Plus Jakarta Sans, Pillenformen.</span></figcaption><div class="phone"><iframe data-style="meer" title="Meeresbrise"></iframe></div><a href="g-final.html?style=meer" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Zitrus</b><span class="sw"><i style="background:#fffdf2"></i><i style="background:#ffd93d"></i><i style="background:#ffcf1f"></i><i style="background:#1b1a10"></i><i style="background:#1b1a10"></i></span><span class="ft">Bricolage Grotesque</span><span class="ds">Mutig und lebendig: Zitronengelb mit Schwarz. Die Schrift Bricolage Grotesque hat Charakter. Kompakte, feste Formen.</span></figcaption><div class="phone"><iframe data-style="zitrus" title="Zitrus"></iframe></div><a href="g-final.html?style=zitrus" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Graphit</b><span class="sw"><i style="background:#f4f5f7"></i><i style="background:#e8ebf0"></i><i style="background:#e8ebf0"></i><i style="background:#1f5fd1"></i><i style="background:#14171c"></i></span><span class="ft">Inter</span><span class="ds">Sachlich und schnell: Graustufen mit genau einem blauen Akzent. Inter, enge Ecken, flacher Kopf ohne Verlauf. Am nüchternsten.</span></figcaption><div class="phone"><iframe data-style="graphit" title="Graphit"></iframe></div><a href="g-final.html?style=graphit" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Hoher Kontrast</b><span class="sw"><i style="background:#ffffff"></i><i style="background:#000000"></i><i style="background:#000000"></i><i style="background:#0033cc"></i><i style="background:#000000"></i></span><span class="ft">Atkinson Hyperlegible Next</span><span class="ds">Maximal lesbar: Schwarz und Weiß, Blau (hell) oder Gelb (dunkel), kräftige Linien. Atkinson Hyperlegible, entwickelt für Menschen mit Sehschwäche.</span></figcaption><div class="phone"><iframe data-style="kontrast" title="Hoher Kontrast"></iframe></div><a href="g-final.html?style=kontrast" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Moos</b><span class="sw"><i style="background:#f6f3e9"></i><i style="background:#3d4a2a"></i><i style="background:#667a42"></i><i style="background:#a14a1f"></i><i style="background:#232617"></i></span><span class="ft">Manrope</span><span class="ds">Erdig und gelassen: Moosgrün und Creme, Lehm als Akzent. Manrope, runde, weiche Formen.</span></figcaption><div class="phone"><iframe data-style="moos" title="Moos"></iframe></div><a href="g-final.html?style=moos" target="_blank">Groß öffnen</a></figure>
+<figure><figcaption><b>Schiefer</b><span class="sw"><i style="background:#f1f4f6"></i><i style="background:#3b4a5b"></i><i style="background:#58708a"></i><i style="background:#0f766e"></i><i style="background:#17212b"></i></span><span class="ft">DM Sans</span><span class="ds">Kühl und modern: Schieferblau mit Türkis als Akzent. DM Sans, abgerundete Quadrate, aufgeräumt.</span></figcaption><div class="phone"><iframe data-style="schiefer" title="Schiefer"></iframe></div><a href="g-final.html?style=schiefer" target="_blank">Groß öffnen</a></figure>
+</div>
+<script>
+  let mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  function load() {
+    document.querySelectorAll('iframe').forEach((f) => { f.src = 'g-final.html?style=' + f.dataset.style + '&r=' + Date.now() + '#' + mode })
+    document.getElementById('b-light').classList.toggle('on', mode === 'light'); document.getElementById('b-dark').classList.toggle('on', mode === 'dark')
+  }
+  load()
+</script>
+</body>
+</html>

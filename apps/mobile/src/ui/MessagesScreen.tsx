@@ -54,7 +54,10 @@ export function MessagesScreen(props: {
   const listed = useMemo(() => conversationRows(messages, filter, sort, conversations), [messages, filter, sort, conversations])
   const conversationOf = useMemo(() => new Map(listed.map((row) => [row.message.uid, row])), [listed])
   // What the choice needs of a message: where it is, which the list of one folder does not say of each of them.
-  const rows = useMemo(() => listed.map((row) => ({ message: row.message, accountId: account.id, folderId: folder.id, uid: row.message.uid })), [listed, account.id, folder.id])
+  const rows = useMemo(
+    () => listed.map((row) => ({ message: row.message, accountId: account.id, folderId: folder.id, uid: row.message.uid })),
+    [listed, account.id, folder.id]
+  )
   const selection = useSelection(rows, props.actions)
   const { entries, toggle } = useGroupedEntries(rows, (row) => row.message.dateMs)
 
@@ -75,7 +78,15 @@ export function MessagesScreen(props: {
         />
       )}
       <View style={styles.bleedPad}>
-        <ListHead chipsOnly title={folderLabel(folder)} subtitle={account.displayName} total={messages.length} shown={rows.length} filter={filter} onFilter={setFilter} />
+        <ListHead
+          chipsOnly
+          title={folderLabel(folder)}
+          subtitle={account.displayName}
+          total={messages.length}
+          shown={rows.length}
+          filter={filter}
+          onFilter={setFilter}
+        />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {selection.notice ? <Text style={styles.error}>{selection.notice}</Text> : null}
       </View>

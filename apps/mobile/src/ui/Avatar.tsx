@@ -23,7 +23,15 @@ export function Avatar(props: { sender: string; size?: number }) {
     <View
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={{ width: size, height: size, borderRadius: Math.round(size * 0.35), overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: avatarColor(name || address, style) }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.35),
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: avatarColor(name || address, style)
+      }}
     >
       {showPhoto ? (
         <Image source={{ uri }} style={{ width: size, height: size }} onError={() => setFailed(uri)} accessibilityIgnoresInvertColors />

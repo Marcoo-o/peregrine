@@ -70,7 +70,14 @@ function HeroButton(props: { name: IconName; label: string; color: string; chip:
       accessibilityRole="button"
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      style={{ width: SIZE.target, height: SIZE.target, borderRadius: SIZE.avatar, backgroundColor: props.chip, alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        width: SIZE.target,
+        height: SIZE.target,
+        borderRadius: SIZE.avatar,
+        backgroundColor: props.chip,
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
     >
       <Icon name={props.name} size={22} color={props.color} />
     </Pressable>
@@ -81,7 +88,14 @@ function HeroButton(props: { name: IconName; label: string; color: string; chip:
  * The head of a list: a net of colours of the world that was chosen, with the way to the sidebar, what the list is, and the search and the settings. It is
  * centred between the status bar and the rounded edge of the page below, and gives way to a slimmer one as the list is scrolled, which `scrollY` tells it.
  */
-export function ListHero(props: { title: string; subtitle?: string; scrollY: Animated.Value; onMenu: () => void; onSearch: () => void; onSettings: () => void }) {
+export function ListHero(props: {
+  title: string
+  subtitle?: string
+  scrollY: Animated.Value
+  onMenu: () => void
+  onSearch: () => void
+  onSettings: () => void
+}) {
   const styles = useStyles()
   const { colors, hero } = useTheme()
   const insets = useSafeAreaInsets()
@@ -90,7 +104,11 @@ export function ListHero(props: { title: string; subtitle?: string; scrollY: Ani
   const small = insets.top + HERO_SMALL
   const clamp = { extrapolate: 'clamp' } as const
   const height = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [full, small], ...clamp })
-  const paddingTop = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [insets.top + 18, insets.top + (HERO_SMALL - EDGE - SIZE.target) / 2], ...clamp })
+  const paddingTop = props.scrollY.interpolate({
+    inputRange: [0, 40],
+    outputRange: [insets.top + 18, insets.top + (HERO_SMALL - EDGE - SIZE.target) / 2],
+    ...clamp
+  })
   const subtitleOpacity = props.scrollY.interpolate({ inputRange: [0, 24], outputRange: [1, 0], ...clamp })
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: hero.stops[0] }}>
@@ -112,7 +130,16 @@ export function ListHero(props: { title: string; subtitle?: string; scrollY: Ani
       </Animated.View>
       <View
         pointerEvents="none"
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: EDGE, backgroundColor: colors.background, borderTopLeftRadius: SIZE.sheet, borderTopRightRadius: SIZE.sheet }}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: EDGE,
+          backgroundColor: colors.background,
+          borderTopLeftRadius: SIZE.sheet,
+          borderTopRightRadius: SIZE.sheet
+        }}
       />
     </Animated.View>
   )
