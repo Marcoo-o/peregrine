@@ -87,6 +87,7 @@ EXPECTED_HOSTS = {
     'account.microsoft.com': 'help page: an app password for a Microsoft account',
     'myaccount.google.com': 'help page: an app password for a Google account',
     'appleid.apple.com': 'help page: an app password for an Apple account',
+    'login.yahoo.com': 'help page: an app password for a Yahoo account',
     # Standards, namespaces and the documentation of libraries: written as addresses, not connected to.
     'www.w3.org': 'a namespace', 'schemas.android.com': 'a namespace', 'ns.adobe.com': 'a namespace', 'purl.org': 'a namespace',
     'www.rfc-editor.org': 'a standard', 'datatracker.ietf.org': 'a standard', 'tools.ietf.org': 'a standard', 'www.iana.org': 'a standard',
@@ -168,6 +169,10 @@ def packages_of(dex: bytes) -> dict:
 def expected(host: str):
     """Why a host may be named, or None. A host that a bytecode string ran on from (`keys.openpgp.orgmore`) is judged by what it starts with."""
     host = host.lower().rstrip('.')
+    # The key of an address is looked up at the domain of the address (`https://openpgpkey.<domain>/...`), which the code only knows when it is asked to; only
+    # when the user asks. What follows the dot in the bytecode is the text that comes next, so the host is judged by how it begins.
+    if host.startswith('openpgpkey.'):
+        return 'the key of an address, looked up at its own domain (only when asked)'
     for known, why in EXPECTED_HOSTS.items():
         if host == known or host.endswith('.' + known) or (known.count('.') >= 2 and host.startswith(known)):
             return why
