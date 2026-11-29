@@ -895,5 +895,8 @@
   "{count} Treffer|{count} Treffer": {
     "one": "{count} result",
     "other": "{count} results"
-  }
+  },
+  "Eigener Tag": "Own day",
+  "Datum, zum Beispiel 24.12.": "Date, for example 24/12",
+  "Das Datum versteht das Handy so nicht. Zum Beispiel 24.12. oder 2026-12-24.": "The phone does not understand this date. For example 24/12 or 2026-12-24."
 }
