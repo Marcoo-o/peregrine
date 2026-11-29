@@ -1,11 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
-import { Animated, FlatList, Text, View } from 'react-native'
+import { Animated, FlatList, Pressable, Text, View } from 'react-native'
 import type { FoldersState } from '../app/screens'
 import { buildFolderTree, visibleRows } from '../folderTree'
 import type { Folder } from '../folders'
 import { ActionBar } from './ActionBar'
 import { ActionSheet } from './ActionSheet'
-import { Button } from './controls'
 import { ConfirmDialog } from './ConfirmDialog'
 import { useDrawer } from './drawer'
 import { folderIconName } from './folderIcon'
@@ -59,9 +58,14 @@ export function FoldersScreen(props: {
         extra={{ icon: 'more', label: t('Konto'), onPress: () => setMenu(true) }}
       />
       {offline ? (
-        <View style={styles.bleedPad}>
-          <Text style={styles.error}>{offline}</Text>
-          <Button label={t('Erneut verbinden')} onPress={props.onConnect} />
+        // One line: what is the matter, in words, and the way to try again. What the system wrote after it, in brackets, is for the log and not for this page.
+        <View style={[styles.status, styles.bleedPad, styles.offlineLine]}>
+          <Text style={[styles.statusProblem, styles.fill, { marginTop: 0 }]} numberOfLines={2}>
+            {offline.replace(/\s*\(.*\)\s*$/s, '')}
+          </Text>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onConnect}>
+            <Text style={styles.link}>{t('Erneut verbinden')}</Text>
+          </Pressable>
         </View>
       ) : null}
       <FlatList

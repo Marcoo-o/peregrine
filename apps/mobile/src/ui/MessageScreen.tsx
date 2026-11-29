@@ -163,17 +163,14 @@ export function MessageScreen(props: {
           cc={message?.cc ?? ''}
         />
         <Text style={styles.itemMeta}>{writtenAt(summary.dateMs)}</Text>
-        <View style={styles.pillRow}>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>{t('an {account}', { account: account.displayName })}</Text>
-          </View>
-          {(attachments ?? []).length > 0 ? (
+        {(attachments ?? []).length > 0 ? (
+          <View style={styles.pillRow}>
             <View style={[styles.tag, styles.markRow]}>
               <Icon name="attachment" size={13} color={colors.accent} />
               <Text style={styles.tagText}>{t('Anhang')}</Text>
             </View>
-          ) : null}
-        </View>
+          </View>
+        ) : null}
         <TagChips flags={summary.flags} all />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!message && !error ? <Spinner /> : null}

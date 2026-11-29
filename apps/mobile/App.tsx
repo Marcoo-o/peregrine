@@ -149,7 +149,8 @@ export default function App() {
             {application && !state.locked && showsQueueStatus(state.screen) ? (
               <StatusLine
                 bleed={bleed}
-                online={isOnline(state)}
+                // A folders page that says by itself that the server cannot be reached is not told so again.
+                online={isOnline(state) || (state.screen.name === 'folders' && state.screen.offline !== undefined)}
                 waiting={state.waiting}
                 onDiscard={() => application.discardFailedActions()}
                 onScheduled={() => application.compose.showScheduled()}

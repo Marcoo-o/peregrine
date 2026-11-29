@@ -17,7 +17,8 @@ export function StatusLine(props: {
   const styles = useStyles()
   const insets = useSafeAreaInsets()
   const summary = props.waiting?.summary
-  const lines = [props.online ? null : t('Keine Verbindung'), summary ? waitingText(summary) : null].filter(Boolean)
+  // A list says in the strip what it is showing, which is why it does not say it again in a block of its own.
+  const lines = [props.online ? null : props.bleed ? t('Keine Verbindung. Gezeigt wird, was schon geladen ist.') : t('Keine Verbindung'), summary ? waitingText(summary) : null].filter(Boolean)
   const failed = summary ? failedText(summary) : null
   const planned = summary ? scheduledText(summary) : null
   if (lines.length === 0 && !failed && !planned) return null

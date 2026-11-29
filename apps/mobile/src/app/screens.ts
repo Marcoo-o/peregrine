@@ -56,6 +56,8 @@ export interface UnifiedState {
   more: boolean
   /** Older messages are being loaded. */
   loadingMore?: boolean
+  /** The list is opened with its search open, which is where the search of the other pages goes. */
+  searching?: boolean
 }
 
 export interface SearchState {

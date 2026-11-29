@@ -875,11 +875,9 @@
   "Filtern und sortieren": "Filter and sort",
   "Gefiltert: {names}": "Filtered: {names}",
   "Hier ist nichts.": "Nothing here.",
-  "In allen Postfächern suchen: „{query}“": "Search all mailboxes for “{query}”",
   "Nichts passt.": "Nothing matches.",
   "Reihenfolge": "Order",
   "Schnellzugriff": "Quick access",
-  "Suchen in {name}": "Search in {name}",
   "Welche Aktionen unten stehen, und in welcher Reihenfolge": "Which actions are at the bottom, and in which order",
   "Zeigen": "Show",
   "Zur Suche und den Filtern gibt es keine Nachricht.": "There is no message for the search and the filters.",
@@ -901,9 +899,9 @@
   "{n} von {total}": "{n} of {total}",
   "Neuere Nachricht": "Newer message",
   "Ältere Nachricht": "Older message",
-  "an {account}": "to {account}",
   "Ansicht ändern": "Change the view",
   "Ansicht": "View",
   "Nach Zeit gruppieren": "Group by time",
-  "Heute, Gestern, Diese Woche, Dieser Monat": "Today, Yesterday, This week, This month"
+  "Heute, Gestern, Diese Woche, Dieser Monat": "Today, Yesterday, This week, This month",
+  "Suchen in {name}": "Search in {name}"
 }

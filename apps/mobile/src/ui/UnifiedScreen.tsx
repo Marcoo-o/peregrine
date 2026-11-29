@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { Animated, FlatList, Pressable, Text, View } from 'react-native'
+import { Animated, FlatList, Text, View } from 'react-native'
 import type { UnifiedState } from '../app/screens'
 import { NO_FILTER } from '../listFilter'
 import { conversationRows } from '../threads'
@@ -15,7 +15,6 @@ import { OlderFooter } from './OlderFooter'
 import { roleLabel } from './folderLabel'
 import { GroupHeading } from './GroupHeading'
 import { greetingFor, unreadIn, unreadText } from './greeting'
-import { Icon } from './Icon'
 import { ListHero } from './ListHero'
 import { useSort } from './sort'
 import { MessageRow } from './MessageRow'
@@ -27,7 +26,6 @@ import { useGroupedEntries } from './useGroups'
 import { useListControls } from './useListControls'
 import { useSelection, type SelectionActions } from './useSelection'
 import { useStyles } from './useStyles'
-import { useTheme } from './useTheme'
 import { t } from '../i18n'
 
 /** The folders of one role of all accounts in one list, newest first, each message marked with its account. */
@@ -36,7 +34,6 @@ export function UnifiedScreen(props: {
   actions: SelectionActions
   onRefresh: () => void
   /** Searches all mailboxes for what was typed, which the search of this list leads to. */
-  onSearchAll: (query: string) => void
   onSettings: () => void
   onCompose: () => void
   onRole: (role: UnifiedRole) => void
@@ -48,11 +45,10 @@ export function UnifiedScreen(props: {
   onOlder: () => void
 }) {
   const styles = useStyles()
-  const { colors } = useTheme()
   const drawer = useDrawer()
   const scrollY = useRef(new Animated.Value(0)).current
   const { role, messages, busy, problems, more, loadingMore } = props.state
-  const controls = useListControls(messages)
+  const controls = useListControls(messages, props.state.searching === true)
   const { filter } = controls
   const { sort, conversations } = useSort()
   const listed = useMemo(() => conversationRows(controls.found, filter, sort, conversations), [controls.found, filter, sort, conversations])
@@ -75,7 +71,9 @@ export function UnifiedScreen(props: {
             onMenu={drawer.open}
             onSearch={controls.openSearch}
             onSettings={props.onSettings}
-            search={controls.searching ? { query: controls.query, onChange: controls.setQuery, onClose: controls.closeSearch, placeholder: t('Suchen in {name}', { name: roleLabel(role) }) } : undefined}
+            search={controls.searching ? { query: controls.query, onChange: controls.setQuery, onClose: controls.closeSearch, placeholder: t('Suchen in {name}', { name: roleLabel(role) }),
+              filters: { unread: controls.filter.unread, starred: controls.filter.starred, attachments: controls.filter.attachments, onToggle: (which) => controls.setFilter({ ...controls.filter, [which]: !controls.filter[which] }) }
+            } : undefined}
           />
           <RoleTabs current={role} unread={unread} onChoose={props.onRole} />
         </>
@@ -103,16 +101,6 @@ export function UnifiedScreen(props: {
         scrollEventThrottle={16}
         onEndReached={() => (!controls.narrowed && more && !busy && !loadingMore ? props.onOlder() : undefined)}
         onEndReachedThreshold={0.6}
-        ListHeaderComponent={
-          controls.query.trim() !== '' ? (
-            <Pressable accessibilityRole="button" style={styles.searchAll} onPress={() => props.onSearchAll(controls.query)}>
-              <Icon name="search" size={20} color={colors.accent} />
-              <Text style={styles.searchAllText} numberOfLines={1}>
-                {t('In allen Postfächern suchen: „{query}“', { query: controls.query.trim() })}
-              </Text>
-            </Pressable>
-          ) : undefined
-        }
         ListEmptyComponent={<EmptyListNote busy={busy} total={messages.length} narrowed={controls.narrowed} onReset={controls.reset} />}
         ListFooterComponent={<OlderFooter more={more} loading={loadingMore === true} onLoad={props.onOlder} />}
         renderItem={({ item: entry }) => {

@@ -3,7 +3,8 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DENSITIES, FONT_SCALES, fontScale, type FontScale, type Look } from '../appearance'
 import { t } from '../i18n'
-import { Chip, SwitchRow } from './controls'
+import { SwitchRow } from './controls'
+import { Segmented } from './Segmented'
 import { useStyles } from './useStyles'
 import { useLook } from './useTheme'
 
@@ -42,17 +43,17 @@ export function ViewSheet(props: { visible: boolean; showPreview: boolean; onClo
             />
             <SwitchRow label={t('Text unter dem Betreff zeigen')} value={props.showPreview} onChange={control.setShowPreview} />
             <Text style={styles.fieldLabel}>{t('Abstand in den Listen')}</Text>
-            <View style={styles.actions}>
-              {DENSITIES.map((choice) => (
-                <Chip key={choice.density} label={t(choice.label)} active={look.density === choice.density} onPress={() => control.setLook({ density: choice.density })} />
-              ))}
-            </View>
+            <Segmented
+              options={DENSITIES.map((choice) => ({ value: choice.density, label: t(choice.label) }))}
+              value={look.density}
+              onChange={(density) => control.setLook({ density })}
+            />
             <Text style={styles.fieldLabel}>{t('Schriftgröße')}</Text>
-            <View style={styles.actions}>
-              {FONT_SCALES.map((choice) => (
-                <Chip key={choice.scale} label={t(choice.label)} active={scale === choice.scale} onPress={() => control.setFontScale(choice.scale)} />
-              ))}
-            </View>
+            <Segmented
+              options={FONT_SCALES.map((choice) => ({ value: choice.scale, label: t(choice.label) }))}
+              value={scale}
+              onChange={(next) => control.setFontScale(next)}
+            />
           </ScrollView>
           <Pressable accessibilityRole="button" style={[styles.button, { marginHorizontal: 16 }]} onPress={props.onClose}>
             <Text style={styles.buttonText}>{t('Fertig')}</Text>
