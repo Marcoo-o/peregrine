@@ -8,23 +8,23 @@ import type {
   MailNewEvent,
   MessageSummary,
   SyncProgressEvent
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import {
   parseMutedAccounts,
   shouldNotify,
   type NotificationPolicy
-} from '@peregrine/core/notificationPolicy'
+} from '@waxy/core/notificationPolicy'
 import { notificationTexts } from './notificationTexts'
 import { SnoozeScheduler } from './SnoozeScheduler'
 import { OfflineQueue } from './OfflineQueue'
 import { enqueueAction } from '../db/repositories/pendingActionsRepo'
-import type { PendingActionKind, PendingPayload } from '@peregrine/core/pendingActions'
+import type { PendingActionKind, PendingPayload } from '@waxy/core/pendingActions'
 import { getMessageByUid, getMessageSummaryById } from '../db/repositories/messagesRepo'
 import { getAccount, listAccounts } from '../db/repositories/accountsRepo'
 import { getAppSettings } from '../db/repositories/appSettingsRepo'
 import { getFolderByPath, listFolders } from '../db/repositories/foldersRepo'
 import { loadCredentials } from '../credentials/CredentialStore'
-import type { ImapSession, ImapSessionOptions } from '@peregrine/core/imapSession'
+import type { ImapSession, ImapSessionOptions } from '@waxy/core/imapSession'
 import { createImapSession } from '../imap/createSession'
 import { syncFolderEnvelopes, syncFolderList, type NewMessageRef } from '../imap/syncEngine'
 import { indexPendingBodies } from '../imap/bodyIndexer'
@@ -199,7 +199,7 @@ export class AccountManager {
 
     const texts = notificationTexts(settings.language, app.getLocale())
     const account = await getAccount(this.db, event.accountId)
-    const accountName = account?.displayName || account?.emailAddress || 'Peregrine'
+    const accountName = account?.displayName || account?.emailAddress || 'Waxy'
     // Without the preview, the notification says that something arrived and for which
     // account. And nothing that a stranger looking at the screen would learn from.
     const preview = settings.notificationPreview ? newest : undefined

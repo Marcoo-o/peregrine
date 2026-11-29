@@ -1,5 +1,5 @@
-import type { ImapSession } from '@peregrine/core/imapSession'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { ImapSession } from '@waxy/core/imapSession'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { describeError } from './errors'
 import type { Folder } from './folders'
 import { readMessage } from './messageText'

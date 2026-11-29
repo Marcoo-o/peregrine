@@ -1,5 +1,5 @@
-import { decodeBase64, decodeCharset } from '@peregrine/imap/mime'
-import { decodeAscii } from '@peregrine/imap/utf8'
+import { decodeBase64, decodeCharset } from '@waxy/imap/mime'
+import { decodeAscii } from '@waxy/imap/utf8'
 
 /**
  * The structure of a message source: its parts, their headers, and what is inside them.

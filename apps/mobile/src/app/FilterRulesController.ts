@@ -1,4 +1,4 @@
-import type { FilterRuleInput } from '@peregrine/core/types'
+import type { FilterRuleInput } from '@waxy/core/types'
 import { listAccounts } from '../accounts'
 import { explainError } from '../errors'
 import { applyRules, getRule, isInboxFolder, listRules, moveRule, removeRule, saveRule, setRuleEnabled } from '../filterRules'

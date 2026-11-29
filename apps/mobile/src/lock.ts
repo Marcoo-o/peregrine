@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { t } from './i18n'
 
 /** The screen lock of the device, which is the lock of the application. The native module is behind it. */

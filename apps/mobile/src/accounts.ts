@@ -1,6 +1,6 @@
-import { nextAccountColor } from '@peregrine/core/accountColors'
-import type { SecureMode } from '@peregrine/core/types'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { nextAccountColor } from '@waxy/core/accountColors'
+import type { SecureMode } from '@waxy/core/types'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { newId } from './ids'
 import { addIdentity } from './identities'
 

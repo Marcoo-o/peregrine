@@ -1,4 +1,4 @@
-import { ImapClientSession } from '@peregrine/imap/session'
+import { ImapClientSession } from '@waxy/imap/session'
 import type { Platform } from './app/services'
 import { createBackupCipher, createBackupFolder, createContacts, createDeviceLock, createPrinter, createFiles, createNotifications, createPgp, createPush, createSyncSchedule, createTransport } from './native'
 import { useNativeS2k } from './pgp/pgpService'

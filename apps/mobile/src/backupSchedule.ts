@@ -34,7 +34,7 @@ export function nextRun(schedule: BackupSchedule, lastRunMs: number, nowMs: numb
 }
 
 /** What the names of the automatic backups begin with, so that nothing else in the folder is touched. */
-export const AUTO_PREFIX = 'peregrine-backup-auto-'
+export const AUTO_PREFIX = 'waxy-backup-auto-'
 
 const pad = (n: number): string => String(n).padStart(2, '0')
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { parseThunderbirdAccounts, type ImportableAccount } from '@peregrine/core/thunderbirdPrefs'
+import { parseThunderbirdAccounts, type ImportableAccount } from '@waxy/core/thunderbirdPrefs'
 
 /**
  * Finds a Thunderbird profile and reads its accounts.

@@ -1,0 +1,24 @@
+import { app } from 'electron'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+
+/**
+ * The folder the application's data was kept in while it was still called Peregrine.
+ *
+ * Electron names the folder of the data (the profiles, their databases, the attachments, the window's place) after the application. Renaming the application would
+ * make the new one look in a folder that has nothing in it, and the accounts of everybody who had one would seem to be gone. So the folder that is there stays the
+ * folder, whatever the application is called; only a start with nothing before it makes the one of the new name.
+ */
+export const LEGACY_DATA_FOLDER = 'peregrine'
+
+/** The folder of the data from before the new name, if there is one, and nothing if the application is to make its own. Apart from Electron so that it can be tested. */
+export function existingDataDirectory(appData: string, exists: (path: string) => boolean = existsSync): string | null {
+  const legacy = join(appData, LEGACY_DATA_FOLDER)
+  return exists(legacy) ? legacy : null
+}
+
+/** Has to run before anything asks where the data is, which is before the application is ready. */
+export function keepExistingDataDirectory(): void {
+  const legacy = existingDataDirectory(app.getPath('appData'))
+  if (legacy) app.setPath('userData', legacy)
+}

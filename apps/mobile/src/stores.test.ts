@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { FetchedMessage, MailboxEntry } from '@peregrine/core/imapSession'
-import { enqueueAction } from '@peregrine/core/pendingActionsStore'
+import type { FetchedMessage, MailboxEntry } from '@waxy/core/imapSession'
+import { enqueueAction } from '@waxy/core/pendingActionsStore'
 import { addAccount, getAccount, listAccounts, removeAccount, type NewAccount } from './accounts'
 import { SEEN } from './flags'
 import { getFolder, listFolders, syncFolders } from './folders'

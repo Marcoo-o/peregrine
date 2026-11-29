@@ -1,1 +1,1 @@
-export * from '@peregrine/core/providerPresets'
+export * from '@waxy/core/providerPresets'

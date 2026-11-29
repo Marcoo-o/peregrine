@@ -1,4 +1,4 @@
-# Peregrine
+# Waxy
 
 An email client for people who keep more than one mailbox. A desktop application in Electron,
 TypeScript and React, with IMAP and SMTP for several accounts from the start. An Android client
@@ -57,7 +57,7 @@ packages/core    types and pure logic with no platform behind them
 
 Every IPC channel is declared once in `src/shared/ipcContracts.ts` and mirrored in the preload
 bridge, so a channel that exists on one side but not the other does not compile.
-`packages/core` is an npm workspace, `@peregrine/core`, checked on its own without Node or DOM
+`packages/core` is an npm workspace, `@waxy/core`, checked on its own without Node or DOM
 types and allowed to import nothing but its own files, so a second application can share it.
 
 ## Builds

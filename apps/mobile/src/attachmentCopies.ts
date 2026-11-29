@@ -1,6 +1,6 @@
-import { listAllActions } from '@peregrine/core/pendingActionsStore'
-import type { PendingSaveDraftPayload, PendingSendPayload } from '@peregrine/core/pendingActions'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { listAllActions } from '@waxy/core/pendingActionsStore'
+import type { PendingSaveDraftPayload, PendingSendPayload } from '@waxy/core/pendingActions'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import type { Files } from './files'
 
 /**

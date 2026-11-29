@@ -6,7 +6,7 @@ import {
   markBodyIndexFailed,
   type BodyIndexCandidate
 } from '../db/repositories/messagesRepo'
-import type { ImapSession } from '@peregrine/core/imapSession'
+import type { ImapSession } from '@waxy/core/imapSession'
 import { asBuffer } from '../util/buffer'
 
 /**

@@ -1,4 +1,4 @@
-import { daysUntilExpiry, keyHealth, type KeyFacts } from '@peregrine/core/keyHealth'
+import { daysUntilExpiry, keyHealth, type KeyFacts } from '@waxy/core/keyHealth'
 import { t, tn } from '../i18n'
 
 /**

@@ -1,12 +1,12 @@
 import net from 'node:net'
 import tls from 'node:tls'
-import type { Transport, TransportConnectOptions } from '@peregrine/imap/transport'
+import type { Transport, TransportConnectOptions } from '@waxy/imap/transport'
 
 /** How long a connection may take to be established, handshake included. */
 const CONNECT_TIMEOUT_MS = 30_000
 
 /**
- * The desktop's transport: Node's own sockets under the client from @peregrine/imap.
+ * The desktop's transport: Node's own sockets under the client from @waxy/imap.
  *
  * Certificates are checked, against the host that was asked for, and there is no switch to turn
  * that off here. A test that has to talk to a server with a certificate of its own makes the whole

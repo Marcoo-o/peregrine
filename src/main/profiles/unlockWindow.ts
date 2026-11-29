@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { rmSync } from 'node:fs'
 import { IpcChannels } from '@shared/ipcContracts'
 import type { BetterSqliteDb } from '../db/sqlDb'
-import type { ProfileSummary, ProfileUnlockResult } from '@peregrine/core/types'
+import type { ProfileSummary, ProfileUnlockResult } from '@waxy/core/types'
 import { openDb, closeDb } from '../db/db'
 import {
   checkPassword,
@@ -51,7 +51,7 @@ export function showUnlockWindow(): Promise<UnlockedProfile> {
       show: false,
       backgroundColor: windowBackground(),
       autoHideMenuBar: true,
-      title: 'Peregrine',
+      title: 'Waxy',
       webPreferences: {
         preload: join(__dirname, '../preload/index.js'),
         contextIsolation: true,

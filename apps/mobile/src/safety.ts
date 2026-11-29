@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 
 /** The checks that stand between a message and what it asks the phone to do, which the desktop lets each be switched off. */
 export interface SafetySettings {

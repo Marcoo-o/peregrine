@@ -1,5 +1,5 @@
-import { addressesFromUserIds } from '@peregrine/core/keyImport'
-import { decodeUtf8 } from '@peregrine/imap/utf8'
+import { addressesFromUserIds } from '@waxy/core/keyImport'
+import { decodeUtf8 } from '@waxy/imap/utf8'
 import type { Key, PrivateKey } from 'openpgp'
 import { installNativeS2k, type NativeS2k } from './nativeS2k'
 import { openpgp } from './openpgp'

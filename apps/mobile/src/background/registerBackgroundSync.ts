@@ -6,7 +6,7 @@ import { createPlatform } from '../platform'
 import { runBackgroundSync } from './backgroundSync'
 
 /** The key the native side starts the task by. It is `BackgroundSyncRunner.TASK_KEY` there. */
-const TASK_KEY = 'PeregrineSync'
+const TASK_KEY = 'WaxySync'
 
 /**
  * Registers the task the platform's scheduler runs to look for new mail while the application is closed.

@@ -4,7 +4,7 @@ import type { Services } from './services'
 import type { AppStore } from './store'
 import { t, msg } from '../i18n'
 
-const TITLE = msg('Peregrine entsperren')
+const TITLE = msg('Waxy entsperren')
 const DESCRIPTION = msg('Gib die Bildschirmsperre dieses Telefons ein.')
 
 /**

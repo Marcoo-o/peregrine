@@ -2,13 +2,13 @@ import { simpleParser, type ParsedMail } from 'mailparser'
 import MailComposer from 'nodemailer/lib/mail-composer'
 import { SMTPServer, type SMTPServerOptions } from 'smtp-server'
 import { afterEach, describe, expect, it } from 'vitest'
-import { SmtpClient, type SmtpOptions } from '@peregrine/smtp/client'
-import { composeMessage, type ComposeInput } from '@peregrine/smtp/compose'
-import { SmtpError } from '@peregrine/smtp/errors'
+import { SmtpClient, type SmtpOptions } from '@waxy/smtp/client'
+import { composeMessage, type ComposeInput } from '@waxy/smtp/compose'
+import { SmtpError } from '@waxy/smtp/errors'
 import { NodeTransport } from '../imap/NodeTransport'
 
 /**
- * The SMTP client and the composer of @peregrine/smtp against what is not ours: a real SMTP server
+ * The SMTP client and the composer of @waxy/smtp against what is not ours: a real SMTP server
  * library, a real message parser, and nodemailer, which the desktop sends with today.
  *
  * The package is tested against a server it can script, which is how the cases a real one rarely

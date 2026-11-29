@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3-multiple-ciphers'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { PENDING_ACTIONS_SCHEMA } from '@peregrine/core/pendingActionsStore'
+import { PENDING_ACTIONS_SCHEMA } from '@waxy/core/pendingActionsStore'
 import { closeDb, openDb } from './db'
 import type { BetterSqliteDb } from './sqlDb'
 

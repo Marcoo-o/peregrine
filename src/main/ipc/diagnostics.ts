@@ -1,7 +1,7 @@
 import { dialog, type BrowserWindow, type IpcMain } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { ProtocolLogState } from '@peregrine/core/types'
+import type { ProtocolLogState } from '@waxy/core/types'
 import { protocolLog } from '../diagnostics/protocolLog'
 
 function state(): ProtocolLogState {
@@ -54,7 +54,7 @@ export function registerDiagnosticsIpc(
   ipcMain.handle(IpcChannels.diagnosticsExport, async (): Promise<{ savedPath: string | null }> => {
     const window = getWindow()
     const result = await dialog.showSaveDialog(window as BrowserWindow, {
-      defaultPath: `peregrine-verbindung-${new Date().toISOString().slice(0, 10)}.txt`,
+      defaultPath: `waxy-verbindung-${new Date().toISOString().slice(0, 10)}.txt`,
       filters: [{ name: 'Text', extensions: ['txt'] }]
     })
     if (result.canceled || !result.filePath) return { savedPath: null }

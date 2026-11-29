@@ -1,5 +1,5 @@
-import type { ImapSession } from '@peregrine/core/imapSession'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { ImapSession } from '@waxy/core/imapSession'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { cachedBounds, clearMessages, knownUidValidity, reconcile, rememberUidValidity, resetFolder, type FolderReset } from './folderChanges'
 import type { Folder } from './folders'
 import { applyRules, isInboxFolder, listRules } from './filterRules'

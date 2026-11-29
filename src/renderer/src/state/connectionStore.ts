@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ConnectionState } from '@peregrine/core/types'
+import type { ConnectionState } from '@waxy/core/types'
 
 interface ConnectionStoreState {
   states: Record<string, ConnectionState>
@@ -12,7 +12,7 @@ export const useConnectionStore = create<ConnectionStoreState>((set) => ({
   setState: (accountId, state) =>
     set((prev) => ({ states: { ...prev.states, [accountId]: state } })),
   subscribe: () => {
-    return window.peregrine.events.onAccountConnectionState(({ accountId, state }) => {
+    return window.waxy.events.onAccountConnectionState(({ accountId, state }) => {
       set((prev) => ({ states: { ...prev.states, [accountId]: state } }))
     })
   }

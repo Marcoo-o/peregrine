@@ -8,15 +8,15 @@ import type {
   MessageSort,
   MessageSummary,
   SnoozeMode
-} from '@peregrine/core/types'
-import { assessSpam, type SpamAssessment } from '@peregrine/core/spamScore'
+} from '@waxy/core/types'
+import { assessSpam, type SpamAssessment } from '@waxy/core/spamScore'
 import {
   hasStructuredFilters,
   parseSearchQuery,
   type ParsedSearchQuery
-} from '@peregrine/core/searchQuery'
-import { parseAuthenticationResults, type AuthResults } from '@peregrine/core/authResults'
-import { parseFlags, tagKeywordsOf } from '@peregrine/core/tags'
+} from '@waxy/core/searchQuery'
+import { parseAuthenticationResults, type AuthResults } from '@waxy/core/authResults'
+import { parseFlags, tagKeywordsOf } from '@waxy/core/tags'
 import { recipientsText } from '../migrations/008_fts_recipients'
 import { listAttachments } from './attachmentsRepo'
 

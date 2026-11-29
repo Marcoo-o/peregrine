@@ -10,8 +10,8 @@ import type {
   MessageSortField,
   MessageSummary,
   SpecialUse
-} from '@peregrine/core/types'
-import { parseSavedSearches, type SavedSearch } from '@peregrine/core/savedSearches'
+} from '@waxy/core/types'
+import { parseSavedSearches, type SavedSearch } from '@waxy/core/savedSearches'
 import { currentSettings, useSettingsStore } from './settingsStore'
 
 /** Special-use folders that get a combined node spanning every account. */
@@ -142,7 +142,7 @@ export const useMailboxStore = create<MailboxState>((set, get) => ({
   loadFolders: async () => {
     set({ loadingFolders: true, foldersError: null })
     try {
-      const folders = await window.peregrine.folders.listAll()
+      const folders = await window.waxy.folders.listAll()
       const view = get().view ?? defaultView(folders)
       set({ folders, loadingFolders: false, view })
       void get().loadSnoozedCount()
@@ -164,7 +164,7 @@ export const useMailboxStore = create<MailboxState>((set, get) => ({
       return
     }
     try {
-      const page = await window.peregrine.messages.list({
+      const page = await window.waxy.messages.list({
         targets,
         pageSize: 1,
         sync: false,
@@ -206,7 +206,7 @@ export const useMailboxStore = create<MailboxState>((set, get) => ({
     const syncAllowed = !search && !snoozedView
 
     const request = (sync: boolean | undefined): Promise<MessageListPage> =>
-      window.peregrine.messages.list({
+      window.waxy.messages.list({
         targets,
         cursor: append ? (get().nextCursor ?? undefined) : undefined,
         pageSize: PAGE_SIZE,

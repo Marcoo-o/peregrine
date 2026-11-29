@@ -3,7 +3,7 @@
 # server.
 #
 # It runs on changes to the application and to the two packages it shares with the desktop, because
-# a change in @peregrine/imap can break the phone without touching a file under apps/mobile.
+# a change in @waxy/imap can break the phone without touching a file under apps/mobile.
 # The tests that need no phone (the database adapter, the transport, the message reader) run in
 # ci.yml with the rest. What cannot run here is the application itself: that needs an emulator and a
 # server, and was checked by hand for stage 4, as docs/mobile.md says.
@@ -49,7 +49,7 @@ jobs:
       - run: npm ci
 
       - name: Type check the JavaScript
-        run: npm run typecheck -w @peregrine/mobile
+        run: npm run typecheck -w @waxy/mobile
 
       # The Gradle wrapper of the project asks for Gradle 9, which needs JDK 17 or newer. 21 is the
       # one the build was tried with.
@@ -75,6 +75,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: peregrine-android-debug
+          name: waxy-android-debug
           path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock } from 'lucide-react'
-import { parseCustomSnooze, resolveSnoozePreset, snoozeChoices } from '@peregrine/core/snooze'
+import { parseCustomSnooze, resolveSnoozePreset, snoozeChoices } from '@waxy/core/snooze'
 import { useDialog } from '@renderer/util/useDialog'
 
 interface SnoozeDialogProps {

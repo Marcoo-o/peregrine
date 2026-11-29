@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import i18next from '@renderer/i18n'
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import { errorText } from './errorText'
 
 /**

@@ -1,5 +1,5 @@
 import type { Database } from 'better-sqlite3'
-import { ACCOUNT_COLORS, nextAccountColor } from '@peregrine/core/accountColors'
+import { ACCOUNT_COLORS, nextAccountColor } from '@waxy/core/accountColors'
 
 /**
  * Gives existing accounts a colour of their own.

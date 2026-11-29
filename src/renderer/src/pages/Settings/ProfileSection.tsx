@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Lock, LockOpen, LogOut, UserPlus } from 'lucide-react'
-import type { ProfileSummary } from '@peregrine/core/types'
+import type { ProfileSummary } from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 
@@ -33,12 +33,12 @@ function ProfileSection(): JSX.Element {
   const [others, setOthers] = useState<ProfileSummary[]>([])
 
   async function reloadProfiles(currentId: string | undefined): Promise<void> {
-    const all = await window.peregrine.profiles.listAll()
+    const all = await window.waxy.profiles.listAll()
     setOthers(all.filter((p) => p.id !== currentId))
   }
 
   useEffect(() => {
-    void window.peregrine.profiles.current().then((current) => {
+    void window.waxy.profiles.current().then((current) => {
       setProfile(current)
       setName(current?.name ?? '')
       void reloadProfiles(current?.id)
@@ -49,7 +49,7 @@ function ProfileSection(): JSX.Element {
     setBusy(true)
     setError(null)
     try {
-      const result = await window.peregrine.profiles.createNew({
+      const result = await window.waxy.profiles.createNew({
         name: newName.trim(),
         password: newProfilePassword
       })
@@ -71,7 +71,7 @@ function ProfileSection(): JSX.Element {
 
   async function handleRename(): Promise<void> {
     if (name.trim() === '') return
-    await window.peregrine.profiles.rename({ name: name.trim() })
+    await window.waxy.profiles.rename({ name: name.trim() })
     toastInfo(t('profile.renamed'))
   }
 
@@ -79,7 +79,7 @@ function ProfileSection(): JSX.Element {
     setBusy(true)
     setError(null)
     try {
-      const result = await window.peregrine.profiles.setPassword({
+      const result = await window.waxy.profiles.setPassword({
         currentPassword,
         newPassword: password
       })
@@ -175,7 +175,7 @@ function ProfileSection(): JSX.Element {
       )}
 
       <div className="settings-inline-row">
-        <button onClick={() => void window.peregrine.profiles.lock()}>
+        <button onClick={() => void window.waxy.profiles.lock()}>
           <LogOut size={14} strokeWidth={1.75} />
           {t('profile.switchProfile')}
         </button>
@@ -215,7 +215,7 @@ function ProfileSection(): JSX.Element {
           {t('profile.createProfile')}
         </button>
         {created && (
-          <button className="primary-button" onClick={() => void window.peregrine.profiles.lock()}>
+          <button className="primary-button" onClick={() => void window.waxy.profiles.lock()}>
             <LogOut size={14} strokeWidth={1.75} />
             {t('profile.switchToNew', { name: created })}
           </button>

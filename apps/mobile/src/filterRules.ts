@@ -1,6 +1,6 @@
-import type { FetchedMessage, ImapSession } from '@peregrine/core/imapSession'
-import { matchesRule, type FilterableMessage } from '@peregrine/core/filterMatch'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { FetchedMessage, ImapSession } from '@waxy/core/imapSession'
+import { matchesRule, type FilterableMessage } from '@waxy/core/filterMatch'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import type {
   FilterAction,
   FilterActionType,
@@ -10,7 +10,7 @@ import type {
   FilterOperator,
   FilterRule,
   FilterRuleInput
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import { FLAGGED, SEEN } from './flags'
 import { getFolder, getFolderBySpecialUse, type Folder } from './folders'
 import { msg, t } from './i18n'
@@ -18,7 +18,7 @@ import { msg, t } from './i18n'
 /**
  * The rules that sort the mail of an account as it arrives, as the desktop has them: when they match (all of the conditions or any of them), and what is
  * done with the message. They run in the order the user put them in, every rule that matches applies, and a `stop` ends the chain. The matching is the
- * desktop's (`@peregrine/core/filterMatch`); what is here is keeping the rules, checking them, and doing what they say.
+ * desktop's (`@waxy/core/filterMatch`); what is here is keeping the rules, checking them, and doing what they say.
  */
 
 export const FIELDS: ReadonlyArray<{ field: FilterConditionField; label: string; kind: 'text' | 'size' | 'flag' }> = [

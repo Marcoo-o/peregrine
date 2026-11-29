@@ -6,8 +6,8 @@ import { randomUUID } from 'node:crypto'
 import {
   contactsFromAddressBookRows,
   type AddressBookRow
-} from '@peregrine/core/thunderbirdAddressBook'
-import type { VCardEntry } from '@peregrine/core/vcard'
+} from '@waxy/core/thunderbirdAddressBook'
+import type { VCardEntry } from '@waxy/core/vcard'
 
 /**
  * Reads the address books out of a Thunderbird profile.
@@ -40,7 +40,7 @@ function addressBookFiles(profilePath: string): string[] {
  * The copy is opened read-only and deleted afterwards either way.
  */
 function readBook(path: string): AddressBookRow[] {
-  const copy = join(tmpdir(), `peregrine-abook-${randomUUID()}.sqlite`)
+  const copy = join(tmpdir(), `waxy-abook-${randomUUID()}.sqlite`)
   try {
     copyFileSync(path, copy)
     const db = new Database(copy, { readonly: true })

@@ -1,7 +1,7 @@
 import { join, sep } from 'node:path'
 import { simpleParser } from 'mailparser'
 import { describe, expect, it } from 'vitest'
-import { isInside, safeFilename } from '@peregrine/core/safeFilename'
+import { isInside, safeFilename } from '@waxy/core/safeFilename'
 
 /**
  * The file name on an attachment is written by whoever sent the message, and it used to be
@@ -33,7 +33,7 @@ function craft(disposition: string): string {
   ].join('\r\n')
 }
 
-const CACHE = join('C:', 'cache', 'peregrine', 'attachments', 'account', 'message')
+const CACHE = join('C:', 'cache', 'waxy', 'attachments', 'account', 'message')
 
 async function nameFromMail(disposition: string): Promise<string | null> {
   const mail = await simpleParser(Buffer.from(craft(disposition), 'utf8'))

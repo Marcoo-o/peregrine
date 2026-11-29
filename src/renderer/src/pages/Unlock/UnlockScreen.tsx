@@ -2,7 +2,7 @@ import { errorText } from '@renderer/util/errorText'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyRound, Lock, Plus, Trash2, Unlock, User } from 'lucide-react'
-import type { ProfileSummary } from '@peregrine/core/types'
+import type { ProfileSummary } from '@waxy/core/types'
 
 /**
  * The screen in front of everything else.
@@ -25,7 +25,7 @@ function UnlockScreen(): JSX.Element {
   const passwordRef = useRef<HTMLInputElement>(null)
 
   async function reload(): Promise<ProfileSummary[]> {
-    const list = await window.peregrine.profiles.list()
+    const list = await window.waxy.profiles.list()
     setProfiles(list)
     setSelectedId((current) => current ?? list[0]?.id ?? null)
     return list
@@ -48,7 +48,7 @@ function UnlockScreen(): JSX.Element {
     setBusy(true)
     setError(null)
     try {
-      const result = await window.peregrine.profiles.unlock({
+      const result = await window.waxy.profiles.unlock({
         profileId: selected.id,
         password
       })
@@ -74,7 +74,7 @@ function UnlockScreen(): JSX.Element {
     setBusy(true)
     setError(null)
     try {
-      const created = await window.peregrine.profiles.create({
+      const created = await window.waxy.profiles.create({
         name: newName.trim(),
         password: newPassword
       })
@@ -93,7 +93,7 @@ function UnlockScreen(): JSX.Element {
 
   async function handleDelete(profile: ProfileSummary): Promise<void> {
     if (!window.confirm(t('unlock.confirmDelete', { name: profile.name }))) return
-    await window.peregrine.profiles.delete(profile.id)
+    await window.waxy.profiles.delete(profile.id)
     const list = await reload()
     setSelectedId(list[0]?.id ?? null)
   }
@@ -104,7 +104,7 @@ function UnlockScreen(): JSX.Element {
 
   return (
     <div className="unlock-shell">
-      <h1 className="unlock-title">Peregrine</h1>
+      <h1 className="unlock-title">Waxy</h1>
 
       {creating ? (
         <div className="unlock-panel">

@@ -1,12 +1,12 @@
-import type { BackupCipher } from '@peregrine/core/backupFormat'
-import type { SqlDb } from '@peregrine/core/sqlDb'
-import type { FilterAction, FilterCondition } from '@peregrine/core/types'
-import { decodeUtf8, encodeUtf8 } from '@peregrine/imap/utf8'
+import type { BackupCipher } from '@waxy/core/backupFormat'
+import type { SqlDb } from '@waxy/core/sqlDb'
+import type { FilterAction, FilterCondition } from '@waxy/core/types'
+import { decodeUtf8, encodeUtf8 } from '@waxy/imap/utf8'
 import { t, tn } from './i18n'
 import { newId } from './ids'
 
 /**
- * What a backup holds and how it is made and put back. The file it is written to is `@peregrine/core/backupFormat`: this is its content, which is a JSON document.
+ * What a backup holds and how it is made and put back. The file it is written to is `@waxy/core/backupFormat`: this is its content, which is a JSON document.
  *
  * What is in it is what the user made and would not get back from the server: the accounts, with their passwords only when asked for, the identities and signatures,
  * the OpenPGP keys (the private halves only when asked for), the contacts, the tags, the rules, the tasks, and the settings. What is not: the messages (the server
@@ -78,8 +78,11 @@ export interface BundleTask {
   completions: string[]
 }
 
+/** What backups called themselves before the application was named Waxy. */
+const LEGACY_APP = 'peregrine'
+
 export interface BackupBundle {
-  app: 'peregrine'
+  app: 'waxy'
   version: number
   createdAt: number
   accounts: BundleAccount[]
@@ -172,7 +175,7 @@ export async function collectBackup(db: SqlDb, options: BackupOptions, now: numb
     if (row) settings[name] = row.value
   }
   return {
-    app: 'peregrine',
+    app: 'waxy',
     version: BUNDLE_VERSION,
     createdAt: now,
     accounts: accounts.map((row) => ({
@@ -271,13 +274,15 @@ export async function openBackup(cipher: BackupCipher, file: Uint8Array, passwor
   } catch {
     return { problem: 'notBackup' }
   }
-  if (!given || given.app !== 'peregrine' || typeof given.version !== 'number') return { problem: 'notBackup' }
+  // A backup made while the application was still called Peregrine is one as well, and is put back as it was always.
+  const kind = given?.app as string | undefined
+  if (!given || (kind !== 'waxy' && kind !== LEGACY_APP) || typeof given.version !== 'number') return { problem: 'notBackup' }
   if (given.version > BUNDLE_VERSION) return { problem: 'newer' }
   // A list that a version left out is an empty one, so that an older file can be read.
   const list = <T>(value: T[] | undefined): T[] => (isList(value) ? (value as T[]) : [])
   return {
     bundle: {
-      app: 'peregrine',
+      app: 'waxy',
       version: given.version,
       createdAt: given.createdAt ?? 0,
       accounts: list(given.accounts),

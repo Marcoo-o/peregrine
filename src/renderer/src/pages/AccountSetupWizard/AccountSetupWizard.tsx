@@ -2,7 +2,7 @@ import { errorText } from '@renderer/util/errorText'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, CheckCircle2, Plug, Search, UserPlus, X, XCircle } from 'lucide-react'
-import type { DiscoverySource, SecureMode } from '@peregrine/core/types'
+import type { DiscoverySource, SecureMode } from '@waxy/core/types'
 import { findPresetForEmail, type ProviderPreset } from './providerPresets'
 import ProviderPicker from './ProviderPicker'
 
@@ -139,7 +139,7 @@ function AccountSetupWizard({ onCreated, onCancel }: AccountSetupWizardProps): J
     setDiscovering(true)
     setDiscovery(null)
     try {
-      const result = await window.peregrine.accounts.discover({ email })
+      const result = await window.waxy.accounts.discover({ email })
       if (result.found) {
         const { config, source } = result
         // Not the display name: the one in the document is the provider's own ("mailbox.org
@@ -172,7 +172,7 @@ function AccountSetupWizard({ onCreated, onCancel }: AccountSetupWizardProps): J
     setTesting(true)
     setError(null)
     try {
-      const result = await window.peregrine.accounts.testConnection({
+      const result = await window.waxy.accounts.testConnection({
         imapHost: form.imapHost,
         imapPort: form.imapPort,
         imapSecure: form.imapSecure,
@@ -198,7 +198,7 @@ function AccountSetupWizard({ onCreated, onCancel }: AccountSetupWizardProps): J
     setCreating(true)
     setError(null)
     try {
-      await window.peregrine.accounts.create(form)
+      await window.waxy.accounts.create(form)
       onCreated()
     } catch (err) {
       setError(errorText(err))
@@ -272,7 +272,7 @@ function AccountSetupWizard({ onCreated, onCancel }: AccountSetupWizardProps): J
               <button
                 type="button"
                 className="link-button"
-                onClick={() => void window.peregrine.links.openExternal(appPasswordUrl)}
+                onClick={() => void window.waxy.links.openExternal(appPasswordUrl)}
               >
                 {t('wizard.openAppPasswordPage')}
               </button>

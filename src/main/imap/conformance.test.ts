@@ -6,8 +6,8 @@ import type {
   FetchedMessage,
   ImapSession,
   ImapSessionOptions
-} from '@peregrine/core/imapSession'
-import { ImapClientSession } from '@peregrine/imap/session'
+} from '@waxy/core/imapSession'
+import { ImapClientSession } from '@waxy/imap/session'
 import { closeDb, openDb } from '../db/db'
 import { insertAccount } from '../db/repositories/accountsRepo'
 import { syncFolderEnvelopes, syncFolderList } from './syncEngine'
@@ -15,7 +15,7 @@ import { ImapConnection } from './ImapConnection'
 import { NodeTransport } from './NodeTransport'
 
 /**
- * The same scenarios, run through imapflow and through the client from @peregrine/imap, against a
+ * The same scenarios, run through imapflow and through the client from @waxy/imap, against a
  * real server, and the answers compared.
  *
  * This is the test that decides whether the new client may replace the old one. Fixtures and a
@@ -33,7 +33,7 @@ import { NodeTransport } from './NodeTransport'
  * Nothing in the application can switch certificate checking off, so this is deliberately done
  * outside it.
  *
- * It only touches folders it creates itself, named `peregrine-conformance-…`, and removes them at
+ * It only touches folders it creates itself, named `waxy-conformance-…`, and removes them at
  * the end. It is safe to point at a real account, and it is better pointed at a throwaway one.
  */
 
@@ -104,7 +104,7 @@ function comparable(message: FetchedMessage): unknown {
 }
 
 describe.skipIf(!configured)('the two clients, against a real server', { timeout: 60_000 }, () => {
-  const prefix = `peregrine-conformance-${Date.now().toString(36)}`
+  const prefix = `waxy-conformance-${Date.now().toString(36)}`
   let flow: ImapSession
   let own: ImapSession
   let delimiter: string
@@ -275,9 +275,9 @@ describe.skipIf(!configured)('the two clients, against a real server', { timeout
         (await session.syncFetch(a, () => `${uid}:${uid}`)).messages.find((m) => m.uid === uid)?.flags ?? []
       ).sort()
 
-    await own.addFlags(a, first, ['\\Flagged', 'peregrineone'])
-    expect(await flagsOf(flow, first)).toEqual(['\\Flagged', '\\Seen', 'peregrineone'])
-    await flow.removeFlags(a, first, ['peregrineone'])
+    await own.addFlags(a, first, ['\\Flagged', 'waxyone'])
+    expect(await flagsOf(flow, first)).toEqual(['\\Flagged', '\\Seen', 'waxyone'])
+    await flow.removeFlags(a, first, ['waxyone'])
     expect(await flagsOf(own, first)).toEqual(['\\Flagged', '\\Seen'])
     await own.setFlags(a, first, [])
     expect(await flagsOf(flow, first)).toEqual([])

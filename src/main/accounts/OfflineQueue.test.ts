@@ -1,7 +1,7 @@
 import type { WebContents } from 'electron'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ImapSession } from '@peregrine/core/imapSession'
-import type { ComposeInput } from '@peregrine/core/types'
+import type { ImapSession } from '@waxy/core/imapSession'
+import type { ComposeInput } from '@waxy/core/types'
 import { IpcChannels } from '@shared/ipcContracts'
 import { closeDb, openDb } from '../db/db'
 import { insertAccount } from '../db/repositories/accountsRepo'
@@ -20,7 +20,7 @@ vi.mock('../credentials/secureStore', () => ({
 /**
  * The desktop's queue, run against a real database with every migration applied and the real
  * repositories, and a server that is a list of what it was asked. The rules themselves are tested
- * in `@peregrine/core`. What this checks is that the desktop hands the engine the right things:
+ * in `@waxy/core`. What this checks is that the desktop hands the engine the right things:
  * that a folder id becomes the folder's path, that a failure ends up in the row, that a move
  * removes the local messages, that the window is told.
  */

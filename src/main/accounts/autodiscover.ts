@@ -1,7 +1,7 @@
 import { resolveSrv } from 'node:dns/promises'
-import type { DiscoveredConfig } from '@peregrine/core/autoconfig'
-import { discoverMailConfig as discoverFromWeb } from '@peregrine/core/mailDiscovery'
-import type { DiscoveryResult } from '@peregrine/core/types'
+import type { DiscoveredConfig } from '@waxy/core/autoconfig'
+import { discoverMailConfig as discoverFromWeb } from '@waxy/core/mailDiscovery'
+import type { DiscoveryResult } from '@waxy/core/types'
 import { withTimeout } from '../util/withTimeout'
 
 /**

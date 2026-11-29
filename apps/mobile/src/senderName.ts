@@ -1,4 +1,4 @@
-import { parseAddress } from '@peregrine/smtp/headers'
+import { parseAddress } from '@waxy/smtp/headers'
 
 /** Who wrote a message, as a name when the sender gave one and as the address when not. */
 export function senderName(sender: string): string {

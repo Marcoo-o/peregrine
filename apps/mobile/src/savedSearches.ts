@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { newId } from './ids'
 
 /** A search that is kept, to be run again by a tap in the sidebar: what the desktop shows as a folder that is a search. */

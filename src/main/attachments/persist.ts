@@ -3,7 +3,7 @@ import { app } from 'electron'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import type { Attachment } from 'mailparser'
-import { isInside, safeFilename } from '@peregrine/core/safeFilename'
+import { isInside, safeFilename } from '@waxy/core/safeFilename'
 import { insertAttachment, setAttachmentLocalPath } from '../db/repositories/attachmentsRepo'
 
 /**

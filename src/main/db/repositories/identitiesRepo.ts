@@ -1,6 +1,6 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type { Identity, IdentityInput } from '@peregrine/core/types'
+import type { Identity, IdentityInput } from '@waxy/core/types'
 
 interface IdentityRow {
   id: string

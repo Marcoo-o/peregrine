@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { listPendingActions } from '@peregrine/core/pendingActionsStore'
+import { listPendingActions } from '@waxy/core/pendingActionsStore'
 import { getAccount } from '../accounts'
 import { listAttachments } from '../attachments'
 import { listFolders } from '../folders'

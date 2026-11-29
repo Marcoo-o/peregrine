@@ -1,4 +1,4 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { simpleParser } from 'mailparser'
@@ -15,7 +15,7 @@ import type {
   SnoozeMode,
   SpecialUse,
   UndoMoveEntry
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import { getFolderById, getFolderBySpecialUse } from '../db/repositories/foldersRepo'
 import {
   deleteMessages,
@@ -48,10 +48,10 @@ import type {
   PendingSummary,
   ScheduledSend,
   WaitingAction
-} from '@peregrine/core/pendingActions'
+} from '@waxy/core/pendingActions'
 import { persistAttachments } from '../attachments/persist'
 import { headersJson, headersJsonOf } from '../mail/headers'
-import { parsePgpMime } from '@peregrine/core/pgpMimeParser'
+import { parsePgpMime } from '@waxy/core/pgpMimeParser'
 import { readPgpMessage } from '../pgp/readPgp'
 import type { AccountManager } from '../accounts/AccountManager'
 import { asBuffer } from '../util/buffer'

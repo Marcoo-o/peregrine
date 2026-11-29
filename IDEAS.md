@@ -1,4 +1,4 @@
-# Peregrine – open ideas
+# Waxy – open ideas
 
 Finished work lives in the git history, not here. This file is only for what is
 still open: ideas not yet planned, known small gaps, and practical notes for
@@ -53,7 +53,7 @@ whoever picks up the next piece of work.
   SQLCipher module is built for it. A throwaway project (`package.json` +
   `main.js`, started with `node_modules/electron/dist/electron.exe <folder>`)
   is enough for that. The file lives under
-  `%APPDATA%/peregrine/profiles/<profile-id>/peregrine.db`; `profiles.json`
+  `%APPDATA%/waxy/profiles/<profile-id>/waxy.db`; `profiles.json`
   one level up says whether the profile is encrypted.
 - Electron writes nothing to stdout on Windows when started without a console,
   so a throwaway script has to write its findings to a file to be readable.

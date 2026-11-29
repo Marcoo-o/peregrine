@@ -1,5 +1,5 @@
 import { Modal, Pressable, Text } from 'react-native'
-import type { UnsubscribeAdvice, UnsubscribeMode } from '@peregrine/core/unsubscribe'
+import type { UnsubscribeAdvice, UnsubscribeMode } from '@waxy/core/unsubscribe'
 import { Button } from './controls'
 import { useStyles } from './useStyles'
 import { t } from '../i18n'
@@ -7,9 +7,9 @@ import { t } from '../i18n'
 /** What the way to do it will do, in words: the user is to know what happens before they agree, and to what address. */
 function doing(mode: UnsubscribeMode, target: string): string {
   if (mode === 'one-click') {
-    return t('Peregrine schickt eine einzige Abmelde-Anfrage an {target}. Es wird nichts anderes gesendet, ohne Cookies und ohne Anmeldung.', { target })
+    return t('Waxy schickt eine einzige Abmelde-Anfrage an {target}. Es wird nichts anderes gesendet, ohne Cookies und ohne Anmeldung.', { target })
   }
-  if (mode === 'mail') return t('Peregrine bereitet eine Nachricht an {target} vor. Du siehst sie und sendest sie selbst.', { target })
+  if (mode === 'mail') return t('Waxy bereitet eine Nachricht an {target} vor. Du siehst sie und sendest sie selbst.', { target })
   return t('Die Seite von {target} wird im Browser geöffnet. Dort meldest du dich selbst ab.', { target })
 }
 

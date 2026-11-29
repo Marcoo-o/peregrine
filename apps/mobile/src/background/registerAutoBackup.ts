@@ -5,7 +5,7 @@ import { describeError } from '../errors'
 import { createPlatform } from '../platform'
 
 /** The key the native side starts the task by. It is `BackupScheduler.TASK_KEY` there. */
-const TASK_KEY = 'PeregrineBackup'
+const TASK_KEY = 'WaxyBackup'
 
 /**
  * Registers the task the platform's scheduler runs to make a scheduled backup while the application is closed. It has no screen: it opens the database, makes the

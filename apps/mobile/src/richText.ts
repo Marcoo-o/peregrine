@@ -5,10 +5,12 @@
  */
 
 /** In the HTML of a message that was written here. It is what tells the phone the text beside it is the source and not only a plain copy. */
-export const FORMAT_MARK = '<!--peregrine-markdown-->'
+export const FORMAT_MARK = '<!--waxy-markdown-->'
 
 /** Whether the HTML of a message was made by this: the one kind of formatted draft that can be written on again. */
-export const isFormattedHtml = (html: string | null | undefined): boolean => html != null && html.includes(FORMAT_MARK)
+/** What drafts and sent messages carried before the application was called Waxy, which are still told to be formatted. */
+const LEGACY_MARK = '<!--peregrine-markdown-->'
+export const isFormattedHtml = (html: string | null | undefined): boolean => html != null && (html.includes(FORMAT_MARK) || html.includes(LEGACY_MARK))
 
 const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 

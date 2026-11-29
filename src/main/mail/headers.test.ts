@@ -10,13 +10,13 @@ import { headersJsonOf } from './headers'
 const ENCRYPTED = Buffer.from(
   [
     'Return-Path: <buchhaltung@lieferant.example>',
-    'Authentication-Results: mx.peregrine.example;',
+    'Authentication-Results: mx.waxy.example;',
     ' spf=pass smtp.mailfrom=lieferant.example;',
     ' dkim=pass header.d=lieferant.example;',
     ' dmarc=pass header.from=lieferant.example',
     'From: Buchhaltung <buchhaltung@lieferant.example>',
     'Reply-To: Buchhaltung <zahlung@lieferant-rechnung.example>',
-    'To: John <john@peregrine.example>',
+    'To: John <john@waxy.example>',
     'Subject: Rechnung 4711',
     'Date: Tue, 05 Aug 2026 09:14:00 +0200',
     'Content-Type: multipart/encrypted; protocol="application/pgp-encrypted";',

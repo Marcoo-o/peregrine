@@ -8,7 +8,7 @@ import {
   SHORTCUT_ACTIONS,
   shortcutFromEvent,
   type ShortcutAction
-} from '@peregrine/core/shortcuts'
+} from '@waxy/core/shortcuts'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 
 /**

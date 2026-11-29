@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ComposeSeed } from '@peregrine/core/types'
+import type { ComposeSeed } from '@waxy/core/types'
 import { useAccountsStore } from '@renderer/state/accountsStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import ComposeEditor from '@renderer/components/ComposeEditor'
@@ -24,14 +24,14 @@ function ComposeWindow({ seedId }: ComposeWindowProps): JSX.Element {
   useEffect(() => {
     void (async () => {
       await Promise.all([load(), useSettingsStore.getState().load()])
-      const loaded = await window.peregrine.compose.getSeed({ seedId })
+      const loaded = await window.waxy.compose.getSeed({ seedId })
       setSeed(loaded)
       setAccountId(loaded?.accountId ?? null)
       setReady(true)
     })()
   }, [])
 
-  const close = (): void => void window.peregrine.compose.closeWindow()
+  const close = (): void => void window.waxy.compose.closeWindow()
 
   if (!ready) return <p className="app-loading">{t('app.loading')}</p>
 

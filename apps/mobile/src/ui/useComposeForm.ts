@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { shouldWarnAboutAttachment } from '@peregrine/core/attachmentHints'
+import { shouldWarnAboutAttachment } from '@waxy/core/attachmentHints'
 import { refusedFilesText } from '../attachmentText'
 import { attachPicked, detachFile, type Draft } from '../draft'
 import { explainError } from '../errors'

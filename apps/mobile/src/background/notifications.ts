@@ -1,4 +1,4 @@
-import { shouldNotify } from '@peregrine/core/notificationPolicy'
+import { shouldNotify } from '@waxy/core/notificationPolicy'
 import { senderName } from '../senderName'
 import { policyOf, type NotificationSettings } from '../settings'
 import type { NewMessage } from './newMail'

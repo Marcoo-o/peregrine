@@ -1,5 +1,5 @@
-import { listPendingActions } from '@peregrine/core/pendingActionsStore'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { listPendingActions } from '@waxy/core/pendingActionsStore'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { listAccounts, type Account } from '../accounts'
 import type { Connections } from '../connections'
 import { describeError } from '../errors'

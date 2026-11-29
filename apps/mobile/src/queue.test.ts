@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { FetchedMessage, ImapSession, MailboxEntry } from '@peregrine/core/imapSession'
-import { MAX_ATTEMPTS } from '@peregrine/core/pendingActions'
+import type { FetchedMessage, ImapSession, MailboxEntry } from '@waxy/core/imapSession'
+import { MAX_ATTEMPTS } from '@waxy/core/pendingActions'
 import {
   cancelPendingAction,
   discardFailedActions,
@@ -8,7 +8,7 @@ import {
   listPendingActions,
   nextDueAt,
   pendingSummary
-} from '@peregrine/core/pendingActionsStore'
+} from '@waxy/core/pendingActionsStore'
 import { addAccount, removeAccount, type NewAccount } from './accounts'
 import { syncFolders, type Folder } from './folders'
 import { listMessages, saveMessages, setPendingMove } from './messages'
@@ -16,7 +16,7 @@ import { createQueue } from './queue'
 import { migratedDatabase } from './testing/testDb'
 
 /**
- * The offline queue on the phone's own data: the engine of `@peregrine/core` and the storage
+ * The offline queue on the phone's own data: the engine of `@waxy/core` and the storage
  * functions the desktop calls, over this schema and through the adapter that takes positional
  * parameters only. The rules themselves are tested where they are written. What this shows is that
  * they come out the same here: the order, the limit of attempts, a folder that is gone, a message

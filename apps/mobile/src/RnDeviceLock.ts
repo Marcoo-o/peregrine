@@ -1,6 +1,6 @@
 import type { DeviceLock } from './lock'
 
-/** What the native module `PeregrineLock` offers, as it offers it. */
+/** What the native module `WaxyLock` offers, as it offers it. */
 export interface NativeLock {
   available(): Promise<boolean>
   authenticate(title: string, description: string): Promise<boolean>

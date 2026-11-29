@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { bundleBytes, collectBackup, countsOf, countsText } from './backup'
 import { autoBackupName, DEFAULT_SCHEDULE, nextRun, type BackupSchedule } from './backupSchedule'
 import { t } from './i18n'

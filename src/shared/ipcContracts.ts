@@ -1,5 +1,5 @@
-import type { KeyAssignment } from '@peregrine/core/keyImport'
-import type { MailContentPolicy } from '@peregrine/core/mailCsp'
+import type { KeyAssignment } from '@waxy/core/keyImport'
+import type { MailContentPolicy } from '@waxy/core/mailCsp'
 import type {
   AccountConnectionStateEvent,
   AccountKeyInfo,
@@ -44,8 +44,8 @@ import type {
   ProfileSummary,
   ProfileUnlockResult,
   ThunderbirdScanResult
-} from '@peregrine/core/types'
-import type { PendingSummary, ScheduledSend, WaitingAction } from '@peregrine/core/pendingActions'
+} from '@waxy/core/types'
+import type { PendingSummary, ScheduledSend, WaitingAction } from '@waxy/core/pendingActions'
 
 export const IpcChannels = {
   profilesList: 'profiles:list',
@@ -344,7 +344,7 @@ export interface IpcInvokeMap {
     result: { url: string }
   }
   /** Hands a link to the system browser. Only ever called after the renderer has vetted it. */
-  /** Opens the system print dialogue for a prepared peregrine-mail:// page. */
+  /** Opens the system print dialogue for a prepared waxy-mail:// page. */
   [IpcChannels.printMessage]: { args: { url: string }; result: { printed: boolean } }
   /** Asks where to save, then renders the same page to a PDF file. */
   [IpcChannels.printToPdf]: {

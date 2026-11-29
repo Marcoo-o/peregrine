@@ -1,4 +1,4 @@
-import { snoozeChoices, type SnoozePreset } from '@peregrine/core/snooze'
+import { snoozeChoices, type SnoozePreset } from '@waxy/core/snooze'
 import { language, msg, t } from '../i18n'
 
 /** What the presets are called, as the desktop calls them. */

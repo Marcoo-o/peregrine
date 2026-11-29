@@ -50,12 +50,12 @@ formatted by the sender, and nothing in it is trusted because of how it looks.
   message sent unencrypted is readable by the servers that carry it, and no
   client can change that.
 - Content of a message that is merely misleading rather than technically
-  malicious. Peregrine points out what it can recognise and does not claim to
+  malicious. Waxy points out what it can recognise and does not claim to
   recognise everything.
 
 ## Supported versions
 
-The most recent release. Peregrine does not update itself and does not check
+The most recent release. Waxy does not update itself and does not check
 whether it could, so a new version is installed by hand: on Windows by running
 the setup program again, on Linux by replacing the AppImage or installing the
 newer `.deb`. Profiles are kept in both cases.

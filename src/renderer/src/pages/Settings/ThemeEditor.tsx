@@ -7,7 +7,7 @@ import {
   THEME_TOKEN_IDS,
   themeWarnings,
   type ThemeTokenId
-} from '@peregrine/core/customTheme'
+} from '@waxy/core/customTheme'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { toastInfo } from '@renderer/state/toastStore'
 

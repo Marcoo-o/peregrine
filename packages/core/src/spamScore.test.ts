@@ -16,7 +16,7 @@ const RSPAMD =
   'IP_REPUTATION_HAM(-0.25)[asn: 14618(-0.21), country: US(-0.01), ip: 170.203.29.3(-0.03)]; ' +
   'R_PARTS_DIFFER(0.22)[60.8%]; ONCE_RECEIVED(0.20)[]; REPLYTO_MX_GOOD(-0.10)[mx.example.org]; ' +
   'MIME_GOOD(-0.10)[multipart/alternative,text/plain]; HAS_LIST_UNSUB(-0.01)[]; ' +
-  'R_DKIM_ALLOW(0.00)[shared.example.com:s=def1]; RCPT_MAILCOW_DOMAIN(0.00)[peregrine.example]; ' +
+  'R_DKIM_ALLOW(0.00)[shared.example.com:s=def1]; RCPT_MAILCOW_DOMAIN(0.00)[waxy.example]; ' +
   'DMARC_POLICY_ALLOW(0.00)[example.com,quarantine]; ARC_NA(0.00)[]'
 
 describe('Rspamd', () => {
@@ -49,7 +49,7 @@ describe('Rspamd', () => {
 
   // The brackets hold the recipient domain and internal ids. Nothing there belongs on screen.
   it('keeps the bracketed details out of the symbols', () => {
-    expect(JSON.stringify(result?.symbols)).not.toContain('peregrine.example')
+    expect(JSON.stringify(result?.symbols)).not.toContain('waxy.example')
     expect(JSON.stringify(result?.symbols)).not.toContain('170.203')
   })
 

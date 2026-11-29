@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { MessageSummary } from '@peregrine/core/types'
+import type { MessageSummary } from '@waxy/core/types'
 import { buildThreads, normalizeSubject, threadRows } from './threading'
 
 let counter = 0

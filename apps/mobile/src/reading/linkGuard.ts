@@ -1,4 +1,4 @@
-import { analyzeLink, type LinkAnalysis } from '@peregrine/core/linkSafety'
+import { analyzeLink, type LinkAnalysis } from '@waxy/core/linkSafety'
 import type { PageLink } from './assessment'
 
 export type LinkDecision =

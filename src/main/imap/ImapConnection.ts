@@ -1,4 +1,4 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import type {
   FullMessage,
   ImapSession,
@@ -7,9 +7,9 @@ import type {
   MailboxEntry,
   MailboxStatus,
   SyncFetchResult
-} from '@peregrine/core/imapSession'
+} from '@waxy/core/imapSession'
 import { ImapFlow, type FetchMessageObject, type ListResponse } from 'imapflow'
-import type { SecureMode } from '@peregrine/core/types'
+import type { SecureMode } from '@waxy/core/types'
 import { createImapLogger } from '../diagnostics/protocolLog'
 
 export type ImapConnectionOptions = ImapSessionOptions

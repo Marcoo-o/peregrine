@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mailContentCsp } from '@peregrine/core/mailCsp'
+import { mailContentCsp } from '@waxy/core/mailCsp'
 import { buildMailDocument } from './mailDocument'
 
 const build = (html: string, over: { allowRemoteImages?: boolean; inlineImages?: Record<string, string> } = {}) =>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { listFolders } from '../folders'
 import { listMessages } from '../messages'
-import { listPendingActions } from '@peregrine/core/pendingActionsStore'
+import { listPendingActions } from '@waxy/core/pendingActionsStore'
 import { appHarness } from '../testing/appHarness'
 import type { FolderToolsState } from './screens'
 

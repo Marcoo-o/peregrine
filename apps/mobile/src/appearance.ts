@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import type { Density } from './ui/scaleStyles'
 import { DEFAULT_STYLE, STYLES, type StyleName } from './ui/theme'
 import { msg } from './i18n'

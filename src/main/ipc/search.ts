@@ -1,7 +1,7 @@
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { SearchResultItem } from '@peregrine/core/types'
+import type { SearchResultItem } from '@waxy/core/types'
 import { searchMessages } from '../db/repositories/messagesRepo'
 
 export function registerSearchIpc(ipcMain: IpcMain, db: SqlDb): void {

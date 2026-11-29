@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PeregrineApi } from '@shared/preloadApi'
+import type { WaxyApi } from '@shared/preloadApi'
 import { useAccountsStore } from './state/accountsStore'
 import { useConnectionStore } from './state/connectionStore'
 import { useMailboxStore } from './state/mailboxStore'
@@ -17,7 +17,7 @@ import IdleLock from './components/IdleLock'
 
 declare global {
   interface Window {
-    peregrine: PeregrineApi
+    waxy: WaxyApi
   }
 }
 
@@ -59,7 +59,7 @@ function App(): JSX.Element {
 
   useEffect(() => {
     if (seedId || isUnlockWindow) return
-    void window.peregrine.profiles.current().then((p) => setProfileEncrypted(p?.encrypted ?? false))
+    void window.waxy.profiles.current().then((p) => setProfileEncrypted(p?.encrypted ?? false))
   }, [])
 
   // The unlock window runs before any database exists, so it must not touch anything that

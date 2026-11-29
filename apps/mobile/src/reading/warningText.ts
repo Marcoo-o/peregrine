@@ -1,6 +1,6 @@
-import type { AuthResults } from '@peregrine/core/authResults'
-import type { LinkFinding, LinkRisk, SenderFinding, SenderRisk } from '@peregrine/core/linkSafety'
-import type { SpamAssessment } from '@peregrine/core/spamScore'
+import type { AuthResults } from '@waxy/core/authResults'
+import type { LinkFinding, LinkRisk, SenderFinding, SenderRisk } from '@waxy/core/linkSafety'
+import type { SpamAssessment } from '@waxy/core/spamScore'
 import { t, msg } from '../i18n'
 
 /**

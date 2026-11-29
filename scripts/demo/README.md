@@ -43,7 +43,7 @@ The screen is 1080x2400. `adb exec-out screencap -p > screen.png` takes a screen
 `adb shell input text "a%sb"` types (a space is `%s`), `adb shell input keyevent 4` is Back and `3` is Home. Open the notifications with
 `adb shell cmd statusbar expand-notifications`, close them with `collapse`. The on-screen keyboard moves the fields: tap one field at a time and look.
 If the emulator has several users, start the application for the one that is in front: `adb shell am get-current-user`, then
-`adb install -r --user <id> app-debug.apk` and `adb shell am start --user <id> -n com.peregrinemobile.dev/com.peregrinemobile.MainActivity`.
+`adb install -r --user <id> app-debug.apk` and `adb shell am start --user <id> -n com.waxymobile.dev/com.waxymobile.MainActivity`.
 
 ## What it is not
 

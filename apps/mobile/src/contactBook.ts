@@ -1,5 +1,5 @@
-import { parseVCards, serializeVCards } from '@peregrine/core/vcard'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { parseVCards, serializeVCards } from '@waxy/core/vcard'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { newId } from './ids'
 import type { Contact } from './contacts'
 import { t } from './i18n'

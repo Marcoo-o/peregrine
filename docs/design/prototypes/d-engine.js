@@ -47,7 +47,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <h1 class="subj" id="m-subject"></h1><div class="chiprow" id="m-tags"></div><div class="mb" id="m-body"></div></section>
 <section class="screen" id="settings">
   <div class="mtop"><button class="ib" data-go="inbox" aria-label="Zurück">${icon('left')}</button><div class="tt"><b>Einstellungen</b></div><button class="ib" data-scheme aria-label="Hell oder dunkel wechseln">${icon('contrast')}</button></div>
-  <div class="intro"><span class="mk">${icon('mail', 28)}</span><div><b>${V.title || 'Peregrine'}</b><span>Version 0.1.0 · Alles lokal, nichts verfolgt.</span></div></div>
+  <div class="intro"><span class="mk">${icon('mail', 28)}</span><div><b>${V.title || 'Waxy'}</b><span>Version 0.1.0 · Alles lokal, nichts verfolgt.</span></div></div>
   <div class="gt">Schnellzugriff</div><div id="quick"></div><div class="gt">Alle Einstellungen</div><div id="sets"></div></section>
 <div class="bottom" id="bottom">${V.layout === 'l3' ? '<div class="chips" id="chips" role="tablist" aria-label="Ordner"></div>' : ''}<nav class="bar" id="bar"></nav></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button id="undo" hidden>Rückgängig</button></div>

@@ -1,5 +1,5 @@
-import type { ComposeInput, EmailAddress } from '@peregrine/core/types'
-import { parseAddress } from '@peregrine/smtp/headers'
+import type { ComposeInput, EmailAddress } from '@waxy/core/types'
+import { parseAddress } from '@waxy/smtp/headers'
 import { MAX_ATTACHMENT_BYTES, type FileAccess, type PickedFile } from './files'
 import type { ReadableMessage } from './messageText'
 import { t } from './i18n'

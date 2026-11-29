@@ -11,7 +11,7 @@ const config = {
   watchFolders: [root],
   resolver: {
     nodeModulesPaths: [path.join(root, 'node_modules')],
-    // @peregrine/core and @peregrine/imap say where their files are in `exports`
+    // @waxy/core and @waxy/imap say where their files are in `exports`
     unstable_enablePackageExports: true,
     // OpenPGP has a build for Node, which `exports` would give here and which needs Node's modules, and a build for browsers
     // (all in one file, the cryptography in JavaScript) that does not. The second is the one for this runtime, in its module

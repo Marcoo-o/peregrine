@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type Database from 'better-sqlite3-multiple-ciphers'
-import type { RunResult, SqlDb } from '@peregrine/core/sqlDb'
+import type { RunResult, SqlDb } from '@waxy/core/sqlDb'
 
-export type { RunResult, SqlDb, SqlExecutor } from '@peregrine/core/sqlDb'
+export type { RunResult, SqlDb, SqlExecutor } from '@waxy/core/sqlDb'
 
 /** Prepared statements kept per SQL text. Search and paging build their SQL, so this is capped. */
 const STATEMENT_CACHE_SIZE = 256

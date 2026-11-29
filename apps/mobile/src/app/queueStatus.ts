@@ -1,4 +1,4 @@
-import type { PendingSummary } from '@peregrine/core/pendingActions'
+import type { PendingSummary } from '@waxy/core/pendingActions'
 import { explainError } from '../errors'
 import type { Services } from './services'
 import type { AppState, AppStore } from './store'

@@ -2,7 +2,7 @@ import { errorText } from '@renderer/util/errorText'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BookUser, ClipboardPaste, Download, Globe, KeyRound, Plus, Trash2, Upload } from 'lucide-react'
-import type { Contact, ContactKeyInfo } from '@peregrine/core/types'
+import type { Contact, ContactKeyInfo } from '@waxy/core/types'
 import { askForText } from '@renderer/state/promptStore'
 import { toastError } from '@renderer/state/toastStore'
 
@@ -21,9 +21,9 @@ function ContactsSection(): JSX.Element {
 
   async function reload(): Promise<void> {
     const [contactList, fingerprints, keys] = await Promise.all([
-      window.peregrine.contacts.list(),
-      window.peregrine.pgp.contactKeyFingerprints(),
-      window.peregrine.pgp.listContactKeys()
+      window.waxy.contacts.list(),
+      window.waxy.pgp.contactKeyFingerprints(),
+      window.waxy.pgp.listContactKeys()
     ])
     setContacts(contactList)
     setKeyFingerprints(fingerprints)
@@ -32,7 +32,7 @@ function ContactsSection(): JSX.Element {
     // Only asked for where there is a key at all. A contact without one has no ring.
     const rings = await Promise.all(
       keys.map(async (key) => {
-        const ring = await window.peregrine.pgp.contactKeyRing({ contactId: key.contactId })
+        const ring = await window.waxy.pgp.contactKeyRing({ contactId: key.contactId })
         return [key.contactId, ring.length] as const
       })
     )
@@ -45,14 +45,14 @@ function ContactsSection(): JSX.Element {
 
   async function handleAdd(): Promise<void> {
     if (!email.trim()) return
-    await window.peregrine.contacts.create(name.trim(), email.trim())
+    await window.waxy.contacts.create(name.trim(), email.trim())
     setName('')
     setEmail('')
     await reload()
   }
 
   async function handleDelete(contactId: string): Promise<void> {
-    await window.peregrine.contacts.delete(contactId)
+    await window.waxy.contacts.delete(contactId)
     await reload()
   }
 
@@ -64,7 +64,7 @@ function ContactsSection(): JSX.Element {
     })
     if (!armored) return
     try {
-      await window.peregrine.pgp.setContactPublicKey({ contactId, publicKeyArmored: armored })
+      await window.waxy.pgp.setContactPublicKey({ contactId, publicKeyArmored: armored })
       await reload()
     } catch (err) {
       toastError(err, t('settings.pastePgpKey'))
@@ -77,7 +77,7 @@ function ContactsSection(): JSX.Element {
     try {
       // The same lookup the reading pane uses, so a key gets the same recorded origin no
       // matter where it was fetched from.
-      const result = await window.peregrine.pgp.discoverForAddress({
+      const result = await window.waxy.pgp.discoverForAddress({
         email: contact.email,
         name: contact.name
       })
@@ -95,13 +95,13 @@ function ContactsSection(): JSX.Element {
   }
 
   async function handleRemoveKey(contactId: string): Promise<void> {
-    await window.peregrine.pgp.deleteContactKey(contactId)
+    await window.waxy.pgp.deleteContactKey(contactId)
     await reload()
   }
 
   async function handleImport(): Promise<void> {
     try {
-      const result = await window.peregrine.contacts.importVCard()
+      const result = await window.waxy.contacts.importVCard()
       // Null means the file dialog was dismissed, which is not worth a message.
       if (!result) return
       setNotice(t('settings.vcardImported', result))
@@ -113,7 +113,7 @@ function ContactsSection(): JSX.Element {
 
   async function handleImportThunderbird(): Promise<void> {
     try {
-      const result = await window.peregrine.contacts.importThunderbird()
+      const result = await window.waxy.contacts.importThunderbird()
       setNotice(result ? t('settings.vcardImported', result) : t('settings.thunderbirdNoProfile'))
       if (result) await reload()
     } catch (err) {
@@ -123,7 +123,7 @@ function ContactsSection(): JSX.Element {
 
   async function handleExport(): Promise<void> {
     try {
-      const result = await window.peregrine.contacts.exportVCard()
+      const result = await window.waxy.contacts.exportVCard()
       if (!result) return
       setNotice(t('settings.vcardExported', { count: result.count, path: result.savedPath }))
     } catch (err) {

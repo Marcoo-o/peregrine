@@ -1,5 +1,5 @@
-import { parseSearchQuery } from '@peregrine/core/searchQuery'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import { parseSearchQuery } from '@waxy/core/searchQuery'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { FLAGGED, SEEN } from './flags'
 import { extractTagTerms, keywordAsked } from './searchTags'
 import { listTags } from './tags'

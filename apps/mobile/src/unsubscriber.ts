@@ -1,4 +1,4 @@
-import { safeHttpsUrl } from '@peregrine/core/unsubscribe'
+import { safeHttpsUrl } from '@waxy/core/unsubscribe'
 import { t } from './i18n'
 
 /** Asks a mailing list to take the address off with one request, which is all that "one click" is (RFC 8058). */

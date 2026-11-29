@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ExternalLink, ShieldAlert } from 'lucide-react'
-import type { LinkAnalysis } from '@peregrine/core/linkSafety'
+import type { LinkAnalysis } from '@waxy/core/linkSafety'
 import { useDialog } from '@renderer/util/useDialog'
 
 interface LinkConfirmDialogProps {

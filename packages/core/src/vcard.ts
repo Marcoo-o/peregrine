@@ -1,7 +1,7 @@
 /**
  * Reading and writing vCard files, the format every address book exports to.
  *
- * Only the two fields Peregrine stores are handled: a display name and an address. A card
+ * Only the two fields Waxy stores are handled: a display name and an address. A card
  * carries far more, and dropping the rest on import is a real loss, but inventing columns
  * for fields nothing in the application reads would be a worse one.
  */

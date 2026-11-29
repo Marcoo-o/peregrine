@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { parsePgpMime } from '@peregrine/core/pgpMimeParser'
-import type { ComposeInput } from '@peregrine/core/types'
+import { parsePgpMime } from '@waxy/core/pgpMimeParser'
+import type { ComposeInput } from '@waxy/core/types'
 import { addAccount, type NewAccount } from '../accounts'
 import { composeFromInput } from '../send'
 import { appHarness } from '../testing/appHarness'

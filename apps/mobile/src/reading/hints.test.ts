@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { analyzeLink } from '@peregrine/core/linkSafety'
-import { assessSpam } from '@peregrine/core/spamScore'
+import { analyzeLink } from '@waxy/core/linkSafety'
+import { assessSpam } from '@waxy/core/spamScore'
 import { hintsFor } from './hints'
 
 const calm = { spam: null, failedAuth: [], sender: [], firstContact: false }

@@ -17,8 +17,8 @@ import {
   Trash2,
   type LucideIcon
 } from 'lucide-react'
-import type { AccountSummary, ConnectionState, FolderNode, SpecialUse } from '@peregrine/core/types'
-import type { SavedSearch } from '@peregrine/core/savedSearches'
+import type { AccountSummary, ConnectionState, FolderNode, SpecialUse } from '@waxy/core/types'
+import type { SavedSearch } from '@waxy/core/savedSearches'
 import ConnectionIndicator from '@renderer/components/ConnectionIndicator'
 import {
   UNIFIED_SPECIAL_USES,
@@ -57,7 +57,7 @@ const specialUseIcon: Record<string, LucideIcon> = {
   archive: Archive
 }
 
-const EXPANDED_STORAGE_KEY = 'peregrine.folderTree.collapsed'
+const EXPANDED_STORAGE_KEY = 'waxy.folderTree.collapsed'
 
 /**
  * What is collapsed on the very first start: the per account rows under the unified folders.

@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { SEEN } from '../flags'
 import { toStoredMessage } from '../messages'
 

@@ -3,7 +3,7 @@ import { useDialog } from '@renderer/util/useDialog'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Copy, Download, FileCode2, X } from 'lucide-react'
-import type { MessageDetail, MessageSourceResult } from '@peregrine/core/types'
+import type { MessageDetail, MessageSourceResult } from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 import { formatBytes } from '@renderer/util/format'
 import { highlightMailSource } from '@renderer/util/mailSyntax'
@@ -27,7 +27,7 @@ function MessageSourceDialog({ message, onClose }: MessageSourceDialogProps): JS
   const [tab, setTab] = useState<'headers' | 'source'>('headers')
 
   useEffect(() => {
-    window.peregrine.messages
+    window.waxy.messages
       .getSource({ accountId: message.accountId, folderId: message.folderId, uid: message.uid })
       .then(setData)
       .catch((err) => setError(errorText(err)))
@@ -38,7 +38,7 @@ function MessageSourceDialog({ message, onClose }: MessageSourceDialogProps): JS
   async function handleExport(): Promise<void> {
     try {
       const name = `${(message.subject || 'nachricht').replace(/[^\p{L}\p{N} _-]/gu, '_').slice(0, 60)}.eml`
-      const { savedPath } = await window.peregrine.messages.exportEml({
+      const { savedPath } = await window.waxy.messages.exportEml({
         ref: { accountId: message.accountId, folderId: message.folderId, uid: message.uid },
         suggestedName: name
       })

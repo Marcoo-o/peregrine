@@ -1,4 +1,4 @@
-import type { FilterRule, PgpStatus } from '@peregrine/core/types'
+import type { FilterRule, PgpStatus } from '@waxy/core/types'
 import type { Account } from '../accounts'
 import type { AttachmentInfo } from '../attachments'
 import type { PushState } from '../background/devices'

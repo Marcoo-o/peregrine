@@ -1,7 +1,7 @@
 import type { BetterSqliteDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { ProfileSummary } from '@peregrine/core/types'
+import type { ProfileSummary } from '@waxy/core/types'
 import { rekeyDb } from '../db/db'
 import {
   checkPassword,

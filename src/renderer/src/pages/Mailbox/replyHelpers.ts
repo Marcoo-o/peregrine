@@ -1,4 +1,4 @@
-import type { EmailAddress, MessageDetail } from '@peregrine/core/types'
+import type { EmailAddress, MessageDetail } from '@waxy/core/types'
 import type { ComposeInitialValues } from '@renderer/components/ComposeEditor'
 
 function quote(message: MessageDetail): string {

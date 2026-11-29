@@ -1,4 +1,4 @@
-import { encodeUtf8 } from '@peregrine/imap/utf8'
+import { encodeUtf8 } from '@waxy/imap/utf8'
 import type { PrivateKey } from 'openpgp'
 import { openpgp } from './openpgp'
 
@@ -19,7 +19,7 @@ interface S2kLike {
   produceKey(passphrase: string, numBytes: number, config: unknown): Promise<Uint8Array>
 }
 
-const PATCHED = Symbol('peregrine.nativeS2k')
+const PATCHED = Symbol('waxy.nativeS2k')
 
 /** The hashing that the replaced method asks: the last that was given, since the class is replaced once and keys are opened for ever. */
 let current: NativeS2k | undefined

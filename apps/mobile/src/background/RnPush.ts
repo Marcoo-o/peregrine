@@ -1,6 +1,6 @@
 import type { PushDevice, PushSource, PushState } from './devices'
 
-/** What the native module `PeregrinePush` offers, in the shapes that cross the bridge. */
+/** What the native module `WaxyPush` offers, in the shapes that cross the bridge. */
 export interface NativePush {
   available(): Promise<boolean>
   state(): Promise<PushState>

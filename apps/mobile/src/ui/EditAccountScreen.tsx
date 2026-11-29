@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Text, View } from 'react-native'
-import { ACCOUNT_COLORS } from '@peregrine/core/accountColors'
+import { ACCOUNT_COLORS } from '@waxy/core/accountColors'
 import {
   editFieldsOf,
   isEditSubmittable,

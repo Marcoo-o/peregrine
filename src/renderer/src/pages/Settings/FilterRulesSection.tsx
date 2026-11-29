@@ -10,7 +10,7 @@ import type {
   FilterOperator,
   FilterRule,
   FolderNode
-} from '@peregrine/core/types'
+} from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 
 interface FilterRulesSectionProps {
@@ -74,8 +74,8 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
 
   async function reload(): Promise<void> {
     const [ruleList, folderList] = await Promise.all([
-      window.peregrine.filterRules.list(accountId),
-      window.peregrine.folders.list(accountId)
+      window.waxy.filterRules.list(accountId),
+      window.waxy.folders.list(accountId)
     ])
     setRules(ruleList)
     setFolders(folderList)
@@ -90,7 +90,7 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
   async function handleImportThunderbird(): Promise<void> {
     setBusy(true)
     try {
-      const result = await window.peregrine.filterRules.importThunderbird(accountId)
+      const result = await window.waxy.filterRules.importThunderbird(accountId)
       if (!result) {
         toastInfo(t('settings.thunderbirdNoProfile'))
         return
@@ -160,8 +160,8 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
     if (payload.conditions.length === 0) return
 
     await run(async () => {
-      if (draft.ruleId) await window.peregrine.filterRules.update({ ...payload, ruleId: draft.ruleId })
-      else await window.peregrine.filterRules.create(payload)
+      if (draft.ruleId) await window.waxy.filterRules.update({ ...payload, ruleId: draft.ruleId })
+      else await window.waxy.filterRules.create(payload)
     }, 'settings.ruleSaveFailed')
     setDraft(null)
   }
@@ -173,7 +173,7 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
     ;[next[index], next[target]] = [next[target], next[index]]
     await run(
       () =>
-        window.peregrine.filterRules.reorder({
+        window.waxy.filterRules.reorder({
           accountId,
           ruleIds: next.map((rule) => rule.id)
         }),
@@ -185,7 +185,7 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
     const inbox = folders.find((folder) => folder.specialUse === 'inbox') ?? folders[0]
     if (!inbox) return
     await run(async () => {
-      const { matched } = await window.peregrine.filterRules.applyToFolder({
+      const { matched } = await window.waxy.filterRules.applyToFolder({
         accountId,
         folderId: inbox.id,
         ruleId: rule.id
@@ -253,7 +253,7 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
               onChange={() =>
                 void run(
                   () =>
-                    window.peregrine.filterRules.setEnabled({
+                    window.waxy.filterRules.setEnabled({
                       ruleId: rule.id,
                       enabled: !rule.enabled
                     }),
@@ -312,7 +312,7 @@ function FilterRulesSection({ accountId }: FilterRulesSectionProps): JSX.Element
               className="icon-button"
               onClick={() =>
                 void run(
-                  () => window.peregrine.filterRules.delete(rule.id),
+                  () => window.waxy.filterRules.delete(rule.id),
                   'settings.ruleSaveFailed'
                 )
               }

@@ -1,5 +1,5 @@
 // The behaviour of the "C" family: the lists, the swipe, the message, the settings. A variant sets `VARIANT` before this file loads.
-//   VARIANT = { header: 'gradient' | 'wave' | 'stars', nav: 'fab' | 'dock', groupByDay: bool, title: 'Peregrine', empty: ['🎉', 'Alles gelesen.', '...'], greeting: ['🌅','☀️','🌙'] }
+//   VARIANT = { header: 'gradient' | 'wave' | 'stars', nav: 'fab' | 'dock', groupByDay: bool, title: 'Waxy', empty: ['🎉', 'Alles gelesen.', '...'], greeting: ['🌅','☀️','🌙'] }
 const $ = (id) => document.getElementById(id)
 const TAG_EMOJI = { Budget: '💰', Newsletter: '📰', Projekt: '🚀' }
 const FOLDERS = [['📥', 'Posteingang'], ['✏️', 'Entwürfe'], ['📤', 'Gesendet'], ['🗄️', 'Archiv'], ['🚫', 'Spam']]
@@ -45,7 +45,7 @@ document.body.insertAdjacentHTML('beforeend', `
 
 <section class="screen" id="settings">
   <div class="mbar"><button class="ib" onclick="go('inbox')">‹</button><span>⚙️ Einstellungen</span><button class="ib" onclick="toggleTheme()">◐</button></div>
-  <div class="intro">${bird()}<div><b>${V.title || 'Peregrine'}</b><span>Version 0.1.0 · Alles lokal, nichts verfolgt. 🔒</span></div></div>
+  <div class="intro">${bird()}<div><b>${V.title || 'Waxy'}</b><span>Version 0.1.0 · Alles lokal, nichts verfolgt. 🔒</span></div></div>
   <div id="sets"></div>
 </section>
 <div class="toast" id="toast"><span id="toast-t"></span><button id="undo">Rückgängig</button></div>`)

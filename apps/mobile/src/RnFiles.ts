@@ -1,8 +1,8 @@
-import { decodeBase64, encodeBase64 } from '@peregrine/imap/mime'
+import { decodeBase64, encodeBase64 } from '@waxy/imap/mime'
 import type { Files, PickedFile } from './files'
 import type { Incoming } from './incoming'
 
-/** What the native module `PeregrineFiles` offers, in the shapes that cross the bridge. */
+/** What the native module `WaxyFiles` offers, in the shapes that cross the bridge. */
 export interface NativeFiles {
   pick(): Promise<{ path: string; name: string; size: number; mimeType: string }[]>
   consumeIncoming(): Promise<(Omit<Incoming, 'files'> & { files: { path: string; name: string; size: number; mimeType: string }[] }) | null>

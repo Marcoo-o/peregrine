@@ -7,8 +7,8 @@ import type {
   TaskInput,
   TaskItem,
   TaskMessageLink
-} from '@peregrine/core/types'
-import { occursOn, parseRecurrence } from '@peregrine/core/recurrence'
+} from '@waxy/core/types'
+import { occursOn, parseRecurrence } from '@waxy/core/recurrence'
 
 interface TaskRow {
   id: string

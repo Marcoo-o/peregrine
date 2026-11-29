@@ -1,8 +1,8 @@
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { DailyList, MessageRef, TaskInput } from '@peregrine/core/types'
-import { currentDayKey, fromDayKey, toDayKey } from '@peregrine/core/recurrence'
+import type { DailyList, MessageRef, TaskInput } from '@waxy/core/types'
+import { currentDayKey, fromDayKey, toDayKey } from '@waxy/core/recurrence'
 import { getAppSettings } from '../db/repositories/appSettingsRepo'
 import {
   addTaskItem,

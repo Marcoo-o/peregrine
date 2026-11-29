@@ -69,9 +69,9 @@ describe('registerDevShortcut', () => {
 
     expect(electron.shell.writeShortcutLink).toHaveBeenCalledTimes(1)
     const [link, operation, options] = electron.shell.writeShortcutLink.mock.calls[0]
-    expect(link).toMatch(/Start Menu.Programs.Peregrine\.lnk$/)
+    expect(link).toMatch(/Start Menu.Programs.Waxy\.lnk$/)
     expect(operation).toBe('create')
-    expect(options).toMatchObject({ ...wanted, description: 'Peregrine' })
+    expect(options).toMatchObject({ ...wanted, description: 'Waxy' })
   })
 
   // Windows takes a moment to connect a rewritten shortcut to its identity again, and in that

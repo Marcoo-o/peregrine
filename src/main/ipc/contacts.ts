@@ -2,8 +2,8 @@ import type { SqlDb } from '../db/sqlDb'
 import { dialog, type BrowserWindow, type IpcMain } from 'electron'
 import { readFile, writeFile } from 'node:fs/promises'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { Contact } from '@peregrine/core/types'
-import { parseVCards, serializeVCards } from '@peregrine/core/vcard'
+import type { Contact } from '@waxy/core/types'
+import { parseVCards, serializeVCards } from '@waxy/core/vcard'
 import { findThunderbirdProfile } from '../import/thunderbird'
 import { readThunderbirdAddressBooks } from '../import/thunderbirdAddressBook'
 import {
@@ -73,7 +73,7 @@ export function registerContactsIpc(
       const win = getWindow()
       if (!win) return null
       const result = await dialog.showSaveDialog(win, {
-        defaultPath: 'peregrine-contacts.vcf',
+        defaultPath: 'waxy-contacts.vcf',
         filters: [{ name: 'vCard', extensions: ['vcf'] }]
       })
       if (result.canceled || !result.filePath) return null

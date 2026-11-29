@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { FilterCondition, FilterRule } from '@peregrine/core/types'
+import type { FilterCondition, FilterRule } from '@waxy/core/types'
 import { fieldValue, matchesCondition, matchesRule, type FilterableMessage } from './ruleEngine'
 
 const message: FilterableMessage = {
   subject: 'Ihre Rechnung',
   from: [{ name: 'Bonusprogramm', address: 'info@mail.bonusprogramm.example' }],
-  to: [{ name: 'John', address: 'mobility@peregrine.example' }],
+  to: [{ name: 'John', address: 'mobility@waxy.example' }],
   cc: [],
   textBody: 'Anbei Ihre Rechnung für August.',
   sizeBytes: 71000,
@@ -34,7 +34,7 @@ describe('fieldValue', () => {
   it('reads text fields including both name and address', () => {
     expect(fieldValue('subject', message)).toBe('Ihre Rechnung')
     expect(fieldValue('from', message)).toBe('Bonusprogramm info@mail.bonusprogramm.example')
-    expect(fieldValue('to', message)).toBe('John mobility@peregrine.example')
+    expect(fieldValue('to', message)).toBe('John mobility@waxy.example')
   })
 
   it('reads the non-text fields with their own types', () => {

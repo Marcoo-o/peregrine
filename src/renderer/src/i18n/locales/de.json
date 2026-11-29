@@ -23,7 +23,7 @@
     "wrongPassphrase": "Das Kennwort ist falsch."
   },
   "app": {
-    "title": "Peregrine",
+    "title": "Waxy",
     "loading": "Lädt…"
   },
   "wizard": {
@@ -58,7 +58,7 @@
       "mozilla": "Einstellungen aus der Thunderbird-Datenbank übernommen. Bitte prüfen.",
       "srv": "Einstellungen aus den DNS-Einträgen der Domain übernommen. Bitte prüfen.",
       "preset": "Einstellungen aus der eingebauten Liste übernommen. Bitte prüfen.",
-      "oauth2": "Dieser Anbieter verlangt eine Anmeldung über OAuth2. Das kann Peregrine noch nicht. Ein Passwort allein genügt hier nicht.",
+      "oauth2": "Dieser Anbieter verlangt eine Anmeldung über OAuth2. Das kann Waxy noch nicht. Ein Passwort allein genügt hier nicht.",
       "none": "Keine Einstellungen gefunden. Bitte Server und Ports von Hand eintragen."
     }
   },
@@ -264,7 +264,7 @@
       "tags": "Schlagworte",
       "notifications": "Benachrichtigungen",
       "diagnostics": "Verbindungsdiagnose",
-      "about": "Über Peregrine"
+      "about": "Über Waxy"
     },
     "forAccount": "Für Konto",
     "noAccounts": "Noch kein Konto eingerichtet.",
@@ -625,7 +625,7 @@
     "confirmOpen": "Beim Öffnen von „{{name}}\" wird ein Programm ausgeführt. Nur fortfahren, wenn du dieser Datei vertraust.\n\nWirklich öffnen?",
     "refusedTitle": "Anhang nicht geöffnet",
     "refused": {
-      "executable": "Der Inhalt dieser Datei ist ein ausführbares Programm, unabhängig davon, wie sie heißt. Peregrine startet so etwas nicht. Speichern Sie sie ab, wenn Sie ihr wirklich trauen.",
+      "executable": "Der Inhalt dieser Datei ist ein ausführbares Programm, unabhängig davon, wie sie heißt. Waxy startet so etwas nicht. Speichern Sie sie ab, wenn Sie ihr wirklich trauen.",
       "mismatch": "Der Inhalt dieser Datei passt nicht zu ihrer Endung. Genau so wird ein Programm als Dokument getarnt."
     }
   },
@@ -661,7 +661,7 @@
     "scanFailed": "Die Schlüssel konnten nicht gelesen werden",
     "noThunderbird": "Es wurde kein Thunderbird-Profil mit Schlüsseln gefunden.",
     "emptyFile": "In dieser Datei sind keine OpenPGP-Schlüssel enthalten.",
-    "thunderbirdSealed": "Deine eigenen geheimen Schlüssel liegen zwar in Thunderbird, sind dort aber mit einem Passwort verschlossen, das Thunderbird selbst erzeugt und in seinem eigenen Passwortspeicher verwahrt. Peregrine liest diesen Speicher bewusst nicht aus. Öffentliche Schlüssel anderer Personen lassen sich direkt übernehmen. Für deine eigenen nutze bitte den Weg über den Export (siehe Anleitung).",
+    "thunderbirdSealed": "Deine eigenen geheimen Schlüssel liegen zwar in Thunderbird, sind dort aber mit einem Passwort verschlossen, das Thunderbird selbst erzeugt und in seinem eigenen Passwortspeicher verwahrt. Waxy liest diesen Speicher bewusst nicht aus. Öffentliche Schlüssel anderer Personen lassen sich direkt übernehmen. Für deine eigenen nutze bitte den Weg über den Export (siehe Anleitung).",
     "private": "geheim",
     "noUserId": "Ohne Benutzerkennung",
     "noTarget": "kein Ziel",
@@ -753,7 +753,7 @@
     "createFailed": "Profil konnte nicht angelegt werden",
     "nameTaken": "Diesen Namen gibt es schon, in der Auswahl wären beide nicht zu unterscheiden.",
     "newProfilePassword": "Passwort (freiwillig)",
-    "newChooserHint": "Ab dem zweiten Profil fragt Peregrine beim Start, welches geöffnet werden soll. Löschen lässt sich ein Profil ebenfalls dort, in der Auswahl."
+    "newChooserHint": "Ab dem zweiten Profil fragt Waxy beim Start, welches geöffnet werden soll. Löschen lässt sich ein Profil ebenfalls dort, in der Auswahl."
   },
   "source": {
     "title": "Quelltext und Kopfzeilen",
@@ -780,12 +780,12 @@
     "copy": "Angaben kopieren",
     "copied": "Angaben kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
-    "noUpdates": "Peregrine sucht nicht selbst nach Aktualisierungen. Eine neue Fassung wird installiert, indem das Setup-Programm erneut ausgeführt wird. Die Profile bleiben dabei erhalten."
+    "noUpdates": "Waxy sucht nicht selbst nach Aktualisierungen. Eine neue Fassung wird installiert, indem das Setup-Programm erneut ausgeführt wird. Die Profile bleiben dabei erhalten."
   },
   "diagnostics": {
-    "intro": "Zeichnet auf, was Peregrine an die Server schickt und was zurückkommt. Vor jeder Zeile steht der Abstand zur vorherigen Zeile derselben Verbindung. Dort zeigt sich, wo die Zeit hingeht.",
+    "intro": "Zeichnet auf, was Waxy an die Server schickt und was zurückkommt. Vor jeder Zeile steht der Abstand zur vorherigen Zeile derselben Verbindung. Dort zeigt sich, wo die Zeit hingeht.",
     "ownClient": "Eingebauten Mail-Client für Verbindungen verwenden",
-    "ownClientHint": "Experimentell. Peregrine spricht IMAP selbst, statt über die Bibliothek imapflow. Gilt, sobald ein Konto sich das nächste Mal verbindet, zum Beispiel nach einem Neustart von Peregrine. Bei Problemen wieder ausschalten und melden, was passiert ist.",
+    "ownClientHint": "Experimentell. Waxy spricht IMAP selbst, statt über die Bibliothek imapflow. Gilt, sobald ein Konto sich das nächste Mal verbindet, zum Beispiel nach einem Neustart von Waxy. Bei Problemen wieder ausschalten und melden, was passiert ist.",
     "record": "Aufzeichnung läuft",
     "recordHint": "Standardmäßig aus. Passwörter werden nie aufgezeichnet: Bei LOGIN und AUTHENTICATE wird die gesamte Argumentliste verworfen, den Benutzernamen eingeschlossen.",
     "verbose": "Einzelne FETCH-Antworten mitschreiben",

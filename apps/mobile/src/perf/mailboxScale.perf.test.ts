@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest'
-import type { FetchedMessage } from '@peregrine/core/imapSession'
+import type { FetchedMessage } from '@waxy/core/imapSession'
 import { suggestContacts } from '../contacts'
 import { listMessages, saveMessages, unreadCounts } from '../messages'
 import { FIRST_CONTACT_COUNT, isFirstContact, messagesFrom } from '../senderHistory'
@@ -12,15 +12,15 @@ import { buildMailbox, timed } from '../testing/perfMailbox'
  * How the phone's database behaves with a large mailbox. It is not part of the normal run: it takes a while, and what it prints are timings, which depend on the
  * machine. Run it by hand:
  *
- *     PEREGRINE_PERF=1 npx vitest run apps/mobile/src/perf --reporter=verbose
- *     PEREGRINE_PERF=1 PEREGRINE_PERF_MESSAGES=250000 npx vitest run apps/mobile/src/perf --reporter=verbose
+ *     WAXY_PERF=1 npx vitest run apps/mobile/src/perf --reporter=verbose
+ *     WAXY_PERF=1 WAXY_PERF_MESSAGES=250000 npx vitest run apps/mobile/src/perf --reporter=verbose
  *
  * It makes a mailbox of that many messages over two accounts (see `buildMailbox`) and times what the screens ask of the database. The database is SQLite
  * in memory on this machine, which is much faster than the phone's: what matters is how the times grow with the number of messages, and which are the ones
  * that grow. Every one of them reads the whole table, so every one grows in step with it.
  */
-const enabled = process.env.PEREGRINE_PERF === '1'
-const TOTAL = Number(process.env.PEREGRINE_PERF_MESSAGES ?? 100_000)
+const enabled = process.env.WAXY_PERF === '1'
+const TOTAL = Number(process.env.WAXY_PERF_MESSAGES ?? 100_000)
 
 describe.skipIf(!enabled)('a mailbox of many messages', () => {
   it(`has ${TOTAL} messages, and what the screens ask of it takes`, async () => {

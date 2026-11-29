@@ -1,5 +1,5 @@
 import type { SqlDb } from '../db/sqlDb'
-import type { EmailAddress, SpecialUse } from '@peregrine/core/types'
+import type { EmailAddress, SpecialUse } from '@waxy/core/types'
 import {
   countFolderMessages,
   getFolderByPath,
@@ -10,7 +10,7 @@ import {
 } from '../db/repositories/foldersRepo'
 import { reconcileFlags, upsertEnvelope } from '../db/repositories/messagesRepo'
 import { upsertContactFromMail } from '../db/repositories/contactsRepo'
-import type { ImapSession } from '@peregrine/core/imapSession'
+import type { ImapSession } from '@waxy/core/imapSession'
 
 function mapSpecialUse(flags: string[] | undefined, path: string): SpecialUse {
   const flagSet = new Set((flags ?? []).map((f) => f.toLowerCase()))

@@ -5,7 +5,7 @@ short version is in the README.
 
 ## Installers
 
-`npm run dist:win` produces `dist/Peregrine-<version>-Setup.exe`, `npm run dist:linux` an
+`npm run dist:win` produces `dist/Waxy-<version>-Setup.exe`, `npm run dist:linux` an
 AppImage and a `.deb` beside it. Each script only builds for the platform it runs on.
 Cross-building an installer needs the target platform's own tooling, which is why the release
 workflow uses one runner per platform rather than one machine for both.

@@ -1,17 +1,17 @@
-import type { QueueEnvironment, QueueLocalMail, QueueStore } from '@peregrine/core/offlineQueue'
-import { QueueRunner } from '@peregrine/core/offlineQueue'
+import type { QueueEnvironment, QueueLocalMail, QueueStore } from '@waxy/core/offlineQueue'
+import { QueueRunner } from '@waxy/core/offlineQueue'
 import {
   listPendingActions,
   nextDueAt,
   recordPendingFailure,
   removePendingAction
-} from '@peregrine/core/pendingActionsStore'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+} from '@waxy/core/pendingActionsStore'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { getFolder } from './folders'
 import { deleteMessages, setPendingMove } from './messages'
 
 /**
- * The offline queue as the phone has it: the replay of `@peregrine/core`, over this database.
+ * The offline queue as the phone has it: the replay of `@waxy/core`, over this database.
  *
  * It is the engine the desktop runs, and the storage functions the desktop calls, so the order of
  * replay, the limit of attempts and the rules for a folder that is gone are the same on both. What

@@ -50,7 +50,7 @@ function unescapeJs(value: string): string {
  * here needs to know which two are missing and why.
  */
 export type ImportBlocker =
-  /** Peregrine speaks IMAP only. */
+  /** Waxy speaks IMAP only. */
   | 'pop3'
   /** Sign-in via Google/Microsoft, which needs an OAuth2 flow we do not have yet. */
   | 'oauth2'

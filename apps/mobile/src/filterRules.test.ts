@@ -1,4 +1,4 @@
-import type { FilterRule } from '@peregrine/core/types'
+import type { FilterRule } from '@waxy/core/types'
 import { describe, expect, it } from 'vitest'
 import { removeAccount } from './accounts'
 import { getFolder } from './folders'

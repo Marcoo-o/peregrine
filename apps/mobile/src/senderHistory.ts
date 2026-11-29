@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 
 /**
  * How many of the messages this phone has, in any folder of any account, are from an address. The desktop keeps a

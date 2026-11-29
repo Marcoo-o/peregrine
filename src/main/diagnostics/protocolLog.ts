@@ -8,7 +8,7 @@
  * Nothing electron-specific lives here, so it can be tested directly.
  */
 
-import type { ProtocolEntry, ProtocolSource } from '@peregrine/core/types'
+import type { ProtocolEntry, ProtocolSource } from '@waxy/core/types'
 
 /** Beyond this a line is a payload dump, and the interesting part is at the front. */
 const MAX_TEXT_LENGTH = 400

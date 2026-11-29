@@ -6,7 +6,7 @@ type Invoke<K extends keyof IpcInvokeMap> = (
 
 type On<K extends keyof IpcEventMap> = (listener: (payload: IpcEventMap[K]) => void) => () => void
 
-export interface PeregrineApi {
+export interface WaxyApi {
   /** Resolves a dropped File to the path the main process can read. */
   filePath: (file: File) => string
   profiles: {

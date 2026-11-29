@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import i18next from 'i18next'
-import type { AppSettings } from '@peregrine/core/types'
-import { parseCustomTheme, THEME_TOKENS, type ThemeTokenId } from '@peregrine/core/customTheme'
-import { DEFAULT_COLUMNS } from '@peregrine/core/messageColumns'
+import type { AppSettings } from '@waxy/core/types'
+import { parseCustomTheme, THEME_TOKENS, type ThemeTokenId } from '@waxy/core/customTheme'
+import { DEFAULT_COLUMNS } from '@waxy/core/messageColumns'
 
 interface SettingsState {
   settings: AppSettings
@@ -96,12 +96,12 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   settings: fallback,
   loaded: false,
   load: async () => {
-    const settings = await window.peregrine.settings.get()
+    const settings = await window.waxy.settings.get()
     applyToDocument(settings)
     set({ settings, loaded: true })
   },
   update: async (patch) => {
-    const settings = await window.peregrine.settings.update(patch)
+    const settings = await window.waxy.settings.update(patch)
     applyToDocument(settings)
     set({ settings })
   },

@@ -1,5 +1,5 @@
 import { nodeBackupCipher } from '../../../packages/core/test-support/backupCipherNode'
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import { describe, expect, it } from 'vitest'
 import { addAccount, listAccounts, type NewAccount } from './accounts'
 import { BACKED_UP_SETTINGS, bundleBytes, collectBackup, countsOf, makeBackup, openBackup, restoreBackup } from './backup'
@@ -64,7 +64,7 @@ describe('what a backup holds', () => {
     const { db, account } = await full()
     const bundle = await collectBackup(db, { passwords: true, privateKeys: true }, 5)
     expect(countsOf(bundle)).toEqual({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, rules: 1, tasks: 1, settings: 1 })
-    expect(bundle).toMatchObject({ app: 'peregrine', version: 1, createdAt: 5 })
+    expect(bundle).toMatchObject({ app: 'waxy', version: 1, createdAt: 5 })
     expect(bundle.accounts[0]).toMatchObject({ id: account.id, emailAddress: 'alex@example.org', password: 'imap-secret', smtpPassword: 'smtp-secret' })
     expect(bundle.identities[0]).toMatchObject({ signature: 'Alex, example.org', isDefault: true })
     // The lock and the notifications are of this device.
@@ -93,7 +93,7 @@ describe('the file of a backup of the phone', () => {
     const { db } = await full()
     const { file, counts } = await makeBackup(db, fast, 'pw', { passwords: false, privateKeys: true })
     expect(counts.accounts).toBe(1)
-    expect(await openBackup(fast, file, 'pw')).toMatchObject({ bundle: { app: 'peregrine', accounts: [{ emailAddress: 'alex@example.org' }] } })
+    expect(await openBackup(fast, file, 'pw')).toMatchObject({ bundle: { app: 'waxy', accounts: [{ emailAddress: 'alex@example.org' }] } })
     expect(await openBackup(fast, file, 'wrong')).toEqual({ problem: 'password' })
     expect(await openBackup(fast, new Uint8Array(100), 'pw')).toEqual({ problem: 'password' })
   })
@@ -102,11 +102,16 @@ describe('the file of a backup of the phone', () => {
     const seal = (content: string) => fast.seal(new TextEncoder().encode(content), 'pw')
     expect(await openBackup(fast, await seal('not json'), 'pw')).toEqual({ problem: 'notBackup' })
     expect(await openBackup(fast, await seal('{"app":"other","version":1}'), 'pw')).toEqual({ problem: 'notBackup' })
-    expect(await openBackup(fast, await seal('{"app":"peregrine","version":99}'), 'pw')).toEqual({ problem: 'newer' })
+    expect(await openBackup(fast, await seal('{"app":"waxy","version":99}'), 'pw')).toEqual({ problem: 'newer' })
+  })
+
+  it('is read when it was made before the application was called Waxy, and is a backup of Waxy from then on', async () => {
+    const old = await fast.seal(new TextEncoder().encode('{"app":"peregrine","version":1,"createdAt":1,"accounts":[]}'), 'pw')
+    expect(await openBackup(fast, old, 'pw')).toMatchObject({ bundle: { app: 'waxy', version: 1, createdAt: 1, accounts: [] } })
   })
 
   it('is read with the lists that a version left out as empty ones', async () => {
-    const opened = await openBackup(fast, await fast.seal(new TextEncoder().encode('{"app":"peregrine","version":1,"createdAt":1,"accounts":[]}'), 'pw'), 'pw')
+    const opened = await openBackup(fast, await fast.seal(new TextEncoder().encode('{"app":"waxy","version":1,"createdAt":1,"accounts":[]}'), 'pw'), 'pw')
     expect(opened).toMatchObject({ bundle: { rules: [], tasks: [], settings: {}, contacts: [] } })
   })
 })

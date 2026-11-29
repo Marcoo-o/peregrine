@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Copy, Info } from 'lucide-react'
-import type { AppVersionInfo } from '@peregrine/core/types'
+import type { AppVersionInfo } from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 
 /**
@@ -17,13 +17,13 @@ function AboutSection(): JSX.Element {
   const [info, setInfo] = useState<AppVersionInfo | null>(null)
 
   useEffect(() => {
-    void window.peregrine.appVersion().then(setInfo)
+    void window.waxy.appVersion().then(setInfo)
   }, [])
 
   if (!info) return <section className="settings-section" />
 
   const zeilen = [
-    `Peregrine ${info.version}${info.packaged ? '' : ' (Entwicklungsbetrieb)'}`,
+    `Waxy ${info.version}${info.packaged ? '' : ' (Entwicklungsbetrieb)'}`,
     `Electron ${info.electron}`,
     `Chromium ${info.chromium}`,
     `Node ${info.node}`
@@ -43,7 +43,7 @@ function AboutSection(): JSX.Element {
       <h3>{t('settings.sections.about')}</h3>
 
       <div className="about-identity">
-        <div className="about-name">Peregrine</div>
+        <div className="about-name">Waxy</div>
         <div className="about-version">
           {t('about.version', { version: info.version })}
           {/* Nur im Entwicklungsbetrieb sichtbar - dort ist es die Erklärung dafür, dass sich

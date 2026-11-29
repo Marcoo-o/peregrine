@@ -5,12 +5,12 @@
 #     sudo bash scripts/demo/dovecot.sh [reset]
 #
 # Accounts `work` and `home` (also as `work@demo.test` and `home@demo.test`), password `demo`, IMAP with TLS on port 1993 and with STARTTLS on 1143. It is not a service: it runs from
-# /tmp/peregrine-dovecot and holds no real mail. With `reset` the mailboxes are emptied first. The certificate is made once into scripts/demo/.state, with the
+# /tmp/waxy-dovecot and holds no real mail. With `reset` the mailboxes are emptied first. The certificate is made once into scripts/demo/.state, with the
 # names the emulator reaches the host by (localhost, 127.0.0.1 and 10.0.2.2), and a new one is made when it has less than a week left.
 set -e
 HERE="$(dirname "$(readlink -f "$0")")"
 STATE="$HERE/.state"
-D=/tmp/peregrine-dovecot
+D=/tmp/waxy-dovecot
 mkdir -p "$STATE" "$D/run" "$D/home"
 
 if ! openssl x509 -checkend 604800 -noout -in "$STATE/cert.pem" >/dev/null 2>&1; then
@@ -25,7 +25,7 @@ id vmail >/dev/null 2>&1 || useradd -r -M -s /usr/sbin/nologin vmail
 # the folder of the mail, so that an application that was set up with either spelling gets the same mailbox.
 printf 'work:{PLAIN}demo\nhome:{PLAIN}demo\n' >"$D/users"
 cp "$HERE/../../packages/imap/test-server/dovecot.conf" "$D/dovecot.conf"
-sed -i -e 's#username_format=%u#username_format=%Ln#' -e 's#home=/tmp/peregrine-dovecot/home/%u#home=/tmp/peregrine-dovecot/home/%Ln#' -e 's#mail_home = /tmp/peregrine-dovecot/home/%u#mail_home = /tmp/peregrine-dovecot/home/%Ln#' "$D/dovecot.conf"
+sed -i -e 's#username_format=%u#username_format=%Ln#' -e 's#home=/tmp/waxy-dovecot/home/%u#home=/tmp/waxy-dovecot/home/%Ln#' -e 's#mail_home = /tmp/waxy-dovecot/home/%u#mail_home = /tmp/waxy-dovecot/home/%Ln#' "$D/dovecot.conf"
 
 if [ -f "$D/run/master.pid" ]; then
   OLD="$(cat "$D/run/master.pid")"

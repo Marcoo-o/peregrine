@@ -12,7 +12,7 @@ import { EmptyListNote } from './EmptyListNote'
 import { OlderFooter } from './OlderFooter'
 import { folderLabel } from './folderLabel'
 import { GroupHeading } from './GroupHeading'
-import { unreadIn, unreadText } from './greeting'
+import { unreadIn } from './greeting'
 import { ListHead } from './ListHead'
 import { ListHero } from './ListHero'
 import { useSort } from './sort'
@@ -70,7 +70,7 @@ export function MessagesScreen(props: {
       ) : (
         <ListHero
           title={folderLabel(folder)}
-          subtitle={`${account.displayName}${unreadIn(messages) > 0 ? `, ${unreadText(unreadIn(messages))}` : ''}`}
+          subtitle={`${account.displayName}${unreadIn(messages) > 0 ? `, ${t('{count} ungelesen', { count: unreadIn(messages) })}` : ''}`}
           scrollY={scrollY}
           onMenu={drawer.open}
           onSearch={props.onSearch}

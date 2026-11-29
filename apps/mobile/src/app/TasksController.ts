@@ -1,4 +1,4 @@
-import type { Recurrence } from '@peregrine/core/recurrence'
+import type { Recurrence } from '@waxy/core/recurrence'
 import { addItem, addTask, deferTask, findTaskMessage, pruneFinished, removeItem, removeTask, ruleFor, setItemDone, setTaskDone, tasksForDay, today, tomorrow, type TaskLink } from '../tasks'
 import { t } from '../i18n'
 import type { MessageController } from './MessageController'

@@ -1,7 +1,7 @@
 import type { SqlDb } from '../db/sqlDb'
 import { app, type IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { AppSettings, AppVersionInfo } from '@peregrine/core/types'
+import type { AppSettings, AppVersionInfo } from '@waxy/core/types'
 import { getAppSettings, updateAppSettings } from '../db/repositories/appSettingsRepo'
 import { applyWindowTheme } from '../windowTheme'
 

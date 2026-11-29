@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search } from 'lucide-react'
-import { rankItems } from '@peregrine/core/fuzzy'
+import { rankItems } from '@waxy/core/fuzzy'
 import { useDialog } from '@renderer/util/useDialog'
 import type { LucideIcon } from 'lucide-react'
 

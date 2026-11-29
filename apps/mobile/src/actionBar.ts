@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 
 /** Where a bar of actions is: under a list, under an open message, or under a list while messages are chosen in it. */
 export type BarContext = 'list' | 'message' | 'selection'

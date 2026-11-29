@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AccountSummary } from '@peregrine/core/types'
+import type { AccountSummary } from '@waxy/core/types'
 import { useAccountsStore } from '@renderer/state/accountsStore'
 
 interface AccountScopeProps {

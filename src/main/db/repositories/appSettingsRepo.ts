@@ -1,6 +1,6 @@
 import type { SqlDb } from '../sqlDb'
-import type { AppSettings } from '@peregrine/core/types'
-import { DEFAULT_COLUMNS } from '@peregrine/core/messageColumns'
+import type { AppSettings } from '@waxy/core/types'
+import { DEFAULT_COLUMNS } from '@waxy/core/messageColumns'
 
 export const defaultAppSettings: AppSettings = {
   theme: 'system',

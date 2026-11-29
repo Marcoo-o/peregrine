@@ -1,5 +1,5 @@
-import type { Transport, TransportConnectOptions } from '@peregrine/imap/transport'
-import { decodeAscii } from '@peregrine/imap/utf8'
+import type { Transport, TransportConnectOptions } from '@waxy/imap/transport'
+import { decodeAscii } from '@waxy/imap/utf8'
 
 const CRLF = '\r\n'
 const bytesOf = (value: string): Uint8Array => Uint8Array.from(value, (c) => c.charCodeAt(0))

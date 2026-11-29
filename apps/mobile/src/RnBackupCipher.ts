@@ -1,7 +1,7 @@
-import type { BackupCipher } from '@peregrine/core/backupFormat'
-import { decodeBase64, encodeBase64 } from '@peregrine/imap/mime'
+import type { BackupCipher } from '@waxy/core/backupFormat'
+import { decodeBase64, encodeBase64 } from '@waxy/imap/mime'
 
-/** What the native module `PeregrineBackup` offers, as it offers it: files and content as base64. */
+/** What the native module `WaxyBackup` offers, as it offers it: files and content as base64. */
 export interface NativeBackup {
   seal(contentBase64: string, password: string): Promise<string>
   open(fileBase64: string, password: string): Promise<string | null>

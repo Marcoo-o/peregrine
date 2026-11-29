@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { SyncProgressEvent } from '@peregrine/core/types'
+import type { SyncProgressEvent } from '@waxy/core/types'
 
 interface AccountProgress {
   current: number
@@ -20,7 +20,7 @@ export const useSyncStore = create<SyncState>((set, get) => ({
   running: false,
   progress: {},
   subscribe: () => {
-    return window.peregrine.events.onSyncProgress((event: SyncProgressEvent) => {
+    return window.waxy.events.onSyncProgress((event: SyncProgressEvent) => {
       set((prev) => {
         const progress = { ...prev.progress }
         if (event.phase === 'done') {
@@ -40,7 +40,7 @@ export const useSyncStore = create<SyncState>((set, get) => ({
   syncAll: async () => {
     set({ running: true })
     try {
-      const { syncedFolders } = await window.peregrine.sync.all()
+      const { syncedFolders } = await window.waxy.sync.all()
       return syncedFolders
     } finally {
       set({ running: false, progress: {} })

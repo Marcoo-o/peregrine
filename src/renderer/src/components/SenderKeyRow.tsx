@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyRound, Search } from 'lucide-react'
-import type { ContactKeyInfo } from '@peregrine/core/types'
+import type { ContactKeyInfo } from '@waxy/core/types'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 
 interface SenderKeyRowProps {
@@ -43,7 +43,7 @@ function SenderKeyRow({
     setSearched(false)
     if (!senderAddress) return
     let cancelled = false
-    void window.peregrine.pgp
+    void window.waxy.pgp
       .contactKeyForAddress({ email: senderAddress })
       .then((info) => {
         if (!cancelled) setKey(info)
@@ -57,7 +57,7 @@ function SenderKeyRow({
   async function search(): Promise<void> {
     setSearching(true)
     try {
-      const result = await window.peregrine.pgp.discoverForAddress({
+      const result = await window.waxy.pgp.discoverForAddress({
         email: senderAddress,
         name: senderName,
         accountId

@@ -1,6 +1,6 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type { FolderNode, SpecialUse } from '@peregrine/core/types'
+import type { FolderNode, SpecialUse } from '@waxy/core/types'
 
 interface FolderRow {
   id: string

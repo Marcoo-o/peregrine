@@ -1,4 +1,4 @@
-import { composeMessage } from '@peregrine/smtp/compose'
+import { composeMessage } from '@waxy/smtp/compose'
 import { describe, expect, it } from 'vitest'
 import { draftFromInput, editableDraft, emptyDraft, isChanged, toComposeInput } from './draft'
 import { readMessage } from './messageText'

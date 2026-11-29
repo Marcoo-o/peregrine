@@ -7,11 +7,11 @@ import {
   setMessagesFlagged,
   setMessagesRead
 } from '../db/repositories/messagesRepo'
-import type { ImapSession } from '@peregrine/core/imapSession'
+import type { ImapSession } from '@waxy/core/imapSession'
 import type { NewMessageRef } from '../imap/syncEngine'
 
-export { fieldValue, matchesCondition, matchesRule, type FilterableMessage } from '@peregrine/core/filterMatch'
-import { matchesRule, type FilterableMessage } from '@peregrine/core/filterMatch'
+export { fieldValue, matchesCondition, matchesRule, type FilterableMessage } from '@waxy/core/filterMatch'
+import { matchesRule, type FilterableMessage } from '@waxy/core/filterMatch'
 
 /**
  * Rules run in priority order and every matching rule applies, unlike the previous "first

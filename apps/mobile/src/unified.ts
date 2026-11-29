@@ -1,4 +1,4 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
+import type { SqlDb } from '@waxy/core/sqlDb'
 import type { Account } from './accounts'
 import type { Connections } from './connections'
 import { SEEN } from './flags'

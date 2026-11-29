@@ -1,4 +1,4 @@
-import { parseTimeOfDay } from '@peregrine/core/notificationPolicy'
+import { parseTimeOfDay } from '@waxy/core/notificationPolicy'
 import { barConfig, saveBar, type BarConfig } from '../actionBar'
 import { listAccounts } from '../accounts'
 import type { PushState } from '../background/devices'
@@ -28,9 +28,9 @@ import { photos } from '../ui/photos'
 import { language, msg, saveLanguageChoice, t } from '../i18n'
 
 const NOT_ALLOWED =
-  msg('Peregrine darf keine Benachrichtigungen zeigen. Das lässt sich in den Systemeinstellungen für die App ändern.')
+  msg('Waxy darf keine Benachrichtigungen zeigen. Das lässt sich in den Systemeinstellungen für die App ändern.')
 const CONTACTS_NOT_ALLOWED =
-  msg('Peregrine darf die Kontakte nicht lesen. Das lässt sich in den Systemeinstellungen für die App ändern.')
+  msg('Waxy darf die Kontakte nicht lesen. Das lässt sich in den Systemeinstellungen für die App ändern.')
 const SWITCHED_OFF = msg('Benachrichtigungen sind ausgeschaltet.')
 const LOOKING = msg('Der Abruf läuft. Neue Nachrichten erscheinen als Benachrichtigung.')
 

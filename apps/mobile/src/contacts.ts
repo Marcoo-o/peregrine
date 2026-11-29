@@ -1,5 +1,5 @@
-import type { SqlDb } from '@peregrine/core/sqlDb'
-import { parseAddress } from '@peregrine/smtp/headers'
+import type { SqlDb } from '@waxy/core/sqlDb'
+import { parseAddress } from '@waxy/smtp/headers'
 import { written } from './draft'
 
 /** A person the phone knows of: a name, which may be empty, and an address. */

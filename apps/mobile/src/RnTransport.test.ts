@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encodeBase64 } from '@peregrine/imap/mime'
+import { encodeBase64 } from '@waxy/imap/mime'
 import { RnTransport, type Events, type NativeTransport } from './RnTransport'
 
 type Payload = { id: number; data?: string; error?: string }
@@ -43,9 +43,9 @@ class FakeNative implements NativeTransport {
 
   start(id: number): void {
     // The listeners have to exist by now, or the greeting would be lost.
-    this.calls.push(`start listeners=${this.events.count('PeregrineTransportData')}`)
+    this.calls.push(`start listeners=${this.events.count('WaxyTransportData')}`)
     if (this.greeting !== null) {
-      this.events.emit('PeregrineTransportData', { id, data: encodeBase64(Buffer.from(this.greeting)) })
+      this.events.emit('WaxyTransportData', { id, data: encodeBase64(Buffer.from(this.greeting)) })
     }
   }
 
@@ -107,8 +107,8 @@ describe('RnTransport', () => {
     transport.onClose(() => closed++)
     await transport.connect({ host: 'h', port: 993, tls: true })
 
-    events.emit('PeregrineTransportData', { id: 8, data: encodeBase64(Uint8Array.from([65])) })
-    events.emit('PeregrineTransportClose', { id: 8 })
+    events.emit('WaxyTransportData', { id: 8, data: encodeBase64(Uint8Array.from([65])) })
+    events.emit('WaxyTransportClose', { id: 8 })
 
     expect(received).toEqual([])
     expect(closed).toBe(0)
@@ -121,8 +121,8 @@ describe('RnTransport', () => {
     transport.onClose((error) => ended.push(error))
     await transport.connect({ host: 'h', port: 993, tls: true })
 
-    events.emit('PeregrineTransportClose', { id: 7, error: 'Connection reset' })
-    events.emit('PeregrineTransportClose', { id: 7, error: 'again' })
+    events.emit('WaxyTransportClose', { id: 7, error: 'Connection reset' })
+    events.emit('WaxyTransportClose', { id: 7, error: 'again' })
 
     expect(ended).toHaveLength(1)
     expect(ended[0]?.message).toBe('Connection reset')
@@ -136,7 +136,7 @@ describe('RnTransport', () => {
     transport.onClose((error) => ended.push(error))
     await transport.connect({ host: 'h', port: 993, tls: true })
 
-    events.emit('PeregrineTransportClose', { id: 7 })
+    events.emit('WaxyTransportClose', { id: 7 })
 
     expect(ended).toEqual([undefined])
   })
@@ -150,7 +150,7 @@ describe('RnTransport', () => {
       'Hostname mismatch'
     )
 
-    expect(native.events.count('PeregrineTransportData')).toBe(0)
+    expect(native.events.count('WaxyTransportData')).toBe(0)
     expect(native.calls).toEqual(['connect h:993 tls=true'])
   })
 

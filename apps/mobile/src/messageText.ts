@@ -1,4 +1,4 @@
-import { decodeCharset, decodeMimeWords, encodeBase64 } from '@peregrine/imap/mime'
+import { decodeCharset, decodeMimeWords, encodeBase64 } from '@waxy/imap/mime'
 import { contentIdOf } from './contentIds'
 import { childrenOf, parseHeaderValue, splitPart, undoTransferEncoding, type Part } from './mimeParts'
 

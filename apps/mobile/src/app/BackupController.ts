@@ -18,7 +18,7 @@ export const MIN_PASSWORD = 8
 /** The name of the file of a backup made on a day. */
 export function backupFileName(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `peregrine-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.pgbk`
+  return `waxy-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.pgbk`
 }
 
 /** Making a backup of what the user made, and putting one back. */
@@ -137,10 +137,10 @@ export class BackupController {
       if ('problem' in opened) {
         const said =
           opened.problem === 'password'
-            ? t('Das Passwort stimmt nicht, oder die Datei ist keine Sicherung von Peregrine.')
+            ? t('Das Passwort stimmt nicht, oder die Datei ist keine Sicherung von Waxy.')
             : opened.problem === 'newer'
-              ? t('Diese Sicherung ist von einer neueren Version von Peregrine.')
-              : t('Die Datei ist keine Sicherung von Peregrine.')
+              ? t('Diese Sicherung ist von einer neueren Version von Waxy.')
+              : t('Die Datei ist keine Sicherung von Waxy.')
         return this.show(undefined, said)
       }
       const result = await restoreBackup(db, opened.bundle)

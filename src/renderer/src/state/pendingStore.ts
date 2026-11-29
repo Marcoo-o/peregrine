@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { emptySummary, type PendingSummary } from '@peregrine/core/pendingActions'
+import { emptySummary, type PendingSummary } from '@waxy/core/pendingActions'
 
 interface PendingState {
   summary: PendingSummary
@@ -19,7 +19,7 @@ export const usePendingStore = create<PendingState>((set) => ({
 
   load: async () => {
     try {
-      set({ summary: await window.peregrine.messages.pendingGet() })
+      set({ summary: await window.waxy.messages.pendingGet() })
     } catch (err) {
       console.error('reading the waiting actions failed:', err)
     }
@@ -28,6 +28,6 @@ export const usePendingStore = create<PendingState>((set) => ({
   set: (summary) => set({ summary }),
 
   discardFailed: async () => {
-    set({ summary: await window.peregrine.messages.pendingDiscardFailed() })
+    set({ summary: await window.waxy.messages.pendingDiscardFailed() })
   }
 }))

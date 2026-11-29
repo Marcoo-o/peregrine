@@ -19,9 +19,9 @@ function modernCard(card: string, name: string, email: string): AddressBookRow[]
 
 describe('contactsFromAddressBookRows', () => {
   it('reads a card written by a current Thunderbird', () => {
-    const rows = modernCard('c1', 'John', 'john@peregrine.example')
+    const rows = modernCard('c1', 'John', 'john@waxy.example')
     expect(contactsFromAddressBookRows(rows)).toEqual([
-      { name: 'John', email: 'john@peregrine.example' }
+      { name: 'John', email: 'john@waxy.example' }
     ])
   })
 
@@ -29,22 +29,22 @@ describe('contactsFromAddressBookRows', () => {
     const rows: AddressBookRow[] = [
       { card: 'c1', name: 'FirstName', value: 'John' },
       { card: 'c1', name: 'LastName', value: 'Doe' },
-      { card: 'c1', name: 'PrimaryEmail', value: 'john@peregrine.example' }
+      { card: 'c1', name: 'PrimaryEmail', value: 'john@waxy.example' }
     ]
     expect(contactsFromAddressBookRows(rows)).toEqual([
-      { name: 'John Doe', email: 'john@peregrine.example' }
+      { name: 'John Doe', email: 'john@waxy.example' }
     ])
   })
 
   it('takes the second address as its own contact', () => {
     const rows: AddressBookRow[] = [
       { card: 'c1', name: 'DisplayName', value: 'John' },
-      { card: 'c1', name: 'PrimaryEmail', value: 'john@peregrine.example' },
-      { card: 'c1', name: 'SecondEmail', value: 'privat@peregrine.example' }
+      { card: 'c1', name: 'PrimaryEmail', value: 'john@waxy.example' },
+      { card: 'c1', name: 'SecondEmail', value: 'privat@waxy.example' }
     ]
     expect(contactsFromAddressBookRows(rows)).toEqual([
-      { name: 'John', email: 'john@peregrine.example' },
-      { name: 'John', email: 'privat@peregrine.example' }
+      { name: 'John', email: 'john@waxy.example' },
+      { name: 'John', email: 'privat@waxy.example' }
     ])
   })
 
@@ -52,17 +52,17 @@ describe('contactsFromAddressBookRows', () => {
     const rows: AddressBookRow[] = [
       { card: 'c1', name: '_vCard', value: 'kaputt' },
       { card: 'c1', name: 'DisplayName', value: 'John' },
-      { card: 'c1', name: 'PrimaryEmail', value: 'john@peregrine.example' }
+      { card: 'c1', name: 'PrimaryEmail', value: 'john@waxy.example' }
     ]
     expect(contactsFromAddressBookRows(rows)).toEqual([
-      { name: 'John', email: 'john@peregrine.example' }
+      { name: 'John', email: 'john@waxy.example' }
     ])
   })
 
   it('keeps cards apart that arrive interleaved', () => {
     const rows = [
-      ...modernCard('c1', 'Eins', 'eins@peregrine.example'),
-      ...modernCard('c2', 'Zwei', 'zwei@peregrine.example')
+      ...modernCard('c1', 'Eins', 'eins@waxy.example'),
+      ...modernCard('c2', 'Zwei', 'zwei@waxy.example')
     ].sort((a, b) => a.name.localeCompare(b.name))
     expect(contactsFromAddressBookRows(rows)).toHaveLength(2)
   })

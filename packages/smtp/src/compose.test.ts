@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeBase64, decodeMimeWords } from '@peregrine/imap/mime'
+import { decodeBase64, decodeMimeWords } from '@waxy/imap/mime'
 import { composeMessage, type ComposeInput } from './compose'
 import { SmtpError } from './errors'
 import { encodeText, formatAddress, parameter, parseAddress, quotedPrintable } from './headers'
@@ -306,7 +306,7 @@ describe('the body', () => {
     const values = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
     let at = 0
     const random = (): number => (at < values.length ? values[at++] : 0.9)
-    const clash = `--=_peregrine_${'d'.repeat(24)}`
+    const clash = `--=_waxy_${'d'.repeat(24)}`
     const composed = composeMessage({ ...base, text: `before\r\n${clash}\r\nafter`, html: '<p>x</p>' }, { ...fixed, random })
     const boundary = /boundary="([^"]+)"/.exec(text(composed.source))?.[1] as string
     expect(`--${boundary}`).not.toBe(clash)

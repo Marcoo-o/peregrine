@@ -50,7 +50,7 @@ export function LoginScreen(props: {
 
   return (
     <FormScroll>
-      <Header title={t('Peregrine')} back={{ label: t('Konten'), onPress: props.onCancel }} />
+      <Header title={t('Waxy')} back={{ label: t('Konten'), onPress: props.onCancel }} />
       <Text style={styles.hint}>{t('Ein Konto per IMAP verbinden. Das Passwort bleibt verschlüsselt auf diesem Gerät.')}</Text>
       {props.error ? <Text style={styles.error}>{props.error}</Text> : null}
       <FormInput

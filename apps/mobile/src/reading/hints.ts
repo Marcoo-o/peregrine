@@ -1,4 +1,4 @@
-import type { PgpStatus } from '@peregrine/core/types'
+import type { PgpStatus } from '@waxy/core/types'
 import type { MessageAssessment, PageAssessment } from './assessment'
 import {
   AUTH_BANNER,

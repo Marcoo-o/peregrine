@@ -1,4 +1,4 @@
-import { appError } from '@peregrine/core/errorText'
+import { appError } from '@waxy/core/errorText'
 import { safeStorage } from 'electron'
 
 export function encryptSecret(plain: string): Buffer {

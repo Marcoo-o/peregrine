@@ -1,7 +1,7 @@
 import type { SqlDb } from '../db/sqlDb'
 import type { IpcMain } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type { Identity, IdentityInput } from '@peregrine/core/types'
+import type { Identity, IdentityInput } from '@waxy/core/types'
 import {
   createIdentity,
   deleteIdentity,

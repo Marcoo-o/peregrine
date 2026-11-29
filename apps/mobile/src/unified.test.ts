@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FetchedMessage, ImapSession, MailboxEntry } from '@peregrine/core/imapSession'
+import type { FetchedMessage, ImapSession, MailboxEntry } from '@waxy/core/imapSession'
 import { addAccount, listAccounts, type NewAccount } from './accounts'
 import { Connections } from './connections'
 import { syncFolders } from './folders'

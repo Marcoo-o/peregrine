@@ -1,4 +1,4 @@
-import { mailContentCsp } from '@peregrine/core/mailCsp'
+import { mailContentCsp } from '@waxy/core/mailCsp'
 import { decodeCid } from '../contentIds'
 
 export interface MailDocumentOptions {
