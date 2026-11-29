@@ -249,7 +249,7 @@ export function ComposeScreen(props: {
           ))}
           {busy ? <Spinner /> : null}
         </ScrollView>
-        <View style={[styles.toolbar, { paddingBottom: 6 + bottom }]}>
+        <View style={[styles.toolbar, { paddingBottom: 6 }]}>
           <IconButton name="attachment" label={t('Datei anhängen')} onPress={form.pick} />
           <IconButton
             name="format"
