@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customMoment, defaultMoment, momentOn, parseTime, snoozeDays } from './snoozeCustom'
+import { customMoment, defaultMoment, momentOn, parseDay, parseTime, snoozeDays } from './snoozeCustom'
 
 // Friday the 23rd of October 2026, in the clock of the machine that runs the test.
 const at = (hours: number, minutes = 0, day = 23) => new Date(2026, 9, day, hours, minutes)
@@ -29,6 +29,26 @@ describe('a time of day as it is typed', () => {
 
   it('is not read when it is no time', () => {
     for (const typed of ['', 'abc', '24:00', '8:60', '8:5', '123', '8:30:00', '-1', '8 30']) expect(parseTime(typed)).toBeUndefined()
+  })
+})
+
+describe('a day as it is typed', () => {
+  const now = at(14, 30)
+
+  it('is read in the ways it is written, the day first', () => {
+    for (const typed of ['24.12.', '24.12', '24/12', ' 24.12. ']) expect(parseDay(typed, now)).toEqual(new Date(2026, 11, 24))
+    expect(parseDay('24.12.27', now)).toEqual(new Date(2027, 11, 24))
+    expect(parseDay('24.12.2027', now)).toEqual(new Date(2027, 11, 24))
+    expect(parseDay('2027-1-5', now)).toEqual(new Date(2027, 0, 5))
+  })
+
+  it('is the next such day when it has no year: this year, and next year when it has passed', () => {
+    expect(parseDay('23.10.', now)).toEqual(new Date(2026, 9, 23))
+    expect(parseDay('22.10.', now)).toEqual(new Date(2027, 9, 22))
+  })
+
+  it('is not read when it is no day of the calendar or no date at all', () => {
+    for (const typed of ['', 'abc', '31.6.', '32.1.', '0.5.', '5.13.', '29.2.2027', '1.2.3', '24.12.20277', 'morgen']) expect(parseDay(typed, now)).toBeUndefined()
   })
 })
 
