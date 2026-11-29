@@ -8,7 +8,6 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import java.io.IOException
-import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
@@ -45,9 +44,8 @@ class WaxyTransportModule(private val context: ReactApplicationContext) :
     workers.execute {
       var plain: Socket? = null
       try {
-        plain = Socket()
-        plain.tcpNoDelay = true
-        plain.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+        // Every address of the host is tried, the two families by turns, so that an IPv6 address that does not lead anywhere does not hold up the connection.
+        plain = HappyEyeballs.connect(host, port, CONNECT_TIMEOUT_MS)
         val socket: Socket = if (tls) TlsUpgrade.secure(plain, host) else plain
         val connection = Connection(ids.getAndIncrement(), socket)
         connections[connection.id] = connection
