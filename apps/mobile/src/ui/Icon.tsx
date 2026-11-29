@@ -38,6 +38,7 @@ import Star from 'lucide-react-native/icons/star'
 import Tag from 'lucide-react-native/icons/tag'
 import Trash from 'lucide-react-native/icons/trash'
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert'
+import Type from 'lucide-react-native/icons/type'
 import X from 'lucide-react-native/icons/x'
 import { useTheme } from './useTheme'
 
@@ -73,6 +74,7 @@ const ICONS = {
   back: ArrowLeft,
   next: ArrowRight,
   tag: Tag,
+  format: Type,
   chevronRight: ChevronRight,
   chevronDown: ChevronDown,
   reply: Reply,

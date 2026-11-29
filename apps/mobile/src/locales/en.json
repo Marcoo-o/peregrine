@@ -308,7 +308,6 @@
   "Farbe {candidate}": "Colour {candidate}",
   "Feld": "Field",
   "Fett": "Bold",
-  "Fett, kursiv, Listen, Zitate und Links. Der Text geht mit den Zeichen, wie du ihn schreibst, und daneben als formatierte Fassung.": "Bold, italic, lists, quotes and links. The text goes out with the markers as you type them, and beside it as a formatted version.",
   "Filterregeln": "Filter rules",
   "Fingerabdruck": "Fingerprint",
   "Formatierung": "Formatting",
@@ -628,7 +627,6 @@
   "Von": "From",
   "Von Hand sichern": "Back up by hand",
   "Von diesem Absender hast du sonst nichts. Eine Abmeldung verrät ihm, dass die Adresse gelesen wird.": "You have nothing else from this sender. Unsubscribing tells them that the address is read.",
-  "Von {address}": "From {address}",
   "Von: {from}\n": "From: {from}\n",
   "Vor jedem Link fragen": "Ask before every link",
   "Vor riskanten Anhängen warnen": "Warn before risky attachments",
@@ -890,5 +888,12 @@
   "{count} Ordner|{count} Ordner": {
     "one": "{count} folder",
     "other": "{count} folders"
+  },
+  "Bcc": "Bcc",
+  "Kopie, Bcc": "Cc, Bcc",
+  "Schließen": "Close",
+  "{count} Treffer|{count} Treffer": {
+    "one": "{count} result",
+    "other": "{count} results"
   }
 }

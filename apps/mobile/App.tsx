@@ -51,7 +51,7 @@ export default function App() {
   const barControl = useMemo(() => ({ save: (config: BarConfig) => void application?.settings.setActionBar(config) }), [application])
   const { width } = useWindowDimensions()
   // The lists are the full width of the screen, their head reaches up under the status bar and their bar floats at the bottom; the other screens keep a margin.
-  const bleed = !state.locked && (state.screen.name === 'unified' || state.screen.name === 'messages' || state.screen.name === 'folders' || state.screen.name === 'accounts')
+  const bleed = !state.locked && (state.screen.name === 'unified' || state.screen.name === 'messages' || state.screen.name === 'folders' || state.screen.name === 'accounts' || state.screen.name === 'compose' || state.screen.name === 'message' || state.screen.name === 'search')
   // A wide window shows the list and the message that is open side by side.
   const split = !state.locked && isWide(width) && state.screen.name === 'message' && state.pane !== null
   // The list alone in a wide window keeps its place on the left and leaves the right for the message it will open.

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { BackHandler, Pressable, Text, View } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BackHandler, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ComposeState } from '../app/screens'
 import { formatSize } from '../attachmentText'
 import { withContact, type Contact } from '../contacts'
@@ -7,22 +8,39 @@ import { hasRecipient, isChanged, recipientAddresses, type Draft } from '../draf
 import type { ScannedKey } from '../pgp/pgpService'
 import { renderHtml, type Selection } from '../richText'
 import { withIdentity } from '../signature'
+import { ActionSheet } from './ActionSheet'
 import { autosaveText } from './autosaveText'
+import { composeTitle } from './composeTitle'
 import type { Files } from '../files'
-import { Button, Chip, Spinner, SwitchRow } from './controls'
+import { IconButton, Spinner, SwitchRow } from './controls'
 import { ConfirmDialog } from './ConfirmDialog'
-import { FormInput, FormScroll } from './FormScroll'
 import { FormatBar } from './FormatBar'
-import { RecipientKeys } from './RecipientKeys'
-import { Header } from './Header'
+import { Icon } from './Icon'
 import { MailView } from './MailView'
+import { RecipientKeys } from './RecipientKeys'
+import { ScreenHead } from './ScreenHead'
 import { SnoozeSheet } from './SnoozeSheet'
 import { SuggestionList } from './SuggestionList'
-import { useStyles } from './useStyles'
 import { useAutosave } from './useAutosave'
 import { useComposeForm } from './useComposeForm'
+import { useStyles } from './useStyles'
 import { useSuggestions } from './useSuggestions'
+import { useTheme } from './useTheme'
 import { t } from '../i18n'
+
+type Field = 'to' | 'cc' | 'bcc'
+
+/** A line of the form: its name, and what is written in it, without a frame; the lines are told apart by a thin line between them. */
+function Line(props: { label: string; children: ReactNode; right?: ReactNode }) {
+  const styles = useStyles()
+  return (
+    <View style={styles.rowLine}>
+      <Text style={styles.rowLabel}>{props.label}</Text>
+      <View style={styles.fill}>{props.children}</View>
+      {props.right}
+    </View>
+  )
+}
 
 export function ComposeScreen(props: {
   state: ComposeState
@@ -42,12 +60,18 @@ export function ComposeScreen(props: {
   adoptKey: (address: string, key: ScannedKey) => Promise<void>
 }) {
   const styles = useStyles()
+  const { colors } = useTheme()
+  const { bottom } = useSafeAreaInsets()
   const { account, busy, error, identities } = props.state
   const form = useComposeForm(props.state.draft, props.files)
   const { draft } = form
   const [discarding, setDiscarding] = useState(false)
   const [choosingMoment, setChoosingMoment] = useState(false)
-  const [typing, setTyping] = useState<'to' | 'cc' | 'bcc' | null>(null)
+  const [choosingSender, setChoosingSender] = useState(false)
+  const [protecting, setProtecting] = useState(false)
+  const [typing, setTyping] = useState<Field | null>(null)
+  // Copy and blind copy are out of the way until they are wanted, and stay in view once there is something in them.
+  const [moreFields, setMoreFields] = useState(false)
   // Where the cursor is in the text, for the buttons of the formatting; `forced` is set for the moment after a button changed the text and moved it.
   const [cursor, setCursor] = useState<Selection>({ start: 0, end: 0 })
   const [forced, setForced] = useState<Selection | undefined>(undefined)
@@ -57,6 +81,9 @@ export function ComposeScreen(props: {
   const forTo = useSuggestions(props.suggest, draft.to, typing === 'to')
   const forCc = useSuggestions(props.suggest, draft.cc, typing === 'cc')
   const forBcc = useSuggestions(props.suggest, draft.bcc, typing === 'bcc')
+  const showMore = moreFields || draft.cc !== '' || draft.bcc !== ''
+  const cannotSend = busy || !hasRecipient(draft)
+  const protectedOn = draft.encrypt === true || draft.sign === true
 
   useAutosave(props.state, draft, props.onAutosave)
 
@@ -73,9 +100,38 @@ export function ComposeScreen(props: {
     return () => subscription.remove()
   }, [])
 
+  const field = (name: Field, placeholder: string, suggestions: Contact[]) => (
+    <>
+      <TextInput
+        accessibilityLabel={placeholder}
+        style={styles.rowInput}
+        placeholderTextColor={colors.muted}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        value={draft[name]}
+        onChangeText={(value) => form.update({ [name]: value })}
+        onFocus={() => setTyping(name)}
+        onBlur={() => setTyping((now) => (now === name ? null : now))}
+      />
+      <SuggestionList contacts={suggestions} onChoose={(contact) => form.update({ [name]: withContact(draft[name], contact) })} />
+    </>
+  )
+
   return (
-    <FormScroll>
-      <Header title={t('Neue Nachricht')} back={{ label: t('Abbrechen'), onPress: leave }} />
+    <View style={styles.fill}>
+      <ScreenHead title={composeTitle(draft.subject)} subtitle={sender?.emailAddress || account.emailAddress || account.displayName} leave={{ icon: 'close', label: t('Schließen'), onPress: leave }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: cannotSend }}
+          disabled={cannotSend}
+          style={[styles.sendPill, cannotSend && styles.buttonDisabled]}
+          onPress={() => form.mayGo() && props.onSend(draft)}
+        >
+          <Icon name="sent" size={20} color={colors.onAccent} />
+          <Text style={styles.sendPillText}>{form.confirming ? t('Trotzdem senden') : t('Senden')}</Text>
+        </Pressable>
+      </ScreenHead>
       <ConfirmDialog
         visible={discarding}
         title={t('Nachricht noch nicht gesendet')}
@@ -100,143 +156,156 @@ export function ComposeScreen(props: {
           }
         ]}
       />
-      <Text style={styles.subtitle}>{t('Von {address}', { address: sender?.emailAddress || account.emailAddress || account.displayName })}</Text>
-      {identities.length > 1 ? (
-        <View style={styles.actions}>
-          {identities.map((identity) => (
-            <Chip
-              key={identity.id}
-              label={identity.displayName === '' || identity.displayName === identity.emailAddress ? identity.emailAddress : identity.displayName}
-              active={sender?.id === identity.id}
-              onPress={() => form.update(withIdentity(draft, sender, identity))}
-            />
-          ))}
-        </View>
-      ) : null}
-      {props.state.autosave ? <Text style={styles.hint}>{autosaveText(props.state.autosave)}</Text> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <FormInput
-        placeholder="An"
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        value={draft.to}
-        onChangeText={(to) => form.update({ to })}
-        onFocus={() => setTyping('to')}
-        onBlur={() => setTyping((now) => (now === 'to' ? null : now))}
-      />
-      <SuggestionList contacts={forTo} onChoose={(contact) => form.update({ to: withContact(draft.to, contact) })} />
-      <FormInput
-        placeholder={t('Kopie')}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        value={draft.cc}
-        onChangeText={(cc) => form.update({ cc })}
-        onFocus={() => setTyping('cc')}
-        onBlur={() => setTyping((now) => (now === 'cc' ? null : now))}
-      />
-      <SuggestionList contacts={forCc} onChoose={(contact) => form.update({ cc: withContact(draft.cc, contact) })} />
-      <FormInput
-        placeholder={t('Bcc (verdeckt)')}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        value={draft.bcc}
-        onChangeText={(bcc) => form.update({ bcc })}
-        onFocus={() => setTyping('bcc')}
-        onBlur={() => setTyping((now) => (now === 'bcc' ? null : now))}
-      />
-      <SuggestionList contacts={forBcc} onChoose={(contact) => form.update({ bcc: withContact(draft.bcc, contact) })} />
-      <FormInput
-        placeholder={t('Betreff')}
-        value={draft.subject}
-        onChangeText={(subject) => form.update({ subject })}
-      />
-      <SwitchRow
-        label={t('Formatierung')}
-        hint={t('Fett, kursiv, Listen, Zitate und Links. Der Text geht mit den Zeichen, wie du ihn schreibst, und daneben als formatierte Fassung.')}
-        value={draft.formatted === true}
-        onChange={(formatted) => {
-          form.update({ formatted })
-          if (!formatted) setPreviewing(false)
-        }}
-      />
-      {draft.formatted ? (
-        <FormatBar
-          body={draft.body}
-          selection={cursor}
-          previewing={previewing}
-          onPreview={setPreviewing}
-          onEdit={(edit) => {
-            form.update({ body: edit.text })
-            setForced(edit.selection)
-            setCursor(edit.selection)
-          }}
-        />
-      ) : null}
-      {draft.formatted && previewing ? (
-        <MailView html={renderHtml(draft.body)} inlineImages={{}} allowRemoteImages={false} onFacts={() => undefined} onLink={() => undefined} />
-      ) : (
-        <FormInput
-          style={styles.multiline}
-          placeholder={t('Nachricht')}
-          multiline
-          textAlignVertical="top"
-          value={draft.body}
-          selection={forced}
-          onSelectionChange={(event) => {
-            setCursor(event.nativeEvent.selection)
-            setForced(undefined)
-          }}
-          onChangeText={(body) => form.update({ body })}
-        />
-      )}
-      {draft.attachments.map((attached) => (
-        <View key={attached.path} style={styles.attachment}>
-          <Text style={styles.itemTitle}>📎 {attached.filename}</Text>
-          <Text style={styles.itemMeta}>{formatSize(attached.size)}</Text>
-          <Pressable onPress={() => form.detach(attached.path)}>
-            <Text style={styles.link}>{t('Entfernen')}</Text>
+      <KeyboardAvoidingView style={styles.fill} behavior="padding">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>
+          {error || form.notice || form.confirming ? (
+            <View style={styles.bleedPad}>
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              {form.notice ? <Text style={styles.error}>{form.notice}</Text> : null}
+              {form.confirming ? (
+                <Text style={styles.error}>{t('Du schreibst von einem Anhang, aber es ist keiner angehängt. Tippe noch einmal, wenn die Nachricht so raus soll.')}</Text>
+              ) : null}
+            </View>
+          ) : null}
+          <Pressable accessibilityRole={identities.length > 1 ? 'button' : 'text'} disabled={identities.length < 2} onPress={() => setChoosingSender(true)}>
+            <Line
+              label={t('Von')}
+              right={identities.length > 1 ? <Icon name="chevronDown" size={18} color={colors.muted} /> : undefined}
+            >
+              <Text style={styles.rowText} numberOfLines={1}>
+                {sender?.emailAddress || account.emailAddress || account.displayName}
+              </Text>
+            </Line>
           </Pressable>
+          <Line
+            label={t('An')}
+            right={
+              showMore ? undefined : (
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setMoreFields(true)} style={styles.rowMore}>
+                  <Text style={styles.rowMoreText}>{t('Kopie, Bcc')}</Text>
+                </Pressable>
+              )
+            }
+          >
+            {field('to', t('An'), forTo)}
+          </Line>
+          {showMore ? (
+            <>
+              <Line label={t('Kopie')}>{field('cc', t('Kopie'), forCc)}</Line>
+              <Line label={t('Bcc')}>{field('bcc', t('Bcc (verdeckt)'), forBcc)}</Line>
+            </>
+          ) : null}
+          <Line label={t('Betreff')}>
+            <TextInput accessibilityLabel={t('Betreff')} style={styles.rowInput} placeholderTextColor={colors.muted} value={draft.subject} onChangeText={(subject) => form.update({ subject })} />
+          </Line>
+          {draft.formatted ? (
+            <FormatBar
+              body={draft.body}
+              selection={cursor}
+              previewing={previewing}
+              onPreview={setPreviewing}
+              onEdit={(edit) => {
+                form.update({ body: edit.text })
+                setForced(edit.selection)
+                setCursor(edit.selection)
+              }}
+            />
+          ) : null}
+          {draft.formatted && previewing ? (
+            <View style={styles.bleedPad}>
+              <MailView html={renderHtml(draft.body)} inlineImages={{}} allowRemoteImages={false} onFacts={() => undefined} onLink={() => undefined} />
+            </View>
+          ) : (
+            <TextInput
+              accessibilityLabel={t('Nachricht')}
+              style={styles.composeBody}
+              placeholder={t('Nachricht')}
+              placeholderTextColor={colors.muted}
+              multiline
+              scrollEnabled={false}
+              textAlignVertical="top"
+              value={draft.body}
+              selection={forced}
+              onSelectionChange={(event) => {
+                setCursor(event.nativeEvent.selection)
+                setForced(undefined)
+              }}
+              onChangeText={(body) => form.update({ body })}
+            />
+          )}
+          {draft.attachments.map((attached) => (
+            <View key={attached.path} style={[styles.bleedPad, styles.attachment]}>
+              <View style={styles.markRow}>
+                <Icon name="attachment" size={16} color={colors.muted} />
+                <Text style={[styles.itemTitle, styles.fill]} numberOfLines={1}>
+                  {attached.filename}
+                </Text>
+              </View>
+              <Text style={styles.itemMeta}>{formatSize(attached.size)}</Text>
+              <Pressable accessibilityRole="button" onPress={() => form.detach(attached.path)}>
+                <Text style={styles.link}>{t('Entfernen')}</Text>
+              </Pressable>
+            </View>
+          ))}
+          {busy ? <Spinner /> : null}
+        </ScrollView>
+        <View style={[styles.toolbar, { paddingBottom: 6 + bottom }]}>
+          <IconButton name="attachment" label={t('Datei anhängen')} onPress={form.pick} />
+          <IconButton
+            name="format"
+            label={t('Formatierung')}
+            color={draft.formatted ? colors.accent : undefined}
+            onPress={() => {
+              form.update({ formatted: !draft.formatted })
+              if (draft.formatted) setPreviewing(false)
+            }}
+          />
+          <IconButton name="lock" label={t('Schutz')} color={protectedOn ? colors.accent : undefined} onPress={() => setProtecting(true)} />
+          <IconButton name="snoozed" label={t('Später senden')} disabled={cannotSend} onPress={() => form.mayGo() && setChoosingMoment(true)} />
+          <Text style={styles.toolbarNote} numberOfLines={1}>
+            {props.state.autosave ? autosaveText(props.state.autosave) : ''}
+          </Text>
         </View>
-      ))}
-      {form.notice ? <Text style={styles.error}>{form.notice}</Text> : null}
-      <View style={styles.actions}>
-        <Chip label={t('Datei anhängen')} active={false} icon="attachment" onPress={form.pick} />
-      </View>
-      <Text style={styles.section}>{t('Schutz')}</Text>
-      <View style={styles.group}>
-        <SwitchRow
-          label={t('Verschlüsseln')}
-          hint={t('Nur die Empfänger können den Inhalt lesen. Für jeden braucht es einen Schlüssel.')}
-          value={draft.encrypt === true}
-          onChange={(encrypt) => form.update({ encrypt })}
-        />
-        <SwitchRow
-          label={t('Signieren')}
-          hint={draft.encrypt ? t('Beim Verschlüsseln immer dabei.') : t('Die Empfänger können prüfen, dass die Nachricht von dir kommt.')}
-          value={draft.encrypt === true || draft.sign === true}
-          disabled={draft.encrypt === true}
-          onChange={(sign) => form.update({ sign })}
-        />
-      </View>
-      {draft.encrypt ? <RecipientKeys addresses={recipientAddresses(draft)} withoutKey={props.withoutKey} lookupKey={props.lookupKey} adoptKey={props.adoptKey} /> : null}
-      {draft.encrypt || draft.sign ? (
-        <Text style={styles.hint}>{t('Geschützt wird der Inhalt mit den Anhängen. Absender, Empfänger und Betreff bleiben lesbar, weil der Mailserver sie braucht.')}</Text>
-      ) : null}
-      {form.confirming ? (
-        <Text style={styles.error}>
-          {t('Du schreibst von einem Anhang, aber es ist keiner angehängt. Tippe noch einmal, wenn die Nachricht so raus soll.')}
-        </Text>
-      ) : null}
-      {busy ? <Spinner /> : null}
-      <Button
-        label={form.confirming ? t('Trotzdem senden') : t('Senden')}
-        disabled={busy || !hasRecipient(draft)}
-        onPress={() => form.mayGo() && props.onSend(draft)}
+      </KeyboardAvoidingView>
+      <ActionSheet
+        visible={choosingSender}
+        actions={identities.map((identity) => ({
+          label: identity.displayName === '' || identity.displayName === identity.emailAddress ? identity.emailAddress : `${identity.displayName} <${identity.emailAddress}>`,
+          onPress: () => form.update(withIdentity(draft, sender, identity))
+        }))}
+        onClose={() => setChoosingSender(false)}
       />
-      <Button label={t('Später senden')} variant="secondary" disabled={busy || !hasRecipient(draft)} onPress={() => form.mayGo() && setChoosingMoment(true)} />
+      <Modal transparent visible={protecting} animationType="fade" onRequestClose={() => setProtecting(false)}>
+        <Pressable style={styles.sheetBackdrop} onPress={() => setProtecting(false)}>
+          <Pressable style={[styles.sheet, { paddingBottom: 24 + bottom, maxHeight: '90%' }]} onPress={() => undefined}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <Text accessibilityRole="header" style={styles.dialogTitle}>
+                {t('Schutz')}
+              </Text>
+              <SwitchRow
+                label={t('Verschlüsseln')}
+                hint={t('Nur die Empfänger können den Inhalt lesen. Für jeden braucht es einen Schlüssel.')}
+                value={draft.encrypt === true}
+                onChange={(encrypt) => form.update({ encrypt })}
+              />
+              <SwitchRow
+                label={t('Signieren')}
+                hint={draft.encrypt ? t('Beim Verschlüsseln immer dabei.') : t('Die Empfänger können prüfen, dass die Nachricht von dir kommt.')}
+                value={draft.encrypt === true || draft.sign === true}
+                disabled={draft.encrypt === true}
+                onChange={(sign) => form.update({ sign })}
+              />
+              {draft.encrypt ? <RecipientKeys addresses={recipientAddresses(draft)} withoutKey={props.withoutKey} lookupKey={props.lookupKey} adoptKey={props.adoptKey} /> : null}
+              {draft.encrypt || draft.sign ? (
+                <Text style={styles.hint}>{t('Geschützt wird der Inhalt mit den Anhängen. Absender, Empfänger und Betreff bleiben lesbar, weil der Mailserver sie braucht.')}</Text>
+              ) : null}
+            </ScrollView>
+            <Pressable accessibilityRole="button" style={styles.button} onPress={() => setProtecting(false)}>
+              <Text style={styles.buttonText}>{t('Fertig')}</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
       <SnoozeSheet
         visible={choosingMoment}
         title={t('Später senden')}
@@ -244,6 +313,6 @@ export function ComposeScreen(props: {
         onChoose={(at) => props.onSend(draft, at)}
         onClose={() => setChoosingMoment(false)}
       />
-    </FormScroll>
+    </View>
   )
 }
