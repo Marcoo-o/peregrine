@@ -9,6 +9,7 @@ export const BAR_CONTEXTS: readonly BarContext[] = ['list', 'message', 'selectio
 export type BarAction =
   | 'search'
   | 'refresh'
+  | 'filter'
   | 'compose'
   | 'settings'
   | 'reply'
@@ -25,7 +26,7 @@ export type BarAction =
 
 /** Which actions each bar can have, in the order they are offered. */
 export const BAR_ACTIONS: Record<BarContext, readonly BarAction[]> = {
-  list: ['compose', 'search', 'refresh', 'settings'],
+  list: ['compose', 'search', 'refresh', 'filter', 'settings'],
   message: ['reply', 'replyAll', 'forward', 'archive', 'star', 'delete'],
   selection: ['read', 'unread', 'star', 'tag', 'snooze', 'archive', 'junk', 'delete']
 }
@@ -36,7 +37,7 @@ export const MAX_SLOTS = 4
 export type BarConfig = Record<BarContext, BarAction[]>
 
 export const DEFAULT_BAR: BarConfig = {
-  list: ['search', 'refresh', 'compose', 'settings'],
+  list: ['search', 'refresh', 'compose', 'filter'],
   message: ['reply', 'archive', 'star', 'delete'],
   selection: ['archive', 'delete', 'read', 'tag']
 }

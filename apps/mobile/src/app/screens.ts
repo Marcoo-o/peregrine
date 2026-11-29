@@ -88,6 +88,8 @@ export interface MessagesState {
   folder: Folder
   messages: StoredMessage[]
   showPreview: boolean
+  /** The account's folders, for the tabs that lead from one to another. */
+  folders: Folder[]
   /** The names of the account's folders by id, for saying where a message is on its way to. */
   folderNames: Record<string, string>
   busy: boolean

@@ -296,11 +296,12 @@ export class Navigator {
     status: { busy: boolean; error?: string; loadingOlder?: boolean }
   ): Promise<void> {
     const { db } = this.services
-    const folderNames = Object.fromEntries((await listFolders(db, account.id)).map((f) => [f.id, f.displayName]))
+    const folders = await listFolders(db, account.id)
+    const folderNames = Object.fromEntries(folders.map((f) => [f.id, f.displayName]))
     const messages = await listMessages(db, folder.id)
     const { showPreview } = await loadListSettings(db)
     const older = await hasOlder(db, folder.id)
-    this.store.showScreen({ name: 'messages', account, folder, messages, showPreview, folderNames, hasOlder: older, ...status })
+    this.store.showScreen({ name: 'messages', account, folder, messages, showPreview, folders, folderNames, hasOlder: older, ...status })
   }
 
   /**

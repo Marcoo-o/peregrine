@@ -16,6 +16,7 @@ import Info from 'lucide-react-native/icons/info'
 import KeyRound from 'lucide-react-native/icons/key-round'
 import Layers from 'lucide-react-native/icons/layers'
 import ListChecks from 'lucide-react-native/icons/list-checks'
+import ListFilter from 'lucide-react-native/icons/list-filter'
 import Lock from 'lucide-react-native/icons/lock'
 import Mail from 'lucide-react-native/icons/mail'
 import MailOpen from 'lucide-react-native/icons/mail-open'
@@ -57,6 +58,7 @@ const ICONS = {
   today: ListChecks,
   snoozed: Clock,
   search: Search,
+  filter: ListFilter,
   star: Star,
   unread: Mail,
   read: MailOpen,

@@ -98,7 +98,7 @@ export function MessageRow(props: {
         </View>
         <TagChips flags={message.flags} />
         {props.showPreview !== false && message.preview ? (
-          <Text style={styles.preview} numberOfLines={2}>
+          <Text style={styles.preview} numberOfLines={1}>
             {message.preview}
           </Text>
         ) : null}

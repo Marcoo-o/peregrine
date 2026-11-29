@@ -382,7 +382,6 @@
   "Jetzt sichern": "Back up now",
   "Jetzt zurückholen": "Get it back now",
   "Keine Antwort nach {n} Sekunden": "No answer after {n} seconds",
-  "Keine Nachricht passt zu den Filtern.": "No message matches the filters.",
   "Keine Nachrichten": "No messages",
   "Keine Verbindung": "No connection",
   "Keine Verbindung. Gezeigt wird, was schon geladen ist.": "No connection. What is already loaded is shown.",
@@ -868,5 +867,28 @@
     "other": "{count} unread messages"
   },
   "Auswahl": "Selection",
-  "{count} ungelesen": "{count} unread"
+  "{count} ungelesen": "{count} unread",
+  "Alle Einstellungen": "All settings",
+  "Alles lokal, nichts verfolgt.": "Everything local, nothing tracked.",
+  "Auswahl beenden": "End the selection",
+  "Diese Liste durchsuchen": "Search this list",
+  "Dieser Ordner ist leer.": "This folder is empty.",
+  "Filter": "Filter",
+  "Filter zurücksetzen": "Reset the filters",
+  "Filtern und sortieren": "Filter and sort",
+  "Gefiltert: {names}": "Filtered: {names}",
+  "Hier ist nichts.": "Nothing here.",
+  "In allen Postfächern suchen: „{query}“": "Search all mailboxes for “{query}”",
+  "Nichts passt.": "Nothing matches.",
+  "Reihenfolge": "Order",
+  "Schnellzugriff": "Quick access",
+  "Suchen in {name}": "Search in {name}",
+  "Welche Aktionen unten stehen, und in welcher Reihenfolge": "Which actions are at the bottom, and in which order",
+  "Zeigen": "Show",
+  "Zur Suche und den Filtern gibt es keine Nachricht.": "There is no message for the search and the filters.",
+  "Zurücksetzen": "Reset",
+  "{count} Ordner|{count} Ordner": {
+    "one": "{count} folder",
+    "other": "{count} folders"
+  }
 }

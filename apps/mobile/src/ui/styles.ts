@@ -34,6 +34,23 @@ function createStyles({ colors }: Theme) {
     page: { flex: 1, backgroundColor: colors.background, paddingHorizontal: SIZE.padding, paddingTop: SIZE.gap },
     fill: { flex: 1 },
     // A screen that is a list is full width: the head and the bar reach the edges, and each row keeps its own space.
+    // The line over a list that is narrowed, what a list says when it is empty, and the way from the search of a list to the search of everything.
+    activeFilter: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SIZE.padding, minHeight: 44 },
+    activeFilterText: { flex: 1, fontSize: 13, color: colors.muted },
+    activeFilterReset: { minHeight: 44, justifyContent: 'center' },
+    activeFilterResetText: { fontSize: 13, fontWeight: '800', color: colors.accent },
+    empty: { alignItems: 'center', paddingHorizontal: 32, paddingVertical: 48, gap: 6 },
+    emptyIcon: { width: 84, height: 84, borderRadius: 28, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+    emptyTitle: { fontSize: 19, fontWeight: '800', color: colors.text, textAlign: 'center' },
+    emptyText: { fontSize: 15, color: colors.muted, textAlign: 'center', marginBottom: 8 },
+    searchAll: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: SIZE.padding, backgroundColor: colors.accentSoft },
+    searchAllText: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.accent },
+    // The head of a list while messages are chosen: in the accent, with how many and the way out.
+    selectionBar: { backgroundColor: colors.accent, flexDirection: 'row', alignItems: 'center', paddingBottom: 6, paddingHorizontal: 4 },
+    selectionTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.onAccent, paddingLeft: 6 },
+    selectionAction: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 14 },
+    selectionActionText: { fontSize: 15, fontWeight: '800', color: colors.onAccent },
+    heroMark: { width: 52, height: 52, borderRadius: SIZE.card, alignItems: 'center', justifyContent: 'center' },
     heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
     heroSub: { fontSize: 13, fontWeight: '500' },
     pageBleed: { flex: 1, backgroundColor: colors.background },

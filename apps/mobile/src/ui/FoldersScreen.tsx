@@ -1,19 +1,19 @@
-import { useMemo, useState } from 'react'
-import { FlatList, Pressable, Text, View } from 'react-native'
+import { useMemo, useRef, useState } from 'react'
+import { Animated, FlatList, Text, View } from 'react-native'
 import type { FoldersState } from '../app/screens'
 import { buildFolderTree, visibleRows } from '../folderTree'
 import type { Folder } from '../folders'
+import { ActionBar } from './ActionBar'
 import { ActionSheet } from './ActionSheet'
-import { Button, Fab, IconButton } from './controls'
+import { Button } from './controls'
 import { ConfirmDialog } from './ConfirmDialog'
+import { useDrawer } from './drawer'
 import { folderIconName } from './folderIcon'
 import { folderLabel } from './folderLabel'
-import { Icon } from './Icon'
+import { ListHero } from './ListHero'
 import { ListRow } from './ListRow'
-import { TopBar } from './TopBar'
 import { useStyles } from './useStyles'
-import { useTheme } from './useTheme'
-import { t } from '../i18n'
+import { t, tn } from '../i18n'
 
 export function FoldersScreen(props: {
   state: FoldersState
@@ -30,7 +30,8 @@ export function FoldersScreen(props: {
   onCompose: () => void
 }) {
   const styles = useStyles()
-  const { colors } = useTheme()
+  const drawer = useDrawer()
+  const scrollY = useRef(new Animated.Value(0)).current
   const { account, folders, unread, offline } = props.state
   // The paths of the folders that are closed. Folders start open, so that nothing is hidden that has not been closed.
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
@@ -38,6 +39,7 @@ export function FoldersScreen(props: {
   const [menu, setMenu] = useState(false)
   const rows = useMemo(() => visibleRows(buildFolderTree(folders), closed, unread), [folders, closed, unread])
   const nested = rows.some((row) => row.expanded !== null)
+  const unreadTotal = Object.values(unread).reduce((sum, count) => sum + count, 0)
 
   const toggle = (path: string) =>
     setClosed((current) => {
@@ -48,23 +50,25 @@ export function FoldersScreen(props: {
 
   return (
     <View style={styles.fill}>
-      <TopBar onSearch={props.onSearch} onSettings={props.onSettings} />
-      <View style={styles.accountTitleRow}>
-        <View style={[styles.accountSquare, { backgroundColor: account.color }]} />
-        <Text accessibilityRole="header" style={[styles.listTitle, { flex: 1 }]} numberOfLines={1}>
-          {account.displayName}
-        </Text>
-        <IconButton name="more" label={t('Konto')} onPress={() => setMenu(true)} />
-      </View>
+      <ListHero
+        title={account.displayName}
+        subtitle={unreadTotal > 0 ? t('{count} ungelesen', { count: unreadTotal }) : tn(folders.length, '{count} Ordner', '{count} Ordner')}
+        scrollY={scrollY}
+        onMenu={drawer.open}
+        onSearch={props.onSearch}
+        extra={{ icon: 'more', label: t('Konto'), onPress: () => setMenu(true) }}
+      />
       {offline ? (
-        <View>
+        <View style={styles.bleedPad}>
           <Text style={styles.error}>{offline}</Text>
           <Button label={t('Erneut verbinden')} onPress={props.onConnect} />
         </View>
       ) : null}
       <FlatList
         data={rows}
-        contentContainerStyle={styles.listBottom}
+        contentContainerStyle={[styles.listBottom, styles.bleedPad]}
+        onScroll={(event) => scrollY.setValue(event.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={16}
         keyExtractor={(row) => row.node.path}
         renderItem={({ item }) => {
           const { node } = item
@@ -84,7 +88,7 @@ export function FoldersScreen(props: {
           )
         }}
       />
-      <Fab label={t('Neue Nachricht')} onPress={props.onCompose} />
+      <ActionBar context="list" fixed={['compose', 'search', 'settings']} handlers={{ compose: props.onCompose, search: props.onSearch, settings: props.onSettings }} />
       <ActionSheet
         visible={menu}
         actions={[

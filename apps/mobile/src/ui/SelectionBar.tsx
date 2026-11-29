@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { tagCoverage, type Tag } from '../tags'
 import { ActionBar } from './ActionBar'
 import { Icon } from './Icon'
@@ -11,23 +12,23 @@ import { useStyles } from './useStyles'
 import { useTheme } from './useTheme'
 import { t } from '../i18n'
 
-/** The top of a list while messages are chosen: how many, and the way out of the choice, and choosing all. */
+/** The top of a list while messages are chosen, in the accent: the way out of the choice, how many, and choosing all. */
 export function SelectionHeader(props: { selection: Selection; total: number }) {
   const styles = useStyles()
   const { colors } = useTheme()
+  const insets = useSafeAreaInsets()
   const { selection } = props
   return (
-    <View style={styles.selectionHeader}>
-      <Pressable accessibilityRole="button" style={styles.back} onPress={selection.clear}>
-        <Icon name="close" size={20} color={colors.accent} />
-        <Text style={styles.backText}>{t('Abbrechen')}</Text>
+    <View style={[styles.selectionBar, { paddingTop: insets.top + 6 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Auswahl beenden')} style={styles.iconButton} onPress={selection.clear}>
+        <Icon name="close" size={22} color={colors.onAccent} />
       </Pressable>
-      <Text accessibilityRole="header" style={styles.selectionCount}>
+      <Text accessibilityRole="header" style={styles.selectionTitle}>
         {t('{count} ausgewählt', { count: selection.picked.length })}
       </Text>
       {selection.picked.length < props.total ? (
-        <Pressable accessibilityRole="button" style={styles.back} onPress={selection.chooseAll}>
-          <Text style={styles.backText}>{t('Alle')}</Text>
+        <Pressable accessibilityRole="button" style={styles.selectionAction} onPress={selection.chooseAll}>
+          <Text style={styles.selectionActionText}>{t('Alle')}</Text>
         </Pressable>
       ) : null}
     </View>
