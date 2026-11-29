@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Email
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
@@ -114,12 +115,11 @@ class PeregrineContactsModule(context: ReactApplicationContext) : ReactContextBa
     Thread {
         try {
           val found = Arguments.createMap()
-          val email = ContactsContract.CommonDataKinds.Email
           // A statement takes a limited number of values, so the addresses go in turns.
           for (chunk in wanted.chunked(CHUNK)) {
             val marks = chunk.joinToString(",") { "?" }
             reactApplicationContext.contentResolver
-              .query(email.CONTENT_URI, arrayOf(email.ADDRESS, email.PHOTO_THUMBNAIL_URI), "LOWER(${email.ADDRESS}) IN ($marks)", chunk.toTypedArray(), null)
+              .query(Email.CONTENT_URI, arrayOf(Email.ADDRESS, Email.PHOTO_THUMBNAIL_URI), "LOWER(${Email.ADDRESS}) IN ($marks)", chunk.toTypedArray(), null)
               ?.use { cursor ->
                 while (cursor.moveToNext()) {
                   val address = cursor.getString(0)?.trim()?.lowercase() ?: continue
