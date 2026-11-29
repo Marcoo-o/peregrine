@@ -101,6 +101,7 @@ function createStyles({ colors }: Theme) {
     optionText: { flex: 1, fontSize: 16, color: colors.text },
     optionTextChosen: { color: colors.accent, fontWeight: '700' },
     resultsLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+    offlineLine: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16 },
     heroMark: { width: 52, height: 52, borderRadius: SIZE.card, alignItems: 'center', justifyContent: 'center' },
     heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
     heroSub: { fontSize: 13, fontWeight: '500' },
