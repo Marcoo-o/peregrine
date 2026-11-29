@@ -12,6 +12,8 @@ import { createPlatform } from './src/platform'
 import type { SidebarData } from './src/sidebar'
 import type { BarConfig } from './src/actionBar'
 import { BarControlContext } from './src/ui/barActions'
+import type { FontScale, Look } from './src/appearance'
+import { ViewControlContext } from './src/ui/ViewSheet'
 import { DrawerContext, locationOf, showsDrawer } from './src/ui/drawer'
 import { SafetyContext } from './src/ui/safety'
 import { SortContext } from './src/ui/sort'
@@ -49,6 +51,14 @@ export default function App() {
     [state.sort, state.conversations, application]
   )
   const barControl = useMemo(() => ({ save: (config: BarConfig) => void application?.settings.setActionBar(config) }), [application])
+  const viewControl = useMemo(
+    () => ({
+      setLook: (change: Partial<Look>) => void application?.settings.setLookInPlace(change),
+      setFontScale: (scale: FontScale) => void application?.settings.setFontScaleInPlace(scale),
+      setShowPreview: (on: boolean) => void application?.settings.setShowPreviewInPlace(on)
+    }),
+    [application]
+  )
   const { width } = useWindowDimensions()
   // The lists are the full width of the screen, their head reaches up under the status bar and their bar floats at the bottom; the other screens keep a margin.
   const bleed = !state.locked && (state.screen.name === 'unified' || state.screen.name === 'messages' || state.screen.name === 'folders' || state.screen.name === 'accounts' || state.screen.name === 'compose' || state.screen.name === 'message' || state.screen.name === 'search')
@@ -149,6 +159,7 @@ export default function App() {
               <SafetyContext.Provider value={state.safety}>
                 <SortContext.Provider value={sortControl}>
                   <BarControlContext.Provider value={barControl}>
+                  <ViewControlContext.Provider value={viewControl}>
                   {application && state.locked ? (
                     <LockScreen onUnlock={() => void application.lock.unlock()} />
                   ) : application && left ? (
@@ -173,6 +184,7 @@ export default function App() {
                   ) : (
                     <LoadingScreen />
                   )}
+                  </ViewControlContext.Provider>
                   </BarControlContext.Provider>
                 </SortContext.Provider>
               </SafetyContext.Provider>

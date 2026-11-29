@@ -10,6 +10,7 @@ export type BarAction =
   | 'search'
   | 'refresh'
   | 'filter'
+  | 'view'
   | 'compose'
   | 'settings'
   | 'reply'
@@ -26,7 +27,7 @@ export type BarAction =
 
 /** Which actions each bar can have, in the order they are offered. */
 export const BAR_ACTIONS: Record<BarContext, readonly BarAction[]> = {
-  list: ['compose', 'search', 'refresh', 'filter', 'settings'],
+  list: ['compose', 'search', 'refresh', 'filter', 'view', 'settings'],
   message: ['reply', 'replyAll', 'forward', 'archive', 'star', 'delete'],
   selection: ['read', 'unread', 'star', 'tag', 'snooze', 'archive', 'junk', 'delete']
 }
