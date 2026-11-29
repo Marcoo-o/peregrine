@@ -7,7 +7,6 @@ import { ContactsController } from './ContactsController'
 import { FilterRulesController } from './FilterRulesController'
 import { applyAutoBackup } from '../autoBackup'
 import { BackupController } from './BackupController'
-import { TasksController } from './TasksController'
 import { FolderController } from './FolderController'
 import { LockController } from './LockController'
 import { SenderController } from './SenderController'
@@ -43,7 +42,6 @@ export class Application {
   readonly folders: FolderController
   readonly contacts: ContactsController
   readonly filters: FilterRulesController
-  readonly tasks: TasksController
   readonly backup: BackupController
   readonly lock: LockController
   readonly senders: SenderController
@@ -74,7 +72,6 @@ export class Application {
     this.folders = new FolderController(services, store, this.navigator)
     this.contacts = new ContactsController(services, store)
     this.filters = new FilterRulesController(services, store)
-    this.tasks = new TasksController(services, store, this.messages)
     this.backup = new BackupController(services, store, () => this.reloadSettings())
     this.senders = new SenderController(services, store, this.navigator, this.identities)
   }

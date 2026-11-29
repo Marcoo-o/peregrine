@@ -9,7 +9,7 @@ import { newId } from './ids'
  * What a backup holds and how it is made and put back. The file it is written to is `@waxy/core/backupFormat`: this is its content, which is a JSON document.
  *
  * What is in it is what the user made and would not get back from the server: the accounts, with their passwords only when asked for, the identities and signatures,
- * the OpenPGP keys (the private halves only when asked for), the contacts, the tags, the rules, the tasks, and the settings. What is not: the messages (the server
+ * the OpenPGP keys (the private halves only when asked for), the contacts, the tags, the rules, and the settings. What is not: the messages (the server
  * has them), what waits in the queue, the lock of the application and what is of this device (the registration for push, the quiet hours).
  *
  * Putting it back adds and never replaces: what is there already is left as it is and counted as there, so that a backup can be put back twice, onto a phone that is
@@ -69,15 +69,6 @@ export interface BundleRule {
   sortOrder: number
 }
 
-export interface BundleTask {
-  title: string
-  notes: string
-  recurrence: string
-  startDay: string
-  items: Array<{ title: string; doneOn: string | null }>
-  completions: string[]
-}
-
 /** What backups called themselves before the application was named Waxy. */
 const LEGACY_APP = 'peregrine'
 
@@ -92,7 +83,6 @@ export interface BackupBundle {
   contacts: Array<{ name: string; email: string; createdAt: number }>
   tags: Array<{ name: string; keyword: string; color: string; sortOrder: number }>
   rules: BundleRule[]
-  tasks: BundleTask[]
   settings: Record<string, string>
 }
 
@@ -110,11 +100,10 @@ export interface BackupCounts {
   contacts: number
   tags: number
   rules: number
-  tasks: number
   settings: number
 }
 
-export const NO_COUNTS: BackupCounts = { accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, tasks: 0, settings: 0 }
+export const NO_COUNTS: BackupCounts = { accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, settings: 0 }
 
 export interface RestoreResult {
   /** What was new and is there now. */
@@ -146,7 +135,6 @@ export function countsText(counts: BackupCounts): string {
     counts.contacts > 0 ? tn(counts.contacts, '{count} Kontakt', '{count} Kontakte') : '',
     counts.tags > 0 ? tn(counts.tags, '{count} Tag', '{count} Tags') : '',
     counts.rules > 0 ? tn(counts.rules, '{count} Regel', '{count} Regeln') : '',
-    counts.tasks > 0 ? tn(counts.tasks, '{count} Aufgabe', '{count} Aufgaben') : '',
     counts.settings > 0 ? tn(counts.settings, '{count} Einstellung', '{count} Einstellungen') : ''
   ].filter((part) => part !== '')
   return parts.length > 0 ? parts.join(', ') : t('nichts')
@@ -159,7 +147,6 @@ export const countsOf = (bundle: BackupBundle): BackupCounts => ({
   contacts: bundle.contacts.length,
   tags: bundle.tags.length,
   rules: bundle.rules.length,
-  tasks: bundle.tasks.length,
   settings: Object.keys(bundle.settings).length
 })
 
@@ -168,7 +155,6 @@ export async function collectBackup(db: SqlDb, options: BackupOptions, now: numb
   const accounts = await db.all<Record<string, unknown>>('SELECT * FROM accounts ORDER BY created_at, id')
   const folders = await db.all<{ id: string; imap_path: string }>('SELECT id, imap_path FROM folders')
   const pathOf = new Map(folders.map((folder) => [folder.id, folder.imap_path]))
-  const tasks = await db.all<{ id: string; title: string; notes: string; recurrence: string; start_day: string }>('SELECT id, title, notes, recurrence, start_day FROM tasks ORDER BY sort_order, rowid')
   const settings: Record<string, string> = {}
   for (const name of BACKED_UP_SETTINGS) {
     const row = await db.get<{ value: string }>('SELECT value FROM settings WHERE name = ?', name)
@@ -237,16 +223,6 @@ export async function collectBackup(db: SqlDb, options: BackupOptions, now: numb
       enabled: row.enabled === 1,
       sortOrder: row.sort_order as number
     })),
-    tasks: await Promise.all(
-      tasks.map(async (task) => ({
-        title: task.title,
-        notes: task.notes,
-        recurrence: task.recurrence,
-        startDay: task.start_day,
-        items: (await db.all<{ title: string; done_on: string | null }>('SELECT title, done_on FROM task_items WHERE task_id = ? ORDER BY sort_order, rowid', task.id)).map((item) => ({ title: item.title, doneOn: item.done_on })),
-        completions: (await db.all<{ occurred_on: string }>('SELECT occurred_on FROM task_completions WHERE task_id = ? ORDER BY occurred_on', task.id)).map((row) => row.occurred_on)
-      }))
-    ),
     settings
   }
 }
@@ -292,7 +268,6 @@ export async function openBackup(cipher: BackupCipher, file: Uint8Array, passwor
       contacts: list(given.contacts),
       tags: list(given.tags),
       rules: list(given.rules),
-      tasks: list(given.tasks),
       settings: given.settings && typeof given.settings === 'object' ? given.settings : {}
     }
   }
@@ -430,20 +405,6 @@ export async function restoreBackup(db: SqlDb, bundle: BackupBundle): Promise<Re
         newId(), accountId, rule.name, rule.matchMode, conditions, JSON.stringify(actions), rule.enabled ? 1 : 0, (last?.m ?? -1) + 1
       )
       added.rules += 1
-    }
-
-    for (const task of bundle.tasks) {
-      const same = await tx.get('SELECT 1 AS found FROM tasks WHERE title = ? AND recurrence = ? AND start_day = ?', task.title, task.recurrence, task.startDay)
-      if (same) {
-        known.tasks += 1
-        continue
-      }
-      const id = newId()
-      const next = await tx.get<{ n: number }>('SELECT COALESCE(MAX(sort_order), 0) + 1 AS n FROM tasks')
-      await tx.run('INSERT INTO tasks (id, title, notes, recurrence, start_day, sort_order) VALUES (?, ?, ?, ?, ?, ?)', id, task.title, task.notes, task.recurrence, task.startDay, next?.n ?? 1)
-      for (const [index, item] of task.items.entries()) await tx.run('INSERT INTO task_items (id, task_id, title, done_on, sort_order) VALUES (?, ?, ?, ?, ?)', newId(), id, item.title, item.doneOn, index)
-      for (const day of task.completions) await tx.run('INSERT OR IGNORE INTO task_completions (task_id, occurred_on) VALUES (?, ?)', id, day)
-      added.tasks += 1
     }
 
     // Settings: only those a backup carries, and only where the phone has not set them itself.

@@ -45,6 +45,8 @@ describe('isTagKeyword', () => {
     expect(isTagKeyword('\\Flagged')).toBe(false)
     expect(isTagKeyword('$Junk')).toBe(false)
     expect(isTagKeyword('$forwarded')).toBe(false)
+    for (const mark of ['NonJunk', '$NonJunk', 'NotJunk', '$NotJunk', 'Junk', 'nonjunk']) expect(isTagKeyword(mark)).toBe(false)
+    expect(isTagKeyword('Junkyard')).toBe(true)
   })
 
   it('accepts an ordinary keyword', () => {

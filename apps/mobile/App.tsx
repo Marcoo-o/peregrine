@@ -138,7 +138,6 @@ export default function App() {
                 onAccounts={() => go(() => application.navigator.showAccounts())}
                 onAddAccount={() => go(() => application.navigator.showLogin())}
                 onSettings={() => go(() => application.settings.show())}
-                onTasks={() => go(() => application.tasks.show())}
               />
             ) : null}
           </SafeAreaView>

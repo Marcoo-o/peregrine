@@ -26,8 +26,6 @@ export function backAction(
       return () => void settings.back()
     case 'backup':
       return () => void settings.show()
-    case 'tasks':
-      return () => void navigator.showAccounts()
     case 'filterRules':
     case 'contacts':
       return () => void settings.show()

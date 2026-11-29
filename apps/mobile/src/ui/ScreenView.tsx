@@ -13,7 +13,6 @@ import { ThreadScreen } from './ThreadScreen'
 import { ContactsScreen } from './ContactsScreen'
 import { BackupScreen } from './BackupScreen'
 import { FilterRulesScreen } from './FilterRulesScreen'
-import { TasksScreen } from './TasksScreen'
 import { LoadingScreen } from './LoadingScreen'
 import { LoginScreen } from './LoginScreen'
 import { MessageScreen } from './MessageScreen'
@@ -27,7 +26,7 @@ import { UnifiedScreen } from './UnifiedScreen'
 
 /** The screen for what the application is showing, with what each of its buttons does handed to it. */
 export function ScreenView(props: { application: Application; screen: Screen }): ReactElement {
-  const { navigator, messages, compose, accounts, settings, selection, tags, keys, folders, senders, contacts, filters, tasks, backup, services } = props.application
+  const { navigator, messages, compose, accounts, settings, selection, tags, keys, folders, senders, contacts, filters, backup, services } = props.application
   const { screen } = props
 
   switch (screen.name) {
@@ -155,7 +154,6 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           onSource={() => messages.showSource(screen)}
           onPrint={() => messages.print(screen)}
           onAddContact={() => messages.addSenderToContacts(screen)}
-          onAddTask={() => messages.addToTasks(screen, (link, subject) => tasks.addMessage(link, subject))}
           onSaveSource={() => messages.saveSource(screen)}
           onFindKey={(address) => keys.findFor(address)}
           onDelete={() => messages.delete(screen)}
@@ -210,21 +208,6 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           onForgetPassword={() => backup.forgetPassword()}
           onRunAuto={() => backup.runAutoNow()}
           onBack={() => settings.show()}
-        />
-      )
-    case 'tasks':
-      return (
-        <TasksScreen
-          state={screen}
-          onBack={() => navigator.showAccounts()}
-          onAdd={(title, repeat) => tasks.add(title, repeat)}
-          onDone={(id, done) => tasks.setDone(id, done)}
-          onItem={(itemId, done) => tasks.setItem(itemId, done)}
-          onAddItem={(taskId, title) => tasks.addItem(taskId, title)}
-          onRemoveItem={(itemId) => tasks.removeItem(itemId)}
-          onDefer={(id) => tasks.defer(id)}
-          onRemove={(id) => tasks.remove(id)}
-          onOpenMessage={(task) => (task.link ? tasks.openMessage(task.link) : undefined)}
         />
       )
     case 'filterRules':
