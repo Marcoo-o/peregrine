@@ -16,6 +16,8 @@ export interface DeviceContacts {
   ensurePermission(): Promise<boolean>
   /** The people whose name or address begins with what was typed, at most `limit`. */
   search(typed: string, limit: number): Promise<Contact[]>
+  /** The picture each of the people has in the address book, by address in lower case, for those who have one. */
+  photos(addresses: string[]): Promise<Record<string, string>>
 }
 
 /**

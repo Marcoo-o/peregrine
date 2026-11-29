@@ -12,7 +12,7 @@ import { roleOf } from '../unified'
 import { decideLink } from '../reading/linkGuard'
 import type { UnsubscribeMode } from '@peregrine/core/unsubscribe'
 import { unsubscribeOffer } from '../reading/unsubscribeAdvice'
-import { ActionSheet } from './ActionSheet'
+import type { SheetAction } from './ActionSheet'
 import { UnsubscribeSheet } from './UnsubscribeSheet'
 import { AttachmentList } from './AttachmentList'
 import { Spinner } from './controls'
@@ -80,7 +80,6 @@ export function MessageScreen(props: {
   const [showImages, setShowImages] = useState(false)
   const [facts, setFacts] = useState<PageFacts | null>(null)
   const [pendingLink, setPendingLink] = useState<LinkAnalysis | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [tagging, setTagging] = useState(false)
   const [snoozing, setSnoozing] = useState(false)
   const [unsubscribing, setUnsubscribing] = useState(false)
@@ -112,6 +111,28 @@ export function MessageScreen(props: {
     else if (decision.action === 'confirm') setPendingLink(decision.analysis)
   }
 
+  // What is done less often, which the bar's "More" offers beside what is not on the bar.
+  const menuActions: SheetAction[] = [
+    { label: t('Als ungelesen markieren'), onPress: props.onToggleSeen },
+    { label: t('Tags …'), onPress: () => setTagging(true) },
+    summary.snoozedUntil !== null && summary.snoozedUntil > Date.now()
+      ? { label: t('Jetzt zurückholen'), onPress: props.onUnsnooze }
+      : { label: t('Später erinnern …'), onPress: () => setSnoozing(true) },
+    { label: t('Verschieben …'), onPress: props.onMove },
+    { label: t('Als Spam markieren'), onPress: props.onJunk },
+    ...(unsubscribe ? [{ label: t('Vom Newsletter abmelden …'), onPress: () => setUnsubscribing(true) }] : []),
+    ...(message ? [{ label: t('Drucken oder als PDF speichern'), onPress: props.onPrint }] : []),
+    ...(message ? [{ label: t('Zu Kontakten hinzufügen'), onPress: props.onAddContact }] : []),
+    { label: t('Auf die Liste für heute'), onPress: props.onAddTask },
+    ...(senderAddress ? [{ label: t('Schlüssel des Absenders suchen'), onPress: () => props.onFindKey(senderAddress) }] : []),
+    ...(props.state.raw
+      ? [
+          { label: t('Quelltext anzeigen'), onPress: props.onSource },
+          { label: t('Als .eml speichern'), onPress: props.onSaveSource }
+        ]
+      : [])
+  ]
+
   return (
     <View style={styles.fill}>
       <BackBar label={t('Zurück')} onPress={props.onBack} />
@@ -121,7 +142,6 @@ export function MessageScreen(props: {
           from={message?.from || summary.sender}
           to={message?.to ?? ''}
           cc={message?.cc ?? ''}
-          color={account.color}
         />
         <Text style={styles.itemMeta}>{writtenAt(summary.dateMs)}</Text>
         <TagChips flags={summary.flags} all />
@@ -158,33 +178,9 @@ export function MessageScreen(props: {
         onArchive={props.onArchive}
         onToggleFlag={props.onToggleFlag}
         onDelete={props.onDelete}
-        onMore={() => setMenuOpen(true)}
+        extra={menuActions}
       />
 
-      <ActionSheet
-        visible={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        actions={[
-          { label: t('Als ungelesen markieren'), onPress: props.onToggleSeen },
-          { label: t('Tags …'), onPress: () => setTagging(true) },
-          summary.snoozedUntil !== null && summary.snoozedUntil > Date.now()
-            ? { label: t('Jetzt zurückholen'), onPress: props.onUnsnooze }
-            : { label: t('Später erinnern …'), onPress: () => setSnoozing(true) },
-          { label: t('Verschieben …'), onPress: props.onMove },
-          { label: t('Als Spam markieren'), onPress: props.onJunk },
-          ...(unsubscribe ? [{ label: t('Vom Newsletter abmelden …'), onPress: () => setUnsubscribing(true) }] : []),
-          ...(message ? [{ label: t('Drucken oder als PDF speichern'), onPress: props.onPrint }] : []),
-          ...(message ? [{ label: t('Zu Kontakten hinzufügen'), onPress: props.onAddContact }] : []),
-          { label: t('Auf die Liste für heute'), onPress: props.onAddTask },
-          ...(senderAddress ? [{ label: t('Schlüssel des Absenders suchen'), onPress: () => props.onFindKey(senderAddress) }] : []),
-          ...(props.state.raw
-            ? [
-                { label: t('Quelltext anzeigen'), onPress: props.onSource },
-                { label: t('Als .eml speichern'), onPress: props.onSaveSource }
-              ]
-            : [])
-        ]}
-      />
       <UnsubscribeSheet
         advice={unsubscribing && unsubscribe ? unsubscribe.advice : null}
         senderDomain={unsubscribe?.senderDomain ?? ''}

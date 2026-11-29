@@ -1,6 +1,6 @@
 import type { SqlDb } from '@peregrine/core/sqlDb'
 import type { Density } from './ui/scaleStyles'
-import { ACCENTS, DEFAULT_ACCENT, type AccentName } from './ui/theme'
+import { DEFAULT_STYLE, STYLES, type StyleName } from './ui/theme'
 import { msg } from './i18n'
 
 /** Whether the application is light or dark whatever the system is, or follows it. */
@@ -141,12 +141,15 @@ export const DENSITIES: ReadonlyArray<{ density: Density; label: string }> = [
 
 /** What the user chose of how the application looks besides light and dark and the size of the text. */
 export interface Look {
-  accent: AccentName
+  /** The colour world: one of the six, each in light and dark. */
+  style: StyleName
   dateFormat: DateFormat
   density: Density
+  /** Whether the lists are divided by time (today, yesterday, this week, this month, this year, each year before), each part of which folds. */
+  groupByTime: boolean
 }
 
-export const DEFAULT_LOOK: Look = { accent: DEFAULT_ACCENT, dateFormat: 'relative', density: 'cozy' }
+export const DEFAULT_LOOK: Look = { style: DEFAULT_STYLE, dateFormat: 'relative', density: 'cozy', groupByTime: true }
 
 const LOOK_NAME = 'look'
 
@@ -157,9 +160,11 @@ export async function loadLook(db: SqlDb): Promise<Look> {
   try {
     const given = (JSON.parse(row.value) as Record<string, unknown> | null) ?? {}
     return {
-      accent: typeof given.accent === 'string' && given.accent in ACCENTS ? (given.accent as AccentName) : DEFAULT_LOOK.accent,
+      // What was stored before the colour worlds, an accent colour, is not one of them and takes the default.
+      style: STYLES.includes(given.style as StyleName) ? (given.style as StyleName) : DEFAULT_LOOK.style,
       dateFormat: DATE_FORMATS.some((choice) => choice.format === given.dateFormat) ? (given.dateFormat as DateFormat) : DEFAULT_LOOK.dateFormat,
-      density: DENSITIES.some((choice) => choice.density === given.density) ? (given.density as Density) : DEFAULT_LOOK.density
+      density: DENSITIES.some((choice) => choice.density === given.density) ? (given.density as Density) : DEFAULT_LOOK.density,
+      groupByTime: typeof given.groupByTime === 'boolean' ? given.groupByTime : DEFAULT_LOOK.groupByTime
     }
   } catch {
     return DEFAULT_LOOK
@@ -186,7 +191,7 @@ export const look = {
     return currentLook
   },
   set(next: Look): void {
-    if (next.accent === currentLook.accent && next.dateFormat === currentLook.dateFormat && next.density === currentLook.density) return
+    if (next.style === currentLook.style && next.dateFormat === currentLook.dateFormat && next.density === currentLook.density && next.groupByTime === currentLook.groupByTime) return
     currentLook = next
     lookListeners.forEach((listener) => listener())
   },

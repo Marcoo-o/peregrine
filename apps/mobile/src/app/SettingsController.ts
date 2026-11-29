@@ -1,4 +1,5 @@
 import { parseTimeOfDay } from '@peregrine/core/notificationPolicy'
+import { barConfig, saveBar, type BarConfig } from '../actionBar'
 import { listAccounts } from '../accounts'
 import type { PushState } from '../background/devices'
 import { applyPush } from '../background/push'
@@ -23,6 +24,7 @@ import type { Navigator } from './Navigator'
 import type { SettingsPage } from './screens'
 import type { Services } from './services'
 import type { AppStore } from './store'
+import { photos } from '../ui/photos'
 import { language, msg, saveLanguageChoice, t } from '../i18n'
 
 const NOT_ALLOWED =
@@ -96,7 +98,14 @@ export class SettingsController {
       return
     }
     await saveListSettings(db, { deviceContacts: on })
+    // The lists ask for the pictures again, which they now may or may not have.
+    photos.reset()
     await this.show()
+  }
+
+  /** Keeps the bars of actions as the user changed them, and every bar shown follows at once. */
+  async setActionBar(config: BarConfig): Promise<void> {
+    barConfig.set(await saveBar(this.services.db, config))
   }
 
   /** How long a message that was sent is held back so that it can be taken back, in seconds, 0 for not at all. */

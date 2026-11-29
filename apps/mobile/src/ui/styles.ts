@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+import { fonted } from './fonts'
 import { densified, scaled, type Density } from './scaleStyles'
 import { SIZE, withAlpha, type Theme } from './theme'
 
@@ -32,6 +33,11 @@ function createStyles({ colors }: Theme) {
   return StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.background, paddingHorizontal: SIZE.padding, paddingTop: SIZE.gap },
     fill: { flex: 1 },
+    // A screen that is a list is full width: the head and the bar reach the edges, and each row keeps its own space.
+    heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
+    heroSub: { fontSize: 13, fontWeight: '500' },
+    pageBleed: { flex: 1, backgroundColor: colors.background },
+    bleedPad: { paddingHorizontal: SIZE.padding },
     centerContent: { justifyContent: 'center', alignItems: 'center' },
     form: { gap: 12, paddingBottom: SIZE.padding },
     row: { flexDirection: 'row', gap: SIZE.gap },
@@ -86,7 +92,7 @@ function createStyles({ colors }: Theme) {
     smallActionText: { fontSize: 14, fontWeight: '500', color: colors.accent },
     smallActionDanger: { fontSize: 14, fontWeight: '500', color: colors.danger },
     // A card of rows that are tapped, as the settings of a system are: a line each, with a thin line between.
-    menuCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: SIZE.radius, marginTop: 4, overflow: 'hidden' },
+    menuCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: SIZE.card, marginTop: 4, overflow: 'hidden' },
     menuRow: { minHeight: SIZE.target, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
     menuRowLast: { borderBottomWidth: 0 },
     menuText: { flex: 1, fontSize: 16, color: colors.text },
@@ -124,7 +130,7 @@ function createStyles({ colors }: Theme) {
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
-      borderRadius: 999,
+      borderRadius: SIZE.radius,
       paddingHorizontal: 16,
       justifyContent: 'center'
     },
@@ -157,16 +163,56 @@ function createStyles({ colors }: Theme) {
       paddingHorizontal: 8,
       paddingVertical: 2
     },
-    // A message in a list: a stripe for the account, and two lines.
+    // A message in a list: the picture of who wrote it, and what they wrote.
     messageRow: { flexDirection: 'row', gap: 10 },
+    mailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    mailRowBleed: { paddingHorizontal: SIZE.padding },
+    mailMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    dateUnread: { fontSize: 12, fontWeight: '700', color: colors.accent },
+    unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, marginTop: 8 },
+    avatarPress: { marginTop: 2, minWidth: 40, minHeight: 40 },
+    // The parts of time a list is divided into, each of which folds.
+    groupHeading: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SIZE.padding, paddingTop: 6 },
+    groupLabel: { flex: 1, fontSize: 13, fontWeight: '800', letterSpacing: 0.4, color: colors.muted, textTransform: 'uppercase' },
+    groupCount: { fontSize: 13, color: colors.muted },
+    // The tabs of the lists of one kind of folder of all accounts: a picture each, and the name of the one that is open.
+    roleTabs: { flexDirection: 'row', paddingHorizontal: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border, backgroundColor: colors.background },
+    roleTab: { flex: 1, minHeight: SIZE.target, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderBottomWidth: 3, borderBottomColor: 'transparent' },
+    roleTabOn: { flex: 2.6, borderBottomColor: colors.accent },
+    roleTabText: { fontSize: 14, fontWeight: '800', color: colors.text },
+    countOn: { fontSize: 12, fontWeight: '700', color: colors.onAccent, backgroundColor: colors.accent, borderRadius: 999, minWidth: 20, textAlign: 'center', overflow: 'hidden', paddingHorizontal: 6 },
+    // The bar of actions at the bottom: it floats, and each place is a picture over a word.
+    actionBarFloat: {
+      position: 'absolute',
+      left: 12,
+      right: 12,
+      bottom: 12,
+      flexDirection: 'row',
+      paddingVertical: 6,
+      paddingHorizontal: 4,
+      borderRadius: 24,
+      backgroundColor: colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      elevation: 8,
+      shadowColor: colors.accent,
+      shadowOpacity: 0.22,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 }
+    },
+    slot: { flex: 1, minWidth: SIZE.target, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: SIZE.radius },
+    slotIcon: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+    slotIconPrimary: { backgroundColor: colors.accent },
+    slotIconOn: { backgroundColor: colors.accentSoft },
+    slotText: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
     stripe: { width: 4, borderRadius: 2, alignSelf: 'stretch' },
     messageHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-    sender: { flex: 1, fontSize: 15, color: colors.muted },
     from: { fontSize: 15, color: colors.text },
     date: { fontSize: 12, color: colors.muted },
     subject: { fontSize: 15, color: colors.muted },
     // What has not been read is in the colour of the text, and the rest is muted.
     unread: { fontWeight: '700', color: colors.text },
+    sender: { flex: 1, fontSize: 15, color: colors.text },
     itemMeta: { fontSize: 13, color: colors.muted, marginTop: 2 },
     link: { color: colors.accent, fontSize: 16, paddingVertical: 4 },
     spinner: { marginVertical: SIZE.gap },
@@ -186,7 +232,7 @@ function createStyles({ colors }: Theme) {
     // Who a message is from.
     markRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
     senderRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: SIZE.gap },
-    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+    avatar: { width: 40, height: 40, borderRadius: SIZE.avatar, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     avatarText: { color: '#ffffff', fontSize: 18, fontWeight: '700' },
     senderName: { fontSize: 16, fontWeight: '600', color: colors.text },
     senderAddress: { fontSize: 13, color: colors.muted },
@@ -194,13 +240,13 @@ function createStyles({ colors }: Theme) {
     // A question that has to be answered, and a choice of what to do.
     backdrop: { flex: 1, backgroundColor: '#00000099', justifyContent: 'center', padding: 24 },
     sheetBackdrop: { flex: 1, backgroundColor: '#00000099', justifyContent: 'flex-end' },
-    dialog: { backgroundColor: colors.surface, borderRadius: 12, padding: 16, gap: 8 },
+    dialog: { backgroundColor: colors.surface, borderRadius: SIZE.card, padding: 16, gap: 8 },
     dialogTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
     mono: { fontFamily: 'monospace', fontSize: 13, color: colors.text },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: SIZE.sheet,
+      borderTopRightRadius: SIZE.sheet,
       paddingHorizontal: 8,
       paddingTop: 8,
       paddingBottom: 24
@@ -252,12 +298,12 @@ function createStyles({ colors }: Theme) {
       shadowOffset: { width: 0, height: 3 }
     },
     fabText: { color: colors.onAccent, fontSize: 15, fontWeight: '600' },
-    listBottom: { paddingBottom: 88 },
+    listBottom: { paddingBottom: 104 },
     accountTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: SIZE.gap },
     // The people suggested under an address field, as one block that belongs to the field above it.
     // The tags of a message as small marks under its subject, and the sheet that sets them.
     tagRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
-    tagChip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 140 },
+    tagChip: { borderRadius: SIZE.tag, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 140 },
     tagChipText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
     tagList: { maxHeight: 280 },
     tagSheetRow: { minHeight: SIZE.target, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
@@ -349,7 +395,7 @@ function createStyles({ colors }: Theme) {
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: SIZE.radius,
+      borderRadius: SIZE.card,
       paddingHorizontal: 12,
       marginTop: 4
     },
@@ -368,11 +414,11 @@ function createStyles({ colors }: Theme) {
     fingerprint: { fontFamily: 'monospace', fontSize: 13, lineHeight: 19, color: colors.text, marginTop: 2 },
     fieldLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase', marginTop: 10 },
     keyCard: { gap: 2, paddingVertical: 12 },
-    tag: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.accentSoft, marginTop: 6 },
+    tag: { alignSelf: 'flex-start', borderRadius: SIZE.tag, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.accentSoft, marginTop: 6 },
     tagText: { fontSize: 12, fontWeight: '600', color: colors.accent },
-    tagDanger: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.dangerSoft, marginTop: 6 },
+    tagDanger: { alignSelf: 'flex-start', borderRadius: SIZE.tag, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: colors.dangerSoft, marginTop: 6 },
     tagDangerText: { fontSize: 12, fontWeight: '600', color: colors.danger },
-    tagWarning: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: withAlpha(colors.warning, 0.12), marginTop: 6 },
+    tagWarning: { alignSelf: 'flex-start', borderRadius: SIZE.tag, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: withAlpha(colors.warning, 0.12), marginTop: 6 },
     tagWarningText: { fontSize: 12, fontWeight: '600', color: colors.warning },
     timeInput: { width: 90, textAlign: 'center', minHeight: 40, paddingVertical: 6 },
     attachments: { marginTop: SIZE.gap, marginBottom: 24 },
@@ -391,10 +437,10 @@ const cache = new Map<string, Styles>()
 
 /** The styles of a theme at a scale, made once: a theme is a constant, and a style sheet is not made on every render. */
 export function stylesFor(theme: Theme, factor: number = 1, density: Density = 'cozy'): Styles {
-  const key = `${theme.scheme}:${theme.colors.accent}:${factor}:${density}`
+  const key = `${theme.scheme}:${theme.style}:${factor}:${density}`
   let styles = cache.get(key)
   if (!styles) {
-    styles = densified(scaled(createStyles(theme), factor), density) as Styles
+    styles = densified(scaled(fonted(createStyles(theme)), factor), density) as Styles
     cache.set(key, styles)
   }
   return styles

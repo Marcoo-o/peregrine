@@ -22,6 +22,8 @@ export function ListHead(props: {
   shown: number
   filter: ListFilter
   onFilter: (filter: ListFilter) => void
+  /** Only the filters: the head of the screen says what the list is and how many it has. */
+  chipsOnly?: boolean
 }) {
   const styles = useStyles()
   const { filter } = props
@@ -30,13 +32,17 @@ export function ListHead(props: {
   const [choosing, setChoosing] = useState(false)
   return (
     <View>
-      {props.subtitle ? <Text style={styles.listSubtitle}>{props.subtitle}</Text> : null}
-      <View style={styles.listTitleRow}>
-        <Text accessibilityRole="header" style={styles.listTitle} numberOfLines={1}>
-          {props.title}
-        </Text>
-        <Text style={styles.listCount}>{countText(props.shown, props.total)}</Text>
-      </View>
+      {props.chipsOnly ? null : (
+        <>
+          {props.subtitle ? <Text style={styles.listSubtitle}>{props.subtitle}</Text> : null}
+          <View style={styles.listTitleRow}>
+            <Text accessibilityRole="header" style={styles.listTitle} numberOfLines={1}>
+              {props.title}
+            </Text>
+            <Text style={styles.listCount}>{countText(props.shown, props.total)}</Text>
+          </View>
+        </>
+      )}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
         <Chip label={sortLabel(sort)} active={false} onPress={() => setChoosing(true)} />
         <Chip label={t('Ungelesen')} icon="unread" active={filter.unread} onPress={() => props.onFilter({ ...filter, unread: !filter.unread })} />

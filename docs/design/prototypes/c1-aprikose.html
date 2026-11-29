@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1: Aprikose</title>
+<style>
+  /* Aprikose: warm cream, a LIGHT apricot head with dark brown text, tomato as the one strong colour. */
+  :root { --font:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --bg:#fff6ec; --surface:#fffdf9; --text:#33231a; --muted:#8f7a69; --line:#f1e3d3; --accent:#e4572e; --accent-soft:#ffe3d4; --on-accent:#fff;
+    --hero:linear-gradient(120deg,#ffdcae,#ffbb8c 60%,#ffa283); --hero-text:#4a2615; --hero-chip:#ffffff70; --dot:#e4572e; --pulse:#e4572e55;
+    --fab:linear-gradient(120deg,#ff8a5c,#e4572e); --fab-shadow:#e4572e55; --swipe-a:#e4572e; --swipe-r:#2f9e6f; --toast:#33231a; --toast-accent:#ffbb8c;
+    --bird-body:#fff1de; --bird-head:#6b3a1f; --bird-wing:#a65e2e; --beak:#f2a93b; }
+  :root[data-theme=dark] { --bg:#1d1511; --surface:#281d17; --text:#f7ebdf; --muted:#b09f8f; --line:#382a21; --accent:#ff8a5c; --accent-soft:#3d2a20; --on-accent:#2b1408;
+    --hero:linear-gradient(120deg,#7a4426,#8d4a33 60%,#9b4a46); --hero-text:#fff1e4; --hero-chip:#ffffff26; --dot:#ff8a5c; --pulse:#ff8a5c55;
+    --fab:linear-gradient(120deg,#ff9d70,#ff7a45); --fab-shadow:#ff8a5c44; --swipe-a:#c24f2d; --swipe-r:#2b8566; --toast:#3a2b21; --toast-accent:#ffbb8c;
+    --bird-body:#ffeccc; --bird-head:#e9b98a; --bird-wing:#c9885a; --beak:#ffb347; }
+</style>
+<link rel="stylesheet" href="c-engine.css">
+</head>
+<body>
+<script src="shared.js"></script>
+<script>window.VARIANT = { header:'gradient', nav:'fab', groupByDay:false, title:'Peregrine', greeting:['🌅','☀️','🌙'], empty:['🎉','Alles gelesen.','Ruhe im Posteingang. Der Falke hält Wache.'] }</script>
+<script src="c-engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A: Kompakt und klar</title>
+<style>
+  :root { --bg:#f3f4f6; --surface:#fff; --text:#1c2128; --muted:#6b7480; --line:#e3e6ea; --accent:#2f5d9f; --accent-soft:#e6edf7; --unread:#2f5d9f; --danger:#b4413f; }
+  :root[data-theme=dark] { --bg:#16181c; --surface:#1d2025; --text:#e7e9ec; --muted:#98a1ab; --line:#2c3138; --accent:#6d9eeb; --accent-soft:#222c3a; --unread:#6d9eeb; --danger:#e08080; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  body { font:15px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); max-width:430px; margin:0 auto; min-height:100vh; position:relative; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  .screen { display:none; min-height:100vh; padding-bottom:72px; } .screen.on { display:block; }
+
+  /* the bar: one line, 48px */
+  .bar { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; align-items:center; gap:4px; height:48px; padding:0 8px 0 14px; border-bottom:1px solid var(--line); }
+  .bar h1 { font-size:18px; font-weight:700; flex:1; } .bar h1 small { font-weight:400; color:var(--muted); font-size:13px; margin-left:6px; }
+  .ico { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:17px; } .ico:active { background:var(--accent-soft); }
+  .back { color:var(--accent); font-weight:600; padding:8px 6px; }
+
+  /* filter chips, one line, scrolls sideways */
+  .chips { display:flex; gap:6px; padding:8px 12px; overflow-x:auto; border-bottom:1px solid var(--line); scrollbar-width:none; }
+  .chip { flex:none; padding:4px 11px; border-radius:99px; border:1px solid var(--line); font-size:13px; color:var(--muted); background:var(--surface); }
+  .chip.on { background:var(--accent-soft); color:var(--accent); border-color:transparent; font-weight:600; }
+
+  /* the list: 3 lines, a small avatar, a thin bar for the account */
+  .row { display:flex; gap:10px; padding:9px 14px 9px 11px; border-bottom:1px solid var(--line); background:var(--surface); position:relative; cursor:pointer; }
+  .row:active { background:var(--accent-soft); }
+  .row::before { content:''; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:hsl(var(--h) 55% 50%); }
+  .av { flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; color:#fff; background:hsl(var(--h) 45% 46%); margin-top:2px; }
+  .txt { flex:1; min-width:0; }
+  .l1 { display:flex; align-items:baseline; gap:6px; } .l1 b { flex:1; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .l1 time { font-size:12px; color:var(--muted); }
+  .unread .l1 b, .unread .l2 { font-weight:700; } .unread .l1 time { color:var(--unread); font-weight:600; }
+  .l2 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:400; }
+  .l3 { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meta { display:inline-flex; gap:4px; margin-left:6px; vertical-align:1px; } .tag { font-size:10.5px; padding:0 6px; border-radius:4px; background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--unread); align-self:center; flex:none; }
+
+  .fab { position:fixed; bottom:16px; right:max(16px, calc(50vw - 215px + 16px)); width:48px; height:48px; border-radius:16px; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:20px; box-shadow:0 4px 14px #0003; z-index:6; }
+
+  /* message */
+  .head { display:flex; gap:10px; align-items:center; padding:12px 14px 4px; } .head .av { margin:0; width:38px; height:38px; }
+  .head .who { flex:1; line-height:1.25; } .head .who b { display:block; } .head .who span { font-size:12.5px; color:var(--muted); }
+  .subject { font-size:19px; font-weight:700; padding:6px 14px 10px; line-height:1.25; }
+  .body { padding:0 14px 20px; font-size:15.5px; line-height:1.5; } .body p { margin-bottom:12px; }
+  .actions { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; display:flex; justify-content:space-around; background:var(--surface); border-top:1px solid var(--line); padding:6px 4px; z-index:6; } .actions .ico { width:44px; height:44px; font-size:19px; }
+
+  /* settings: 52px rows */
+  .set { display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--surface); border-bottom:1px solid var(--line); width:100%; text-align:left; }
+  .set .si { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; background:var(--accent-soft); font-size:15px; flex:none; }
+  .set div { flex:1; min-width:0; line-height:1.25; } .set b { font-weight:600; display:block; } .set span { font-size:12.5px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .set i { color:var(--muted); font-style:normal; }
+  .toast { position:fixed; bottom:84px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:8px 14px; border-radius:10px; font-size:13px; opacity:0; transition:.2s; z-index:9; pointer-events:none; } .toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<section class="screen on" id="inbox">
+  <div class="bar"><h1>Posteingang<small id="count"></small></h1><button class="ico" title="Suche">🔍</button><button class="ico" onclick="go('settings')" title="Einstellungen">⚙️</button></div>
+  <div class="chips"><span class="chip on">Alle Konten</span><span class="chip">Ungelesen</span><span class="chip">Markiert</span><span class="chip">📎 Anhang</span><span class="chip">Heute</span></div>
+  <div id="list"></div>
+  <button class="fab" title="Neue Nachricht">✎</button>
+</section>
+
+<section class="screen" id="message">
+  <div class="bar"><button class="back" onclick="go('inbox')">‹ Zurück</button><h1></h1><button class="ico" title="Mehr">⋯</button></div>
+  <div class="head"><div class="av" id="m-av"></div><div class="who"><b id="m-from"></b><span id="m-meta"></span></div></div>
+  <div class="subject" id="m-subject"></div><div class="body" id="m-body"></div>
+  <div class="actions"><button class="ico" title="Antworten">↩</button><button class="ico" title="Allen antworten">↩↩</button><button class="ico" title="Weiterleiten">↪</button><button class="ico" onclick="archive()" title="Archivieren">🗄</button><button class="ico" title="Markieren">☆</button><button class="ico" title="Löschen">🗑</button></div>
+</section>
+
+<section class="screen" id="settings">
+  <div class="bar"><button class="back" onclick="go('inbox')">‹ Konten</button><h1>Einstellungen</h1><button class="ico" onclick="toggleTheme()" title="Hell/Dunkel">◐</button></div>
+  <div id="sets"></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script src="shared.js"></script>
+<script>
+  let current = null
+  const $ = (id) => document.getElementById(id)
+  function render() {
+    $('count').textContent = MESSAGES.filter((m) => m.unread).length + ' neu'
+    $('list').innerHTML = MESSAGES.map((m) => `
+      <div class="row ${m.unread ? 'unread' : ''}" style="--h:${ACCOUNTS[m.acc].hue}" onclick="open_(${m.id})">
+        <div class="av" style="--h:${hueOf(m.from)}">${initials(m.from)}</div>
+        <div class="txt"><div class="l1"><b>${esc(m.from)}</b><time>${m.time}</time></div>
+          <div class="l2">${esc(m.subject)}<span class="meta">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${m.clip ? '📎' : ''}</span></div>
+          <div class="l3">${esc(m.preview)}</div></div>
+        ${m.unread ? '<span class="dot"></span>' : ''}
+      </div>`).join('')
+    $('sets').innerHTML = SETTINGS.map((s) => `<button class="set"><span class="si">${s.icon}</span><div><b>${s.title}</b><span>${s.sum}</span></div><i>›</i></button>`).join('')
+  }
+  function go(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); scrollTo(0, 0) }
+  function open_(id) {
+    current = MESSAGES.find((m) => m.id === id); current.unread = false
+    $('m-av').style.setProperty('--h', hueOf(current.from)); $('m-av').textContent = initials(current.from)
+    $('m-from').textContent = current.from; $('m-meta').textContent = `an ${ACCOUNTS[current.acc].name} · ${current.time}`
+    $('m-subject').textContent = current.subject; $('m-body').innerHTML = current.body.map((p) => `<p>${esc(p)}</p>`).join('')
+    render(); go('message')
+  }
+  function archive() { MESSAGES.splice(MESSAGES.indexOf(current), 1); render(); go('inbox'); const t = $('toast'); t.textContent = 'Archiviert'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600) }
+  render()
+</script>
+</body>
+</html>

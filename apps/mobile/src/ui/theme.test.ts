@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { themeFor, withAlpha, type Palette } from './theme'
+import { mixColors, STYLES, themeFor, withAlpha, type Palette } from './theme'
 
 /** The relative luminance of a `#rrggbb` colour, as WCAG defines it. */
 function luminance(hex: string): number {
@@ -23,6 +23,9 @@ const READABLE: [text: keyof Palette, on: keyof Palette][] = [
   ['muted', 'surface'],
   ['accent', 'background'],
   ['accent', 'surface'],
+  ['accent', 'accentSoft'],
+  ['text', 'accentSoft'],
+  ['muted', 'accentSoft'],
   ['onAccent', 'accent'],
   ['danger', 'background'],
   ['danger', 'dangerSoft'],
@@ -31,11 +34,17 @@ const READABLE: [text: keyof Palette, on: keyof Palette][] = [
 ]
 
 describe('the colours of the screens', () => {
-  for (const scheme of ['light', 'dark'] as const) {
-    const { colors } = themeFor(scheme)
-    for (const [text, on] of READABLE) {
-      it(`${text} can be read on ${on} in ${scheme}`, () => {
-        expect(contrast(colors[text], colors[on])).toBeGreaterThanOrEqual(4.5)
+  for (const style of STYLES) {
+    for (const scheme of ['light', 'dark'] as const) {
+      const theme = themeFor(scheme, style)
+      for (const [text, on] of READABLE) {
+        it(`${text} can be read on ${on} in ${style}, ${scheme}`, () => {
+          expect(contrast(theme.colors[text], theme.colors[on])).toBeGreaterThanOrEqual(4.5)
+        })
+      }
+      it(`the text of the head can be read on every colour of it in ${style}, ${scheme}`, () => {
+        const { hero } = theme
+        for (const color of [...hero.stops, ...hero.blobs.map((blob) => blob.color)]) expect(contrast(hero.text, color)).toBeGreaterThanOrEqual(4.5)
       })
     }
   }
@@ -45,6 +54,11 @@ describe('the colours of the screens', () => {
     expect(themeFor('light').scheme).toBe('light')
     expect(themeFor(null).scheme).toBe('light')
     expect(themeFor(undefined).scheme).toBe('light')
+  })
+
+  it('mixes two colours', () => {
+    expect(mixColors('#000000', '#ffffff', 0.5)).toBe('#808080')
+    expect(mixColors('#102030', '#102030', 0.7)).toBe('#102030')
   })
 
   it('has the tint of the accent as the accent with an opacity', () => {

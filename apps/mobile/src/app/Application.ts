@@ -11,10 +11,12 @@ import { TasksController } from './TasksController'
 import { FolderController } from './FolderController'
 import { LockController } from './LockController'
 import { SenderController } from './SenderController'
+import { barConfig, loadBar } from '../actionBar'
 import { loadSort } from '../listSort'
 import { language, loadLanguageChoice } from '../i18n'
 import { appearance, fontScale, loadAppearance, loadFontScale, loadLook, look } from '../appearance'
 import { loadSafety } from '../safety'
+import { loadListSettings } from '../settings'
 import { loadConversations } from '../threads'
 import { Identities } from './Identities'
 import { KeysController } from './KeysController'
@@ -27,6 +29,7 @@ import { createServices, type Platform, type Services } from './services'
 import { SettingsController } from './SettingsController'
 import { TagController } from './TagController'
 import type { AppStore } from './store'
+import { photos } from '../ui/photos'
 
 /**
  * The application without its screens: the services it is made of and the controllers that change
@@ -87,6 +90,7 @@ export class Application {
     appearance.set(await loadAppearance(this.services.db))
     fontScale.set(await loadFontScale(this.services.db))
     look.set(await loadLook(this.services.db))
+    barConfig.set(await loadBar(this.services.db))
     language.apply(await loadLanguageChoice(this.services.db))
   }
 
@@ -96,6 +100,12 @@ export class Application {
    * when it is that which started the application.
    */
   async start(): Promise<void> {
+    // The pictures of the people messages are from come from the address book, when it may be read and the user wants them.
+    photos.attach(async (addresses) => {
+      const { db, deviceContacts } = this.services
+      if (!(await loadListSettings(db)).deviceContacts || !(await deviceContacts.permitted())) return {}
+      return deviceContacts.photos(addresses)
+    })
     // Before anything is shown: a locked application does not flash its mail while it starts.
     await this.lock.start()
     await this.services.sweepCopies()

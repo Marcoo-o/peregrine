@@ -10,6 +10,10 @@ function fakeNative(over: Partial<NativeContacts> = {}) {
       calls.push(`search ${typed} ${limit}`)
       return [{ name: 'Kim', address: 'kim@example.net' }]
     },
+    photos: async (addresses) => {
+      calls.push(`photos ${addresses.join(',')}`)
+      return { 'kim@example.net': 'content://contacts/1/photo' }
+    },
     ...over
   }
   return { contacts: new RnContacts(native), calls }
@@ -26,6 +30,13 @@ describe('the address book of the device', () => {
     const { contacts, calls } = fakeNative()
     expect(await contacts.search('  ', 4)).toEqual([])
     expect(calls).toEqual([])
+  })
+
+  it('asks for the pictures of the people it was given, and for none of nobody', async () => {
+    const { contacts, calls } = fakeNative()
+    expect(await contacts.photos(['kim@example.net', 'lee@example.net'])).toEqual({ 'kim@example.net': 'content://contacts/1/photo' })
+    expect(await contacts.photos([])).toEqual({})
+    expect(calls).toEqual(['photos kim@example.net,lee@example.net'])
   })
 
   it('passes on whether it may be read, and the answer to being asked', async () => {

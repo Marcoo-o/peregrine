@@ -64,6 +64,7 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           onSearch={() => navigator.showSearch('')}
           onSettings={() => settings.open()}
           onCompose={() => compose.startNewFromAnyAccount(screen)}
+          onRole={(role) => void navigator.showUnified({ refresh: true, role })}
           onCreateTag={(name, color) => tags.create(name, color)}
           onOpen={(message) => messages.openFromUnified(message)}
           onThread={(thread) =>

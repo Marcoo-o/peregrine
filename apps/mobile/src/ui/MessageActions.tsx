@@ -1,12 +1,10 @@
-import { View } from 'react-native'
-import { IconButton } from './controls'
-import { useStyles } from './useStyles'
-import { useTheme } from './useTheme'
+import type { SheetAction } from './ActionSheet'
+import { ActionBar } from './ActionBar'
 import { t } from '../i18n'
 
 /**
- * What can be done to the open message, as the row of pictures the desktop has over its message, within reach of the
- * thumb. What is done less often, such as moving, marking as unread or as spam, is in the menu behind the last one.
+ * What can be done to the open message, as the bar at the bottom has it, within reach of the thumb. Which of it is on the bar is the user's to choose; what is done less
+ * often, such as moving, marking as unread or as spam, is in the menu behind "More", with what is not on the bar.
  */
 export function MessageActions(props: {
   /** Whether the message has arrived: nothing can be answered before it has. */
@@ -21,37 +19,36 @@ export function MessageActions(props: {
   onArchive: () => void
   onToggleFlag: () => void
   onDelete: () => void
-  onMore: () => void
+  /** The entries of the menu behind "More". */
+  extra: SheetAction[]
 }) {
-  const styles = useStyles()
-  const { colors } = useTheme()
   if (props.draft) {
     return (
-      <View style={styles.actionBar}>
-        <View style={styles.actionIcons}>
-          <IconButton name="compose" label={t('Weiterschreiben')} disabled={!props.ready} onPress={props.onEdit} />
-          <IconButton name="trash" label={t('Löschen')} onPress={props.onDelete} />
-        </View>
-      </View>
+      <ActionBar
+        context="message"
+        fixed={['reply', 'delete']}
+        handlers={{ reply: props.onEdit, delete: props.onDelete }}
+        labels={{ reply: t('Weiterschreiben') }}
+        disabled={{ reply: !props.ready }}
+        extra={props.extra}
+      />
     )
   }
   return (
-    <View style={styles.actionBar}>
-      <View style={styles.actionIcons}>
-        <IconButton name="reply" label={t('Antworten')} disabled={!props.ready} onPress={props.onReply} />
-        <IconButton name="replyAll" label={t('Allen antworten')} disabled={!props.ready} onPress={props.onReplyAll} />
-        <IconButton name="forward" label={t('Weiterleiten')} disabled={!props.ready} onPress={props.onForward} />
-        <IconButton name="archive" label={t('Archivieren')} onPress={props.onArchive} />
-        <IconButton
-          name="star"
-          label={props.flagged ? t('Markierung entfernen') : t('Markieren')}
-          color={props.flagged ? colors.warning : undefined}
-          filled={props.flagged}
-          onPress={props.onToggleFlag}
-        />
-        <IconButton name="trash" label={t('Löschen')} onPress={props.onDelete} />
-        <IconButton name="more" label={t('Mehr')} onPress={props.onMore} />
-      </View>
-    </View>
+    <ActionBar
+      context="message"
+      handlers={{
+        reply: props.onReply,
+        replyAll: props.onReplyAll,
+        forward: props.onForward,
+        archive: props.onArchive,
+        star: props.onToggleFlag,
+        delete: props.onDelete
+      }}
+      on={{ star: props.flagged }}
+      labels={{ star: props.flagged ? t('Markierung entfernen') : t('Markieren') }}
+      disabled={{ reply: !props.ready, replyAll: !props.ready, forward: !props.ready }}
+      extra={props.extra}
+    />
   )
 }
