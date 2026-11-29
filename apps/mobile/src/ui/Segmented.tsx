@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 import { useStyles } from './useStyles'
 import { useTheme } from './useTheme'
 
@@ -61,12 +61,36 @@ export function ColorGrid<T extends string>(props: {
   )
 }
 
+/** Things that can each be on or off, as tiles in a grid of three: the picture over the name, those that are on marked. */
+export function ToggleTiles(props: { options: ReadonlyArray<{ key: string; label: string; icon: IconName; on: boolean }>; onToggle: (key: string) => void }) {
+  const styles = useStyles()
+  const { colors } = useTheme()
+  return (
+    <View style={styles.colorGrid}>
+      {props.options.map((option) => (
+        <Pressable
+          key={option.key}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: option.on }}
+          style={[styles.colorTile, option.on && styles.colorTileChosen]}
+          onPress={() => props.onToggle(option.key)}
+        >
+          <Icon name={option.icon} size={22} color={option.on ? colors.accent : colors.text} />
+          <Text numberOfLines={1} style={[styles.segmentText, option.on && styles.segmentTextChosen]}>
+            {option.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  )
+}
+
 /**
  * A choice of several, one to a line with a tick at the end of the chosen one: for what is too many or too long for a bar, such as the orders a list can have. A line can
  * show an example of what it would be (`hint`), and `card` holds the lines in a box of their own, for a page and not a sheet.
  */
 export function OptionRows<T extends string>(props: {
-  options: ReadonlyArray<{ value: T; label: string; hint?: string }>
+  options: ReadonlyArray<{ value: T; label: string; hint?: string; dot?: string }>
   value: T
   onChange: (value: T) => void
   card?: boolean
@@ -86,6 +110,7 @@ export function OptionRows<T extends string>(props: {
             style={[styles.optionRow, props.card && last && { borderBottomWidth: 0 }]}
             onPress={() => props.onChange(option.value)}
           >
+            {option.dot ? <View style={[styles.tagDot, { backgroundColor: option.dot }]} /> : null}
             <Text style={[styles.optionText, chosen && styles.optionTextChosen]}>{option.label}</Text>
             {option.hint ? <Text style={styles.optionHint}>{option.hint}</Text> : null}
             <View style={styles.optionTick}>{chosen ? <Icon name="check" size={20} color={colors.accent} /> : null}</View>

@@ -3,8 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ListFilter } from '../listFilter'
 import { NO_FILTER } from '../listFilter'
 import { SORT_CHOICES } from '../listSort'
-import { Chip } from './controls'
-import { OptionRows } from './Segmented'
+import { OptionRows, ToggleTiles } from './Segmented'
 import { useSort } from './sort'
 import { useTags } from './tags'
 import { useStyles } from './useStyles'
@@ -25,33 +24,30 @@ export function FilterSheet(props: { visible: boolean; filter: ListFilter; onFil
     <Modal transparent visible={props.visible} animationType="fade" onRequestClose={props.onClose}>
       <Pressable style={styles.sheetBackdrop} onPress={props.onClose}>
         <Pressable style={[styles.sheet, { paddingBottom: 24 + bottom, maxHeight: '90%' }]} onPress={() => undefined}>
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.protectSheet}>
             <Text accessibilityRole="header" style={styles.dialogTitle}>
               {t('Filtern und sortieren')}
             </Text>
-            <Text style={styles.section}>{t('Zeigen')}</Text>
-            <View style={styles.actions}>
-              <Chip label={t('Ungelesen')} icon="unread" active={filter.unread} onPress={() => props.onFilter({ ...filter, unread: !filter.unread })} />
-              <Chip label={t('Markiert')} icon="star" active={filter.starred} onPress={() => props.onFilter({ ...filter, starred: !filter.starred })} />
-              <Chip label={t('Anhänge')} icon="attachment" active={filter.attachments} onPress={() => props.onFilter({ ...filter, attachments: !filter.attachments })} />
-            </View>
+            <Text style={styles.fieldLabel}>{t('Zeigen')}</Text>
+            <ToggleTiles
+              options={[
+                { key: 'unread', label: t('Ungelesen'), icon: 'unread', on: filter.unread },
+                { key: 'starred', label: t('Markiert'), icon: 'star', on: filter.starred },
+                { key: 'attachments', label: t('Anhänge'), icon: 'attachment', on: filter.attachments }
+              ]}
+              onToggle={(key) => props.onFilter({ ...filter, [key]: !filter[key as 'unread' | 'starred' | 'attachments'] })}
+            />
             {tags.length > 0 ? (
               <>
-                <Text style={styles.section}>{t('Tags')}</Text>
-                <View style={styles.actions}>
-                  {tags.map((tag) => (
-                    <Chip
-                      key={tag.id}
-                      label={tag.name}
-                      dot={tag.color}
-                      active={filter.tag === tag.keyword}
-                      onPress={() => props.onFilter({ ...filter, tag: filter.tag === tag.keyword ? null : tag.keyword })}
-                    />
-                  ))}
-                </View>
+                <Text style={styles.fieldLabel}>{t('Tags')}</Text>
+                <OptionRows
+                  options={tags.map((tag) => ({ value: tag.keyword, label: tag.name, dot: tag.color }))}
+                  value={filter.tag ?? ''}
+                  onChange={(keyword) => props.onFilter({ ...filter, tag: filter.tag === keyword ? null : keyword })}
+                />
               </>
             ) : null}
-            <Text style={styles.section}>{t('Reihenfolge')}</Text>
+            <Text style={styles.fieldLabel}>{t('Reihenfolge')}</Text>
             <OptionRows
               options={SORT_CHOICES.map((choice) => ({ value: `${choice.sort.field}:${choice.sort.direction}`, label: t(choice.label) }))}
               value={`${sort.field}:${sort.direction}`}
@@ -62,11 +58,11 @@ export function FilterSheet(props: { visible: boolean; filter: ListFilter; onFil
             />
           </ScrollView>
           {on ? (
-            <Pressable accessibilityRole="button" style={styles.buttonSecondary} onPress={() => props.onFilter(NO_FILTER)}>
+            <Pressable accessibilityRole="button" style={[styles.buttonSecondary, { marginHorizontal: 16 }]} onPress={() => props.onFilter(NO_FILTER)}>
               <Text style={styles.buttonTextSecondary}>{t('Zurücksetzen')}</Text>
             </Pressable>
           ) : null}
-          <Pressable accessibilityRole="button" style={styles.button} onPress={props.onClose}>
+          <Pressable accessibilityRole="button" style={[styles.button, { marginHorizontal: 16 }]} onPress={props.onClose}>
             <Text style={styles.buttonText}>{t('Fertig')}</Text>
           </Pressable>
         </Pressable>
