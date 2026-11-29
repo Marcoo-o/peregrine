@@ -427,7 +427,7 @@ function createStyles({ colors }: Theme) {
     scopeTile: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
     scopeLetter: { fontSize: 15, fontWeight: '800' },
     scopeDetail: { fontSize: 12, color: colors.muted },
-    sidebarRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 12, borderRadius: SIZE.radius, marginHorizontal: 8 },
+    sidebarRow: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 12, borderRadius: SIZE.radius, marginHorizontal: 8 },
     sidebarRowChosen: { backgroundColor: colors.accentSoft },
     sidebarLabel: { flex: 1, fontSize: 15, color: colors.text },
     sidebarLabelChosen: { color: colors.accent, fontWeight: '600' },

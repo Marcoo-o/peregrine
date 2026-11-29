@@ -14,6 +14,8 @@ import type { BarConfig } from './src/actionBar'
 import { BarControlContext } from './src/ui/barActions'
 import type { FontScale, Look } from './src/appearance'
 import { ViewControlContext } from './src/ui/ViewSheet'
+import { ScreenTransition } from './src/ui/ScreenTransition'
+import { screenKey } from './src/ui/screenKey'
 import { DrawerContext, locationOf, showsDrawer } from './src/ui/drawer'
 import { SafetyContext } from './src/ui/safety'
 import { SortContext } from './src/ui/sort'
@@ -180,7 +182,9 @@ export default function App() {
                       </View>
                     </View>
                   ) : application ? (
-                    <ScreenView application={application} screen={state.screen} />
+                    <ScreenTransition id={screenKey(state.screen)}>
+                      <ScreenView application={application} screen={state.screen} />
+                    </ScreenTransition>
                   ) : (
                     <LoadingScreen />
                   )}
