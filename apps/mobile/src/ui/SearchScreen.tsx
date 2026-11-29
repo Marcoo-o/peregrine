@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
-import { FlatList, Text, TextInput, View } from 'react-native'
+import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import type { SearchState } from '../app/screens'
 import type { SearchHit } from '../search'
 import { folderLabel } from './folderLabel'
 import { Button } from './controls'
-import { ScreenHead } from './ScreenHead'
+import { HeroSearchHead } from './ListHero'
+import { Chip } from './controls'
+import { useTags } from './tags'
+import { hasOperator, tagOperator, toggleOperator } from '../searchOperators'
+import { GroupHeading } from './GroupHeading'
 import { MessageRow } from './MessageRow'
+import { useGroupedEntries } from './useGroups'
 import { useStyles } from './useStyles'
 import { useTheme } from './useTheme'
 import { t, tn, msg } from '../i18n'
@@ -13,7 +18,11 @@ import { t, tn, msg } from '../i18n'
 /** How long typing has to stop before what was typed is searched for, so that a word is not searched for letter by letter. */
 const TYPING_PAUSE_MS = 250
 
-const HELP = msg(
+const UNREAD = 'ist:ungelesen'
+const STARRED = 'ist:markiert'
+const ATTACHMENT = 'hat:anhang'
+
+export const SEARCH_HELP = msg(
   'Wörter suchen im Betreff, beim Absender und im Text der Nachrichten, die schon geladen sind. Dazu geht von:, betreff:, hat:anhang, ist:ungelesen, ist:markiert, tag:Name, vor:2026-10-01 und nach:2026-09-01. Mehrere Angaben grenzen weiter ein.'
 )
 
@@ -35,8 +44,10 @@ export function SearchScreen(props: {
 }) {
   const styles = useStyles()
   const { colors } = useTheme()
+  const tags = useTags()
   const { query, messages, unsupported, saved, notice } = props.state
   const [typed, setTyped] = useState(query)
+  const { entries, toggle } = useGroupedEntries(messages, (message) => message.dateMs)
   const [naming, setNaming] = useState(false)
   const [called, setCalled] = useState('')
 
@@ -50,19 +61,46 @@ export function SearchScreen(props: {
 
   return (
     <View style={styles.fill}>
-      <ScreenHead title={t('Suchen')} subtitle={query.trim() === '' ? undefined : tn(messages.length, '{count} Treffer', '{count} Treffer')} leave={{ icon: 'back', label: t('Zurück'), onPress: props.onBack }} />
-      <View style={[styles.fill, styles.bleedPad, { paddingTop: 8 }]}>
-      <TextInput
+      <HeroSearchHead
         autoFocus={query === ''}
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="search"
-        placeholder={t('Suchen')}
-        placeholderTextColor={colors.muted}
-        style={styles.input}
-        value={typed}
-        onChangeText={setTyped}
+        back={{ label: t('Zurück'), onPress: props.onBack }}
+        search={{
+          query: typed,
+          onChange: setTyped,
+          onClose: props.onBack,
+          placeholder: t('Suchen'),
+          filters: {
+            unread: hasOperator(typed, UNREAD),
+            starred: hasOperator(typed, STARRED),
+            attachments: hasOperator(typed, ATTACHMENT),
+            onToggle: (which) => setTyped((now) => toggleOperator(now, { unread: UNREAD, starred: STARRED, attachments: ATTACHMENT }[which]))
+          }
+        }}
       />
+      <View style={[styles.fill, styles.bleedPad, { paddingTop: 8 }]}>
+        {tags.length > 0 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.filters}>
+            {tags.map((tag) => (
+              <Chip
+                key={tag.id}
+                label={tag.name}
+                dot={tag.color}
+                active={hasOperator(typed, tagOperator(tag.name))}
+                onPress={() => setTyped((now) => toggleOperator(now, tagOperator(tag.name)))}
+              />
+            ))}
+          </ScrollView>
+        ) : null}
+        {query.trim() !== '' ? (
+          <View style={styles.resultsLine}>
+            <Text style={[styles.hint, styles.fill]}>{tn(messages.length, '{count} Treffer', '{count} Treffer')}</Text>
+            {saved ? null : (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onSave}>
+                <Text style={styles.link}>{t('Suche in der Seitenleiste behalten')}</Text>
+              </Pressable>
+            )}
+          </View>
+        ) : null}
       {query.trim() !== '' ? (
         saved ? (
           <>
@@ -101,9 +139,7 @@ export function SearchScreen(props: {
               />
             )}
           </>
-        ) : (
-          <Button label={t('Suche in der Seitenleiste behalten')} variant="secondary" onPress={props.onSave} />
-        )
+        ) : null
       ) : null}
       {notice ? <Text style={styles.hint}>{notice}</Text> : null}
       {unsupported.map((field) => (
@@ -112,24 +148,29 @@ export function SearchScreen(props: {
         </Text>
       ))}
       <FlatList
-        data={messages}
+        data={entries}
         keyboardShouldPersistTaps="handled"
-        keyExtractor={(message) => `${message.folderId}:${message.uid}`}
+        keyExtractor={(entry) => (entry.kind === 'heading' ? `h:${entry.key}` : `${entry.item.folderId}:${entry.item.uid}`)}
         ListEmptyComponent={
-          <Text style={styles.hint}>{query.trim() === '' ? t(HELP) : t('Nichts gefunden.')}</Text>
+          <Text style={styles.hint}>{query.trim() === '' ? t(SEARCH_HELP) : t('Nichts gefunden.')}</Text>
         }
-        renderItem={({ item }) => (
-          <MessageRow
-            message={item}
-            folderId={item.folderId}
-            sender={item.sender}
-            showPreview={props.state.showPreview}
-            account={`${item.accountName}, ${folderLabel(item.folder)}`}
-            accountColor={item.accountColor}
-            pendingNote={item.pendingMoveTo ? t('wird verschoben, sobald es geht') : undefined}
-            onPress={() => props.onOpen(item)}
-          />
-        )}
+        renderItem={({ item: entry }) => {
+          if (entry.kind === 'heading') return <GroupHeading label={entry.label} count={entry.count} folded={entry.folded} onToggle={() => toggle(entry.key)} />
+          const item = entry.item
+          return (
+            <MessageRow
+              bleed
+              message={item}
+              folderId={item.folderId}
+              sender={item.sender}
+              showPreview={props.state.showPreview}
+              account={`${item.accountName}, ${folderLabel(item.folder)}`}
+              accountColor={item.accountColor}
+              pendingNote={item.pendingMoveTo ? t('wird verschoben, sobald es geht') : undefined}
+              onPress={() => props.onOpen(item)}
+            />
+          )
+        }}
       />
       </View>
     </View>

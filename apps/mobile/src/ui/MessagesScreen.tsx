@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { Animated, FlatList, Pressable, Text, View } from 'react-native'
+import { Animated, FlatList, Text, View } from 'react-native'
 import type { MessagesState } from '../app/screens'
 import type { Folder } from '../folders'
 import { NO_FILTER } from '../listFilter'
@@ -12,12 +12,12 @@ import { useDrawer } from './drawer'
 import { EmptyListNote } from './EmptyListNote'
 import { FilterSheet } from './FilterSheet'
 import { ViewSheet } from './ViewSheet'
+import { GlobalResults, useGlobalSearch } from './globalSearch'
 import { FolderTabs } from './FolderTabs'
 import { OlderFooter } from './OlderFooter'
 import { folderLabel } from './folderLabel'
 import { GroupHeading } from './GroupHeading'
 import { unreadIn } from './greeting'
-import { Icon } from './Icon'
 import { ListHero } from './ListHero'
 import { useSort } from './sort'
 import { MessageRow } from './MessageRow'
@@ -27,7 +27,6 @@ import { useGroupedEntries } from './useGroups'
 import { useListControls } from './useListControls'
 import { useSelection, type SelectionActions } from './useSelection'
 import { useStyles } from './useStyles'
-import { useTheme } from './useTheme'
 import { t } from '../i18n'
 
 /** What is said about a message whose move waits for a connection: where it is going. */
@@ -41,7 +40,6 @@ export function MessagesScreen(props: {
   actions: SelectionActions
   onRefresh: () => void
   /** Searches all mailboxes for what was typed, which the search of this list leads to. */
-  onSearchAll: (query: string) => void
   onSettings: () => void
   onCompose: () => void
   /** Shows another folder of the account, which is what its tabs do. */
@@ -54,11 +52,11 @@ export function MessagesScreen(props: {
   onThread: (messages: StoredMessage[]) => void
 }) {
   const styles = useStyles()
-  const { colors } = useTheme()
   const drawer = useDrawer()
   const scrollY = useRef(new Animated.Value(0)).current
   const { account, folder, folders, messages, showPreview, folderNames, busy, error, hasOlder, loadingOlder } = props.state
   const controls = useListControls(messages)
+  const search = useGlobalSearch()
   const { filter } = controls
   const { sort, conversations } = useSort()
   const listed = useMemo(() => conversationRows(controls.found, filter, sort, conversations), [controls.found, filter, sort, conversations])
@@ -80,13 +78,19 @@ export function MessagesScreen(props: {
             subtitle={`${account.displayName}${unread > 0 ? `, ${t('{count} ungelesen', { count: unread })}` : ''}`}
             scrollY={scrollY}
             onMenu={drawer.open}
-            onSearch={controls.openSearch}
+            onSearch={search.open}
+            search={search.hero}
             onSettings={props.onSettings}
-            search={controls.searching ? { query: controls.query, onChange: controls.setQuery, onClose: controls.closeSearch, placeholder: t('Suchen in {name}', { name: folderLabel(folder) }) } : undefined}
           />
-          <FolderTabs folders={folders} current={folder} unread={unread} onChoose={props.onFolder} />
+          {search.active ? null : (
+            <FolderTabs folders={folders} current={folder} unread={unread} onChoose={props.onFolder} />
+          )}
         </>
       )}
+      {search.active ? (
+        <GlobalResults search={search} showPreview={showPreview} />
+      ) : (
+        <>
       <ActiveFilterLine names={controls.names} onReset={() => controls.setFilter(NO_FILTER)} />
       {(error && error !== t('Keine Verbindung. Gezeigt wird, was schon geladen ist.')) || selection.notice ? (
         <View style={styles.bleedPad}>
@@ -107,16 +111,6 @@ export function MessagesScreen(props: {
         // Scrolling to the end loads on, but not under a filter or a search: a filter that shows little would load a whole mailbox to fill itself.
         onEndReached={() => (!controls.narrowed && hasOlder && !busy && !loadingOlder ? props.onOlder() : undefined)}
         onEndReachedThreshold={0.6}
-        ListHeaderComponent={
-          controls.query.trim() !== '' ? (
-            <Pressable accessibilityRole="button" style={styles.searchAll} onPress={() => props.onSearchAll(controls.query)}>
-              <Icon name="search" size={20} color={colors.accent} />
-              <Text style={styles.searchAllText} numberOfLines={1}>
-                {t('In allen Postfächern suchen: „{query}“', { query: controls.query.trim() })}
-              </Text>
-            </Pressable>
-          ) : undefined
-        }
         ListEmptyComponent={<EmptyListNote busy={busy} total={messages.length} narrowed={controls.narrowed} onReset={controls.reset} />}
         ListFooterComponent={<OlderFooter more={hasOlder} loading={loadingOlder === true} onLoad={props.onOlder} />}
         renderItem={({ item: entry }) => {
@@ -147,12 +141,14 @@ export function MessagesScreen(props: {
           )
         }}
       />
+        </>
+      )}
       {selection.selecting ? (
         <SelectionBar selection={selection} flagLists={selection.picked.map((row) => row.message.flags)} onCreateTag={props.onCreateTag} />
       ) : (
         <ActionBar
           context="list"
-          handlers={{ compose: props.onCompose, search: controls.openSearch, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
+          handlers={{ compose: props.onCompose, search: search.open, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
           on={{ filter: controls.names.length > 0 }}
         />
       )}

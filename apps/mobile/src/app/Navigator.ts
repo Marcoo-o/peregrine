@@ -4,7 +4,7 @@ import { BodyIndexer } from '../bodyIndex'
 import { explainError } from '../errors'
 import { listFolders, syncFolders, type Folder } from '../folders'
 import { listMessages, unreadCounts } from '../messages'
-import { searchMessages } from '../search'
+import { searchMessages, type SearchHit } from '../search'
 import { MAX_SAVED, removeSavedSearch, renameSavedSearch, saveSearch, savedSearchFor } from '../savedSearches'
 import { loadListSettings } from '../settings'
 import { loadSidebar, type SidebarData } from '../sidebar'
@@ -233,6 +233,11 @@ export class Navigator {
     if (mine !== this.searches) return
     if (reason === 'typing' && this.store.screen.name !== 'search') return
     this.store.showScreen({ name: 'search', query, messages, showPreview, unsupported, saved: await savedSearchFor(this.services.db, query) })
+  }
+
+  /** What a search finds, for a list that searches in its own head and shows the hits itself. */
+  async searchHits(query: string): Promise<SearchHit[]> {
+    return (await searchMessages(this.services.db, query)).messages
   }
 
   /** Keeps what is searched for, to be run again from the sidebar, and says so on the search. */

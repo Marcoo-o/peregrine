@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { Animated, FlatList, Pressable, Text, View } from 'react-native'
+import { Animated, FlatList, Text, View } from 'react-native'
 import type { UnifiedState } from '../app/screens'
 import { NO_FILTER } from '../listFilter'
 import { conversationRows } from '../threads'
@@ -11,11 +11,11 @@ import { useDrawer } from './drawer'
 import { EmptyListNote } from './EmptyListNote'
 import { FilterSheet } from './FilterSheet'
 import { ViewSheet } from './ViewSheet'
+import { GlobalResults, useGlobalSearch } from './globalSearch'
 import { OlderFooter } from './OlderFooter'
 import { roleLabel } from './folderLabel'
 import { GroupHeading } from './GroupHeading'
 import { greetingFor, unreadIn, unreadText } from './greeting'
-import { Icon } from './Icon'
 import { ListHero } from './ListHero'
 import { useSort } from './sort'
 import { MessageRow } from './MessageRow'
@@ -27,7 +27,6 @@ import { useGroupedEntries } from './useGroups'
 import { useListControls } from './useListControls'
 import { useSelection, type SelectionActions } from './useSelection'
 import { useStyles } from './useStyles'
-import { useTheme } from './useTheme'
 import { t } from '../i18n'
 
 /** The folders of one role of all accounts in one list, newest first, each message marked with its account. */
@@ -36,7 +35,6 @@ export function UnifiedScreen(props: {
   actions: SelectionActions
   onRefresh: () => void
   /** Searches all mailboxes for what was typed, which the search of this list leads to. */
-  onSearchAll: (query: string) => void
   onSettings: () => void
   onCompose: () => void
   onRole: (role: UnifiedRole) => void
@@ -48,11 +46,11 @@ export function UnifiedScreen(props: {
   onOlder: () => void
 }) {
   const styles = useStyles()
-  const { colors } = useTheme()
   const drawer = useDrawer()
   const scrollY = useRef(new Animated.Value(0)).current
   const { role, messages, busy, problems, more, loadingMore } = props.state
   const controls = useListControls(messages)
+  const search = useGlobalSearch()
   const { filter } = controls
   const { sort, conversations } = useSort()
   const listed = useMemo(() => conversationRows(controls.found, filter, sort, conversations), [controls.found, filter, sort, conversations])
@@ -73,13 +71,19 @@ export function UnifiedScreen(props: {
             subtitle={role === 'inbox' ? unreadText(unread) : t('Alle Konten')}
             scrollY={scrollY}
             onMenu={drawer.open}
-            onSearch={controls.openSearch}
+            onSearch={search.open}
+            search={search.hero}
             onSettings={props.onSettings}
-            search={controls.searching ? { query: controls.query, onChange: controls.setQuery, onClose: controls.closeSearch, placeholder: t('Suchen in {name}', { name: roleLabel(role) }) } : undefined}
           />
-          <RoleTabs current={role} unread={unread} onChoose={props.onRole} />
+          {search.active ? null : (
+            <RoleTabs current={role} unread={unread} onChoose={props.onRole} />
+          )}
         </>
       )}
+      {search.active ? (
+        <GlobalResults search={search} showPreview={props.state.showPreview} />
+      ) : (
+        <>
       <ActiveFilterLine names={controls.names} onReset={() => controls.setFilter(NO_FILTER)} />
       {problems.length > 0 || selection.notice ? (
         <View style={styles.bleedPad}>
@@ -103,16 +107,6 @@ export function UnifiedScreen(props: {
         scrollEventThrottle={16}
         onEndReached={() => (!controls.narrowed && more && !busy && !loadingMore ? props.onOlder() : undefined)}
         onEndReachedThreshold={0.6}
-        ListHeaderComponent={
-          controls.query.trim() !== '' ? (
-            <Pressable accessibilityRole="button" style={styles.searchAll} onPress={() => props.onSearchAll(controls.query)}>
-              <Icon name="search" size={20} color={colors.accent} />
-              <Text style={styles.searchAllText} numberOfLines={1}>
-                {t('In allen Postfächern suchen: „{query}“', { query: controls.query.trim() })}
-              </Text>
-            </Pressable>
-          ) : undefined
-        }
         ListEmptyComponent={<EmptyListNote busy={busy} total={messages.length} narrowed={controls.narrowed} onReset={controls.reset} />}
         ListFooterComponent={<OlderFooter more={more} loading={loadingMore === true} onLoad={props.onOlder} />}
         renderItem={({ item: entry }) => {
@@ -145,12 +139,14 @@ export function UnifiedScreen(props: {
           )
         }}
       />
+        </>
+      )}
       {selection.selecting ? (
         <SelectionBar selection={selection} snoozedList={role === 'snoozed'} flagLists={selection.picked.map((message) => message.flags)} onCreateTag={props.onCreateTag} />
       ) : (
         <ActionBar
           context="list"
-          handlers={{ compose: props.onCompose, search: controls.openSearch, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
+          handlers={{ compose: props.onCompose, search: search.open, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
           on={{ filter: controls.names.length > 0 }}
         />
       )}

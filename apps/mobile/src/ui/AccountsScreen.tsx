@@ -5,6 +5,7 @@ import type { AccountsState } from '../app/screens'
 import { Button } from './controls'
 import { useDrawer } from './drawer'
 import { ListHero } from './ListHero'
+import { GlobalResults, useGlobalSearch } from './globalSearch'
 import { ListRow } from './ListRow'
 import { useStyles } from './useStyles'
 import { t, tn } from '../i18n'
@@ -23,12 +24,12 @@ export function AccountsScreen(props: {
   state: AccountsState
   onOpen: (account: Account) => void
   onAdd: () => void
-  onSearch: () => void
   onSettings: () => void
 }) {
   const styles = useStyles()
   const drawer = useDrawer()
   const scrollY = useRef(new Animated.Value(0)).current
+  const search = useGlobalSearch()
   const { accounts, error } = props.state
   return (
     <View style={styles.fill}>
@@ -37,11 +38,14 @@ export function AccountsScreen(props: {
         subtitle={tn(accounts.length, '{count} Konto', '{count} Konten')}
         scrollY={scrollY}
         onMenu={drawer.open}
-        onSearch={props.onSearch}
+        onSearch={search.open}
+        search={search.hero}
         onSettings={props.onSettings}
       />
-      <View style={styles.bleedPad}>{error ? <Text style={styles.error}>{error}</Text> : null}</View>
+      {search.active ? <GlobalResults search={search} showPreview /> : null}
+      <View style={styles.bleedPad}>{error && !search.active ? <Text style={styles.error}>{error}</Text> : null}</View>
       <FlatList
+        style={search.active ? { display: 'none' } : undefined}
         data={accounts}
         contentContainerStyle={styles.bleedPad}
         onScroll={(event) => scrollY.setValue(event.nativeEvent.contentOffset.y)}

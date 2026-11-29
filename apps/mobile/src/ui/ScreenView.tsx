@@ -39,7 +39,6 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           state={screen}
           onOpen={(account) => navigator.openAccount(account)}
           onAdd={() => navigator.showLogin()}
-          onSearch={() => navigator.showSearch('')}
           onSettings={() => settings.open()}
         />
       )
@@ -61,7 +60,6 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           state={screen}
           actions={selection}
           onRefresh={() => navigator.showUnified({ refresh: true })}
-          onSearchAll={(query) => navigator.showSearch(query)}
           onSettings={() => settings.open()}
           onCompose={() => compose.startNewFromAnyAccount(screen)}
           onRole={(role) => void navigator.showUnified({ refresh: true, role })}
@@ -95,7 +93,6 @@ export function ScreenView(props: { application: Application; screen: Screen }):
         <FoldersScreen
           state={screen}
           onOpen={(folder) => navigator.showMessages(screen.account, folder, { sync: true })}
-          onSearch={() => navigator.showSearch('')}
           onSettings={() => settings.open()}
           onRemove={() => accounts.remove(screen.account)}
           onEdit={() => accounts.startEdit(screen.account)}
@@ -113,7 +110,6 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           state={screen}
           actions={selection}
           onRefresh={() => navigator.showMessages(screen.account, screen.folder, { sync: true })}
-          onSearchAll={(query) => navigator.showSearch(query)}
           onFolder={(folder) => navigator.showMessages(screen.account, folder, { sync: true })}
           onSettings={() => settings.open()}
           onCompose={() => compose.startNew(screen.account, screen)}

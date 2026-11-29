@@ -4,10 +4,10 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FONT } from './fonts'
 import { Icon, type IconName } from './Icon'
-import { SIZE, type Hero } from './theme'
+import { SIZE, withAlpha, type Hero } from './theme'
 import { useStyles } from './useStyles'
 import { useTheme } from './useTheme'
-import { t } from '../i18n'
+import { msg, t } from '../i18n'
 
 /** How tall the head is below the status bar when it is whole, and when it has given way to the list. The last stretch is the page's own colour, with its rounded corners. */
 export const HERO_FULL = 98
@@ -90,6 +90,97 @@ export interface HeroSearch {
   onChange: (query: string) => void
   onClose: () => void
   placeholder: string
+  /** The three filters under the field, each on or off, and what a tap on one does. */
+  filters?: { unread: boolean; starred: boolean; attachments: boolean; onToggle: (which: 'unread' | 'starred' | 'attachments') => void }
+}
+
+const FILTER_BUTTONS: ReadonlyArray<{ which: 'unread' | 'starred' | 'attachments'; icon: IconName; label: string }> = [
+  { which: 'unread', icon: 'unread', label: msg('Ungelesen') },
+  { which: 'starred', icon: 'star', label: msg('Markiert') },
+  { which: 'attachments', icon: 'attachment', label: msg('Anhänge') }
+]
+
+/** How tall the head is below the status bar while it holds the search: the field, and the filters under it when there are any. */
+export const searchHeight = (top: number, filters: boolean): number => top + 14 + SIZE.target + (filters ? 10 + 40 : 0) + EDGE + 6
+
+/**
+ * The head while it holds a search: the field with the way to close it (or a button of the caller's, to go back), and three buttons under it for what to show: the
+ * unread, the marked and the ones with a file. They are outlined in the colour of the text of the head, and the ones that are on are ticked and have a full outline.
+ */
+export function HeroSearchHead(props: { search: HeroSearch; back?: { label: string; onPress: () => void }; autoFocus?: boolean }) {
+  const { colors, hero } = useTheme()
+  const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const { search } = props
+  const height = searchHeight(insets.top, search.filters !== undefined)
+  return (
+    <View style={{ height, overflow: 'hidden', backgroundColor: hero.stops[0] }}>
+      <HeroBackground hero={hero} width={width} height={height} />
+      <View style={{ paddingTop: insets.top + 14, paddingHorizontal: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          {props.back ? <HeroButton name="back" label={props.back.label} color={hero.text} chip={hero.chip} onPress={props.back.onPress} /> : null}
+          <View
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: SIZE.target, paddingHorizontal: 14, marginLeft: props.back ? 6 : 6, borderRadius: SIZE.card, backgroundColor: colors.surface }}
+          >
+            <Icon name="search" size={20} color={colors.muted} />
+            <TextInput
+              autoFocus={props.autoFocus ?? true}
+              accessibilityLabel={t('Diese Liste durchsuchen')}
+              placeholder={search.placeholder}
+              placeholderTextColor={colors.muted}
+              returnKeyType="search"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={search.query}
+              onChangeText={search.onChange}
+              style={{ flex: 1, color: colors.text, fontFamily: FONT.regular, fontSize: 16, paddingVertical: 0 }}
+            />
+          </View>
+          {props.back ? null : (
+            <Pressable accessibilityRole="button" onPress={search.onClose} style={{ minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 12 }}>
+              <Text style={{ color: hero.text, fontFamily: FONT.extrabold, fontSize: 15 }}>{t('Abbrechen')}</Text>
+            </Pressable>
+          )}
+        </View>
+        {search.filters ? (
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, paddingHorizontal: 6 }}>
+            {FILTER_BUTTONS.map((button) => {
+              const on = search.filters![button.which]
+              return (
+                <Pressable
+                  key={button.which}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => search.filters!.onToggle(button.which)}
+                  style={{
+                    flex: 1,
+                    height: 40,
+                    borderRadius: SIZE.radius,
+                    borderWidth: 1.5,
+                    borderColor: on ? hero.text : withAlpha(hero.text, 0.4),
+                    backgroundColor: on ? withAlpha(hero.text, 0.14) : 'transparent',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6
+                  }}
+                >
+                  <Icon name={on ? 'check' : button.icon} size={16} color={hero.text} />
+                  <Text numberOfLines={1} style={{ color: hero.text, fontFamily: on ? FONT.extrabold : FONT.semibold, fontSize: 13 }}>
+                    {t(button.label)}
+                  </Text>
+                </Pressable>
+              )
+            })}
+          </View>
+        ) : null}
+      </View>
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: EDGE, backgroundColor: colors.background, borderTopLeftRadius: SIZE.sheet, borderTopRightRadius: SIZE.sheet }}
+      />
+    </View>
+  )
 }
 
 /**
@@ -120,32 +211,12 @@ export function ListHero(props: {
   const paddingTop = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [insets.top + 18, insets.top + (HERO_SMALL - EDGE - SIZE.target) / 2], ...clamp })
   const subtitleOpacity = props.scrollY.interpolate({ inputRange: [0, 24], outputRange: [1, 0], ...clamp })
   const { search } = props
+  if (search) return <HeroSearchHead search={search} />
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: hero.stops[0] }}>
       <HeroBackground hero={hero} width={width} height={full} />
       <Animated.View style={{ paddingTop, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6 }}>
-        {search ? (
-          <>
-            <View
-              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: SIZE.target, paddingHorizontal: 14, marginLeft: 6, borderRadius: SIZE.card, backgroundColor: colors.surface }}
-            >
-              <Icon name="search" size={20} color={colors.muted} />
-              <TextInput
-                autoFocus
-                accessibilityLabel={t('Diese Liste durchsuchen')}
-                placeholder={search.placeholder}
-                placeholderTextColor={colors.muted}
-                returnKeyType="search"
-                value={search.query}
-                onChangeText={search.onChange}
-                style={{ flex: 1, color: colors.text, fontFamily: FONT.regular, fontSize: 16, paddingVertical: 0 }}
-              />
-            </View>
-            <Pressable accessibilityRole="button" onPress={search.onClose} style={{ minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 12 }}>
-              <Text style={{ color: hero.text, fontFamily: FONT.extrabold, fontSize: 15 }}>{t('Abbrechen')}</Text>
-            </Pressable>
-          </>
-        ) : (
+        {search ? null : (
           <>
             <HeroButton name="menu" label={t('Menü')} color={hero.text} chip={hero.chip} onPress={props.onMenu} />
             <View style={{ flex: 1, paddingLeft: 12 }}>
