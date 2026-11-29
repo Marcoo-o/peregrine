@@ -3,6 +3,14 @@ import Archive from 'lucide-react-native/icons/archive'
 import ArrowLeft from 'lucide-react-native/icons/arrow-left'
 import ArrowRight from 'lucide-react-native/icons/arrow-right'
 import Check from 'lucide-react-native/icons/check'
+import Bold from 'lucide-react-native/icons/bold'
+import Italic from 'lucide-react-native/icons/italic'
+import Link from 'lucide-react-native/icons/link'
+import Heading from 'lucide-react-native/icons/heading'
+import List from 'lucide-react-native/icons/list'
+import ListOrdered from 'lucide-react-native/icons/list-ordered'
+import Quote from 'lucide-react-native/icons/quote'
+import Eye from 'lucide-react-native/icons/eye'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock from 'lucide-react-native/icons/clock'
@@ -75,6 +83,14 @@ const ICONS = {
   next: ArrowRight,
   tag: Tag,
   format: Type,
+  bold: Bold,
+  italic: Italic,
+  link: Link,
+  heading: Heading,
+  list: List,
+  listOrdered: ListOrdered,
+  quote: Quote,
+  eye: Eye,
   chevronRight: ChevronRight,
   chevronDown: ChevronDown,
   reply: Reply,

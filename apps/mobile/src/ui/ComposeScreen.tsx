@@ -234,17 +234,17 @@ export function ComposeScreen(props: {
             />
           )}
           {draft.attachments.map((attached) => (
-            <View key={attached.path} style={[styles.bleedPad, styles.attachment]}>
-              <View style={styles.markRow}>
-                <Icon name="attachment" size={16} color={colors.muted} />
-                <Text style={[styles.itemTitle, styles.fill]} numberOfLines={1}>
+            <View key={attached.path} style={styles.attachRow}>
+              <View style={styles.attachTile}>
+                <Icon name="attachment" size={20} color={colors.accent} />
+              </View>
+              <View style={styles.fill}>
+                <Text style={styles.attachName} numberOfLines={1}>
                   {attached.filename}
                 </Text>
+                <Text style={styles.attachMeta}>{formatSize(attached.size)}</Text>
               </View>
-              <Text style={styles.itemMeta}>{formatSize(attached.size)}</Text>
-              <Pressable accessibilityRole="button" onPress={() => form.detach(attached.path)}>
-                <Text style={styles.link}>{t('Entfernen')}</Text>
-              </Pressable>
+              <IconButton name="close" label={t('Entfernen')} onPress={() => form.detach(attached.path)} />
             </View>
           ))}
           {busy ? <Spinner /> : null}
@@ -278,7 +278,7 @@ export function ComposeScreen(props: {
       <Modal transparent visible={protecting} animationType="fade" onRequestClose={() => setProtecting(false)}>
         <Pressable style={styles.sheetBackdrop} onPress={() => setProtecting(false)}>
           <Pressable style={[styles.sheet, { paddingBottom: 24 + bottom, maxHeight: '90%' }]} onPress={() => undefined}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.protectSheet}>
               <Text accessibilityRole="header" style={styles.dialogTitle}>
                 {t('Schutz')}
               </Text>
@@ -300,7 +300,7 @@ export function ComposeScreen(props: {
                 <Text style={styles.hint}>{t('Geschützt wird der Inhalt mit den Anhängen. Absender, Empfänger und Betreff bleiben lesbar, weil der Mailserver sie braucht.')}</Text>
               ) : null}
             </ScrollView>
-            <Pressable accessibilityRole="button" style={styles.button} onPress={() => setProtecting(false)}>
+            <Pressable accessibilityRole="button" style={[styles.button, { marginHorizontal: 16 }]} onPress={() => setProtecting(false)}>
               <Text style={styles.buttonText}>{t('Fertig')}</Text>
             </Pressable>
           </Pressable>
