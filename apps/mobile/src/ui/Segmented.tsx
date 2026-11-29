@@ -61,24 +61,34 @@ export function ColorGrid<T extends string>(props: {
   )
 }
 
-/** A choice of several, one to a line with a tick at the end of the chosen one: for what is too many for a bar, such as the orders a list can have. */
-export function OptionRows<T extends string>(props: { options: ReadonlyArray<{ value: T; label: string }>; value: T; onChange: (value: T) => void }) {
+/**
+ * A choice of several, one to a line with a tick at the end of the chosen one: for what is too many or too long for a bar, such as the orders a list can have. A line can
+ * show an example of what it would be (`hint`), and `card` holds the lines in a box of their own, for a page and not a sheet.
+ */
+export function OptionRows<T extends string>(props: {
+  options: ReadonlyArray<{ value: T; label: string; hint?: string }>
+  value: T
+  onChange: (value: T) => void
+  card?: boolean
+}) {
   const styles = useStyles()
   const { colors } = useTheme()
   return (
-    <View accessibilityRole="radiogroup">
-      {props.options.map((option) => {
+    <View accessibilityRole="radiogroup" style={props.card ? styles.optionCard : undefined}>
+      {props.options.map((option, index) => {
         const chosen = option.value === props.value
+        const last = index === props.options.length - 1
         return (
           <Pressable
             key={option.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: chosen }}
-            style={styles.optionRow}
+            style={[styles.optionRow, props.card && last && { borderBottomWidth: 0 }]}
             onPress={() => props.onChange(option.value)}
           >
             <Text style={[styles.optionText, chosen && styles.optionTextChosen]}>{option.label}</Text>
-            {chosen ? <Icon name="check" size={20} color={colors.accent} /> : null}
+            {option.hint ? <Text style={styles.optionHint}>{option.hint}</Text> : null}
+            <View style={styles.optionTick}>{chosen ? <Icon name="check" size={20} color={colors.accent} /> : null}</View>
           </Pressable>
         )
       })}

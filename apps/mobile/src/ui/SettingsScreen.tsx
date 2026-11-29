@@ -13,6 +13,7 @@ import { useSafety } from './safety'
 import { useSort } from './sort'
 import { Button, Chip, SwitchRow } from './controls'
 import { ColorGrid, OptionRows, Segmented } from './Segmented'
+import { shortDate } from './shortDate'
 import { FormInput, FormScroll } from './FormScroll'
 import { Header } from './Header'
 import { intervalLabel } from './intervalLabel'
@@ -119,7 +120,8 @@ export function SettingsScreen(props: {
 
         <Text style={styles.section}>{t('Datum in den Listen')}</Text>
         <OptionRows
-          options={DATE_FORMATS.map((choice) => ({ value: choice.format, label: t(choice.label) }))}
+          card
+          options={DATE_FORMATS.map((choice) => ({ value: choice.format, label: t(choice.label), hint: shortDate(Date.now(), new Date(), choice.format) }))}
           value={look.current.dateFormat}
           onChange={(dateFormat) => props.onLook({ dateFormat })}
         />
