@@ -137,6 +137,8 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           key={`${screen.folder.id}:${screen.summary.uid}`}
           state={screen}
           onBack={() => messages.leave(screen)}
+          onNewer={screen.neighbours?.newer ? () => void messages.open(screen.account, screen.folder, screen.neighbours!.newer!, 'folder') : undefined}
+          onOlder={screen.neighbours?.older ? () => void messages.open(screen.account, screen.folder, screen.neighbours!.older!, 'folder') : undefined}
           onEdit={() => compose.startFromDraft(screen)}
           onSetTag={(keyword, on) => messages.setTag(screen, keyword, on)}
           onSnooze={(until) => messages.snooze(screen, until)}

@@ -17,7 +17,7 @@ import { FLAGGED, SEEN } from '../flags'
 import type { TaskLink } from '../tasks'
 import { getFolder, getFolderBySpecialUse, listFolders, type Folder } from '../folders'
 import type { MailActions } from '../mailActions'
-import { getMessage, snoozeMessages, type StoredMessage } from '../messages'
+import { getMessage, neighboursOf, snoozeMessages, type StoredMessage } from '../messages'
 import { readMessage } from '../messageText'
 import { readProtected } from '../pgp/readProtected'
 import { assessMessage, isOwnAddress, knownDomainsOf } from '../reading/assessment'
@@ -83,7 +83,9 @@ export class MessageController {
     origin: MessageOrigin,
     searchQuery?: string
   ): Promise<void> {
-    const opened = { account, folder, summary, origin, searchQuery }
+    // The place among the messages of the folder is for going to the one before or after, which only a message that was opened from the folder has.
+    const neighbours = origin === 'folder' ? await neighboursOf(this.services.db, folder.id, summary.uid).catch(() => undefined) : undefined
+    const opened = { account, folder, summary, origin, searchQuery, neighbours }
     this.store.showScreen({ name: 'message', ...opened })
     if (!summary.flags.includes(SEEN)) this.markRead(folder, summary)
     try {

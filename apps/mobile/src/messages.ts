@@ -115,6 +115,48 @@ export async function listMessages(db: SqlDb, folderId: string, now: number = Da
   return rows.map(toStoredMessage)
 }
 
+/** Where a message is among those of its folder that are in it, and the ones next to it: the newer is before it, the older after. */
+export interface Neighbours {
+  /** The place of the message among the messages of the folder, from 1 for the newest. */
+  position: number
+  total: number
+  newer?: StoredMessage
+  older?: StoredMessage
+}
+
+/**
+ * The place of a message in its folder, and the ones next to it, which is what going to the one before or after in an open message needs. It is asked of the
+ * database and not made of the whole list: a folder has thousands, and the message needs two.
+ */
+export async function neighboursOf(db: SqlDb, folderId: string, uid: number, now: number = Date.now()): Promise<Neighbours> {
+  const [total, above, newer, older] = await Promise.all([
+    db.get<{ c: number }>(
+      `SELECT COUNT(*) AS c FROM messages WHERE folder_id = ? AND (snoozed_until IS NULL OR snoozed_until <= ?)`,
+      folderId,
+      now
+    ),
+    db.get<{ c: number }>(
+      `SELECT COUNT(*) AS c FROM messages WHERE folder_id = ? AND (snoozed_until IS NULL OR snoozed_until <= ?) AND uid > ?`,
+      folderId,
+      now,
+      uid
+    ),
+    db.get<MessageRow>(
+      `SELECT ${COLUMNS} FROM messages WHERE folder_id = ? AND (snoozed_until IS NULL OR snoozed_until <= ?) AND uid > ? ORDER BY uid ASC LIMIT 1`,
+      folderId,
+      now,
+      uid
+    ),
+    db.get<MessageRow>(
+      `SELECT ${COLUMNS} FROM messages WHERE folder_id = ? AND (snoozed_until IS NULL OR snoozed_until <= ?) AND uid < ? ORDER BY uid DESC LIMIT 1`,
+      folderId,
+      now,
+      uid
+    )
+  ])
+  return { position: (above?.c ?? 0) + 1, total: total?.c ?? 0, newer: newer ? toStoredMessage(newer) : undefined, older: older ? toStoredMessage(older) : undefined }
+}
+
 /** One message of a folder by its UID, whether it is put aside or not: what is done to a message that is open has to find it. */
 export async function getMessage(db: SqlDb, folderId: string, uid: number): Promise<StoredMessage | undefined> {
   const row = await db.get<MessageRow>(`SELECT ${COLUMNS} FROM messages WHERE folder_id = ? AND uid = ?`, folderId, uid)

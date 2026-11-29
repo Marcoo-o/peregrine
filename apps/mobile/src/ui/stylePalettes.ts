@@ -46,7 +46,7 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
           { x: 60, y: 115, color: '#0c766e', size: 60 }
         ],
         text: '#eafffb',
-        chip: '#ffffff24'
+        chip: '#00000040'
       }
     }
   },
@@ -90,7 +90,7 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
           { x: 65, y: 115, color: '#1f6a4a', size: 60 }
         ],
         text: '#f3ffe0',
-        chip: '#ffffff24'
+        chip: '#00000040'
       }
     }
   },
@@ -134,7 +134,7 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
           { x: 70, y: 115, color: '#a03a3a', size: 60 }
         ],
         text: '#ffeef2',
-        chip: '#ffffff24'
+        chip: '#00000040'
       }
     }
   },
@@ -178,7 +178,7 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
           { x: 55, y: 115, color: '#243a8a', size: 60 }
         ],
         text: '#eef2ff',
-        chip: '#ffffff24'
+        chip: '#00000040'
       }
     }
   },
@@ -222,7 +222,7 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
           { x: 65, y: 115, color: '#1f4a5a', size: 60 }
         ],
         text: '#eef5f5',
-        chip: '#ffffff1f'
+        chip: '#00000040'
       }
     }
   },
@@ -266,7 +266,7 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
           { x: 60, y: 115, color: '#1f5a44', size: 60 }
         ],
         text: '#f3f8e6',
-        chip: '#ffffff1f'
+        chip: '#00000040'
       }
     }
   }

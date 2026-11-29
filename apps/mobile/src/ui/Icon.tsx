@@ -12,6 +12,7 @@ import ListOrdered from 'lucide-react-native/icons/list-ordered'
 import Quote from 'lucide-react-native/icons/quote'
 import Eye from 'lucide-react-native/icons/eye'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
+import ChevronUp from 'lucide-react-native/icons/chevron-up'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock from 'lucide-react-native/icons/clock'
 import Ellipsis from 'lucide-react-native/icons/ellipsis'
@@ -93,6 +94,7 @@ const ICONS = {
   eye: Eye,
   chevronRight: ChevronRight,
   chevronDown: ChevronDown,
+  chevronUp: ChevronUp,
   reply: Reply,
   replyAll: ReplyAll,
   forward: Forward,

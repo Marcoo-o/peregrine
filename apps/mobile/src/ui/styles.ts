@@ -83,6 +83,7 @@ function createStyles({ colors }: Theme) {
     sheetMargin: { paddingHorizontal: 16 },
     protectSheet: { paddingHorizontal: 16, paddingTop: 12, gap: 4 },
     keyBox: { borderRadius: SIZE.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 8, marginTop: 12 },
+    pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
     heroMark: { width: 52, height: 52, borderRadius: SIZE.card, alignItems: 'center', justifyContent: 'center' },
     heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
     heroSub: { fontSize: 13, fontWeight: '500' },

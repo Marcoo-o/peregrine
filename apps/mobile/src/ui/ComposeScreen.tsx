@@ -60,7 +60,7 @@ export function ComposeScreen(props: {
   adoptKey: (address: string, key: ScannedKey) => Promise<void>
 }) {
   const styles = useStyles()
-  const { colors } = useTheme()
+  const { colors, hero } = useTheme()
   const { bottom } = useSafeAreaInsets()
   const { account, busy, error, identities } = props.state
   const form = useComposeForm(props.state.draft, props.files)
@@ -125,11 +125,12 @@ export function ComposeScreen(props: {
           accessibilityRole="button"
           accessibilityState={{ disabled: cannotSend }}
           disabled={cannotSend}
-          style={[styles.sendPill, cannotSend && styles.buttonDisabled]}
+          // Not ready to send, it is a chip of the head and not a fainter button: a faded one cannot be read, and the reason it is not ready is not on it.
+          style={[styles.sendPill, cannotSend && { backgroundColor: hero.chip }]}
           onPress={() => form.mayGo() && props.onSend(draft)}
         >
-          <Icon name="sent" size={20} color={colors.onAccent} />
-          <Text style={styles.sendPillText}>{form.confirming ? t('Trotzdem senden') : t('Senden')}</Text>
+          <Icon name="sent" size={20} color={cannotSend ? hero.text : colors.onAccent} />
+          <Text style={[styles.sendPillText, cannotSend && { color: hero.text }]}>{form.confirming ? t('Trotzdem senden') : t('Senden')}</Text>
         </Pressable>
       </ScreenHead>
       <ConfirmDialog
