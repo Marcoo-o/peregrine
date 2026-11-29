@@ -903,5 +903,5 @@
   "Ansicht": "View",
   "Nach Zeit gruppieren": "Group by time",
   "Heute, Gestern, Diese Woche, Dieser Monat": "Today, Yesterday, This week, This month",
-  "Alle Konten durchsuchen": "Search all accounts"
+  "Suchen in {name}": "Search in {name}"
 }

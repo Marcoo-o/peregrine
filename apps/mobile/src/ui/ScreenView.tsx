@@ -39,6 +39,7 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           state={screen}
           onOpen={(account) => navigator.openAccount(account)}
           onAdd={() => navigator.showLogin()}
+          onSearch={() => navigator.showUnified({ refresh: false, role: 'inbox', search: true })}
           onSettings={() => settings.open()}
         />
       )
@@ -93,6 +94,7 @@ export function ScreenView(props: { application: Application; screen: Screen }):
         <FoldersScreen
           state={screen}
           onOpen={(folder) => navigator.showMessages(screen.account, folder, { sync: true })}
+          onSearch={() => navigator.showUnified({ refresh: false, role: 'inbox', search: true })}
           onSettings={() => settings.open()}
           onRemove={() => accounts.remove(screen.account)}
           onEdit={() => accounts.startEdit(screen.account)}

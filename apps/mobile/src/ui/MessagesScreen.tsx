@@ -12,7 +12,6 @@ import { useDrawer } from './drawer'
 import { EmptyListNote } from './EmptyListNote'
 import { FilterSheet } from './FilterSheet'
 import { ViewSheet } from './ViewSheet'
-import { GlobalResults, useGlobalSearch } from './globalSearch'
 import { FolderTabs } from './FolderTabs'
 import { OlderFooter } from './OlderFooter'
 import { folderLabel } from './folderLabel'
@@ -56,7 +55,6 @@ export function MessagesScreen(props: {
   const scrollY = useRef(new Animated.Value(0)).current
   const { account, folder, folders, messages, showPreview, folderNames, busy, error, hasOlder, loadingOlder } = props.state
   const controls = useListControls(messages)
-  const search = useGlobalSearch()
   const { filter } = controls
   const { sort, conversations } = useSort()
   const listed = useMemo(() => conversationRows(controls.found, filter, sort, conversations), [controls.found, filter, sort, conversations])
@@ -78,19 +76,15 @@ export function MessagesScreen(props: {
             subtitle={`${account.displayName}${unread > 0 ? `, ${t('{count} ungelesen', { count: unread })}` : ''}`}
             scrollY={scrollY}
             onMenu={drawer.open}
-            onSearch={search.open}
-            search={search.hero}
+            onSearch={controls.openSearch}
             onSettings={props.onSettings}
+            search={controls.searching ? { query: controls.query, onChange: controls.setQuery, onClose: controls.closeSearch, placeholder: t('Suchen in {name}', { name: folderLabel(folder) }),
+              filters: { unread: controls.filter.unread, starred: controls.filter.starred, attachments: controls.filter.attachments, onToggle: (which) => controls.setFilter({ ...controls.filter, [which]: !controls.filter[which] }) }
+            } : undefined}
           />
-          {search.active ? null : (
-            <FolderTabs folders={folders} current={folder} unread={unread} onChoose={props.onFolder} />
-          )}
+          <FolderTabs folders={folders} current={folder} unread={unread} onChoose={props.onFolder} />
         </>
       )}
-      {search.active ? (
-        <GlobalResults search={search} showPreview={showPreview} />
-      ) : (
-        <>
       <ActiveFilterLine names={controls.names} onReset={() => controls.setFilter(NO_FILTER)} />
       {(error && error !== t('Keine Verbindung. Gezeigt wird, was schon geladen ist.')) || selection.notice ? (
         <View style={styles.bleedPad}>
@@ -141,14 +135,12 @@ export function MessagesScreen(props: {
           )
         }}
       />
-        </>
-      )}
       {selection.selecting ? (
         <SelectionBar selection={selection} flagLists={selection.picked.map((row) => row.message.flags)} onCreateTag={props.onCreateTag} />
       ) : (
         <ActionBar
           context="list"
-          handlers={{ compose: props.onCompose, search: search.open, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
+          handlers={{ compose: props.onCompose, search: controls.openSearch, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
           on={{ filter: controls.names.length > 0 }}
         />
       )}

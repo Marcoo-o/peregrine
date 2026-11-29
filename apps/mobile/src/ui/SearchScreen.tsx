@@ -22,7 +22,7 @@ const UNREAD = 'ist:ungelesen'
 const STARRED = 'ist:markiert'
 const ATTACHMENT = 'hat:anhang'
 
-export const SEARCH_HELP = msg(
+const HELP = msg(
   'Wörter suchen im Betreff, beim Absender und im Text der Nachrichten, die schon geladen sind. Dazu geht von:, betreff:, hat:anhang, ist:ungelesen, ist:markiert, tag:Name, vor:2026-10-01 und nach:2026-09-01. Mehrere Angaben grenzen weiter ein.'
 )
 
@@ -152,7 +152,7 @@ export function SearchScreen(props: {
         keyboardShouldPersistTaps="handled"
         keyExtractor={(entry) => (entry.kind === 'heading' ? `h:${entry.key}` : `${entry.item.folderId}:${entry.item.uid}`)}
         ListEmptyComponent={
-          <Text style={styles.hint}>{query.trim() === '' ? t(SEARCH_HELP) : t('Nichts gefunden.')}</Text>
+          <Text style={styles.hint}>{query.trim() === '' ? t(HELP) : t('Nichts gefunden.')}</Text>
         }
         renderItem={({ item: entry }) => {
           if (entry.kind === 'heading') return <GroupHeading label={entry.label} count={entry.count} folded={entry.folded} onToggle={() => toggle(entry.key)} />

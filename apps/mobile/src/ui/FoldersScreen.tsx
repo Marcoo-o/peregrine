@@ -11,7 +11,6 @@ import { useDrawer } from './drawer'
 import { folderIconName } from './folderIcon'
 import { folderLabel } from './folderLabel'
 import { ListHero } from './ListHero'
-import { GlobalResults, useGlobalSearch } from './globalSearch'
 import { ListRow } from './ListRow'
 import { useStyles } from './useStyles'
 import { t, tn } from '../i18n'
@@ -19,6 +18,7 @@ import { t, tn } from '../i18n'
 export function FoldersScreen(props: {
   state: FoldersState
   onOpen: (folder: Folder) => void
+  onSearch: () => void
   onSettings: () => void
   onRemove: () => void
   onEdit: () => void
@@ -32,7 +32,6 @@ export function FoldersScreen(props: {
   const styles = useStyles()
   const drawer = useDrawer()
   const scrollY = useRef(new Animated.Value(0)).current
-  const search = useGlobalSearch()
   const { account, folders, unread, offline } = props.state
   // The paths of the folders that are closed. Folders start open, so that nothing is hidden that has not been closed.
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
@@ -56,19 +55,16 @@ export function FoldersScreen(props: {
         subtitle={unreadTotal > 0 ? t('{count} ungelesen', { count: unreadTotal }) : tn(folders.length, '{count} Ordner', '{count} Ordner')}
         scrollY={scrollY}
         onMenu={drawer.open}
-        onSearch={search.open}
-        search={search.hero}
+        onSearch={props.onSearch}
         extra={{ icon: 'more', label: t('Konto'), onPress: () => setMenu(true) }}
       />
-      {search.active ? <GlobalResults search={search} showPreview /> : null}
-      {offline && !search.active ? (
+      {offline ? (
         <View style={styles.bleedPad}>
           <Text style={styles.error}>{offline}</Text>
           <Button label={t('Erneut verbinden')} onPress={props.onConnect} />
         </View>
       ) : null}
       <FlatList
-        style={search.active ? { display: 'none' } : undefined}
         data={rows}
         contentContainerStyle={[styles.listBottom, styles.bleedPad]}
         onScroll={(event) => scrollY.setValue(event.nativeEvent.contentOffset.y)}
@@ -92,7 +88,7 @@ export function FoldersScreen(props: {
           )
         }}
       />
-      <ActionBar context="list" fixed={['compose', 'search', 'settings']} handlers={{ compose: props.onCompose, search: search.open, settings: props.onSettings }} />
+      <ActionBar context="list" fixed={['compose', 'search', 'settings']} handlers={{ compose: props.onCompose, search: props.onSearch, settings: props.onSettings }} />
       <ActionSheet
         visible={menu}
         actions={[

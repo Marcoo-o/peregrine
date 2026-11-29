@@ -4,7 +4,7 @@ import { BodyIndexer } from '../bodyIndex'
 import { explainError } from '../errors'
 import { listFolders, syncFolders, type Folder } from '../folders'
 import { listMessages, unreadCounts } from '../messages'
-import { searchMessages, type SearchHit } from '../search'
+import { searchMessages } from '../search'
 import { MAX_SAVED, removeSavedSearch, renameSavedSearch, saveSearch, savedSearchFor } from '../savedSearches'
 import { loadListSettings } from '../settings'
 import { loadSidebar, type SidebarData } from '../sidebar'
@@ -152,7 +152,8 @@ export class Navigator {
    * another role, and the one shown last when it is told none. It is shown at once from what is stored and, when
    * asked, brought up to date after, account by account.
    */
-  async showUnified(options: { refresh: boolean; role?: UnifiedRole }): Promise<void> {
+  async showUnified(options: { refresh: boolean; role?: UnifiedRole; search?: boolean }): Promise<void> {
+    this.searchOpen = options.search === true
     const { db, connections, mail } = this.services
     if (options.role !== undefined && options.role !== this.unifiedRole) this.unifiedLimit = UNIFIED_LIMIT
     this.unifiedRole = options.role ?? this.unifiedRole
@@ -183,8 +184,13 @@ export class Navigator {
     const { showPreview } = await loadListSettings(db)
     const more = (await unifiedCount(db, role)) > messages.length || (await hasOlderInRole(db, role))
     if (reason === 'updating' && this.store.screen.name !== 'unified') return
-    this.store.showScreen({ name: 'unified', role, messages, showPreview, busy, problems, more })
+    const searching = this.searchOpen
+    this.searchOpen = false
+    this.store.showScreen({ name: 'unified', role, messages, showPreview, busy, problems, more, ...(searching ? { searching } : {}) })
   }
+
+  /** Whether the next list of all accounts is shown with its search open; it is for the one list that was asked for. */
+  private searchOpen = false
 
   /** Whether older messages are being fetched, so that scrolling to the end twice does not ask twice. */
   private loadingOlder = false
@@ -233,11 +239,6 @@ export class Navigator {
     if (mine !== this.searches) return
     if (reason === 'typing' && this.store.screen.name !== 'search') return
     this.store.showScreen({ name: 'search', query, messages, showPreview, unsupported, saved: await savedSearchFor(this.services.db, query) })
-  }
-
-  /** What a search finds, for a list that searches in its own head and shows the hits itself. */
-  async searchHits(query: string): Promise<SearchHit[]> {
-    return (await searchMessages(this.services.db, query)).messages
   }
 
   /** Keeps what is searched for, to be run again from the sidebar, and says so on the search. */

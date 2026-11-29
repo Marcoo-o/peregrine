@@ -7,10 +7,10 @@ import { useTags } from './tags'
  * What a list has to be narrowed by, which the person chooses: the filters (behind the bar, with a line over the list that says which are on), and the words typed
  * into the search of the head, which shows only the messages of this list that have them. The back button closes the search before it does anything else.
  */
-export function useListControls<T extends { sender: string; subject: string; preview: string }>(messages: readonly T[]) {
+export function useListControls<T extends { sender: string; subject: string; preview: string }>(messages: readonly T[], startSearching: boolean = false) {
   const [filter, setFilter] = useState(NO_FILTER)
   const [query, setQuery] = useState('')
-  const [searching, setSearching] = useState(false)
+  const [searching, setSearching] = useState(startSearching)
   const [filterOpen, setFilterOpen] = useState(false)
   const [viewOpen, setViewOpen] = useState(false)
   const tags = useTags()

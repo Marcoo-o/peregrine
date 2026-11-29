@@ -14,7 +14,6 @@ import type { BarConfig } from './src/actionBar'
 import { BarControlContext } from './src/ui/barActions'
 import type { FontScale, Look } from './src/appearance'
 import { ViewControlContext } from './src/ui/ViewSheet'
-import { GlobalSearchContext } from './src/ui/globalSearch'
 import { DrawerContext, locationOf, showsDrawer } from './src/ui/drawer'
 import { SafetyContext } from './src/ui/safety'
 import { SortContext } from './src/ui/sort'
@@ -57,13 +56,6 @@ export default function App() {
       setLook: (change: Partial<Look>) => void application?.settings.setLookInPlace(change),
       setFontScale: (scale: FontScale) => void application?.settings.setFontScaleInPlace(scale),
       setShowPreview: (on: boolean) => void application?.settings.setShowPreviewInPlace(on)
-    }),
-    [application]
-  )
-  const searchControl = useMemo(
-    () => ({
-      run: (query: string) => (application ? application.navigator.searchHits(query) : Promise.resolve([])),
-      open: (hit: Parameters<NonNullable<typeof application>['messages']['openFromUnified']>[0]) => void application?.messages.openFromUnified(hit)
     }),
     [application]
   )
@@ -168,7 +160,6 @@ export default function App() {
                 <SortContext.Provider value={sortControl}>
                   <BarControlContext.Provider value={barControl}>
                   <ViewControlContext.Provider value={viewControl}>
-                  <GlobalSearchContext.Provider value={searchControl}>
                   {application && state.locked ? (
                     <LockScreen onUnlock={() => void application.lock.unlock()} />
                   ) : application && left ? (
@@ -193,7 +184,6 @@ export default function App() {
                   ) : (
                     <LoadingScreen />
                   )}
-                  </GlobalSearchContext.Provider>
                   </ViewControlContext.Provider>
                   </BarControlContext.Provider>
                 </SortContext.Provider>
