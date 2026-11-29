@@ -4,7 +4,6 @@ import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.net.InetSocketAddress
 import java.net.Socket
 import javax.net.ssl.SSLParameters
 import javax.net.ssl.SSLSocket
@@ -59,9 +58,8 @@ class SocketIdleConnection private constructor(private val socket: Socket) : Idl
     private const val CONNECT_TIMEOUT_MS = 20_000
 
     val FACTORY = IdleConnection.Factory { host, port, tls ->
-      val plain = Socket()
+      val plain = HappyEyeballs.connect(host, port, CONNECT_TIMEOUT_MS)
       try {
-        plain.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
         plain.keepAlive = true
         SocketIdleConnection(if (tls) encrypt(plain, host, port) else plain)
       } catch (error: IOException) {
