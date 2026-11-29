@@ -33,6 +33,11 @@ function createStyles({ colors }: Theme) {
   return StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.background, paddingHorizontal: SIZE.padding, paddingTop: SIZE.gap },
     fill: { flex: 1 },
+    // A screen that is a list is full width: the head and the bar reach the edges, and each row keeps its own space.
+    heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
+    heroSub: { fontSize: 13, fontWeight: '500' },
+    pageBleed: { flex: 1, backgroundColor: colors.background },
+    bleedPad: { paddingHorizontal: SIZE.padding },
     centerContent: { justifyContent: 'center', alignItems: 'center' },
     form: { gap: 12, paddingBottom: SIZE.padding },
     row: { flexDirection: 'row', gap: SIZE.gap },
@@ -158,16 +163,56 @@ function createStyles({ colors }: Theme) {
       paddingHorizontal: 8,
       paddingVertical: 2
     },
-    // A message in a list: a stripe for the account, and two lines.
+    // A message in a list: the picture of who wrote it, and what they wrote.
     messageRow: { flexDirection: 'row', gap: 10 },
+    mailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    mailRowBleed: { paddingHorizontal: SIZE.padding },
+    mailMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    dateUnread: { fontSize: 12, fontWeight: '700', color: colors.accent },
+    unreadDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, marginTop: 8 },
+    avatarPress: { marginTop: 2, minWidth: 40, minHeight: 40 },
+    // The parts of time a list is divided into, each of which folds.
+    groupHeading: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SIZE.padding, paddingTop: 6 },
+    groupLabel: { flex: 1, fontSize: 13, fontWeight: '800', letterSpacing: 0.4, color: colors.muted, textTransform: 'uppercase' },
+    groupCount: { fontSize: 13, color: colors.muted },
+    // The tabs of the lists of one kind of folder of all accounts: a picture each, and the name of the one that is open.
+    roleTabs: { flexDirection: 'row', paddingHorizontal: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border, backgroundColor: colors.background },
+    roleTab: { flex: 1, minHeight: SIZE.target, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderBottomWidth: 3, borderBottomColor: 'transparent' },
+    roleTabOn: { flex: 2.6, borderBottomColor: colors.accent },
+    roleTabText: { fontSize: 14, fontWeight: '800', color: colors.text },
+    countOn: { fontSize: 12, fontWeight: '700', color: colors.onAccent, backgroundColor: colors.accent, borderRadius: 999, minWidth: 20, textAlign: 'center', overflow: 'hidden', paddingHorizontal: 6 },
+    // The bar of actions at the bottom: it floats, and each place is a picture over a word.
+    actionBarFloat: {
+      position: 'absolute',
+      left: 12,
+      right: 12,
+      bottom: 12,
+      flexDirection: 'row',
+      paddingVertical: 6,
+      paddingHorizontal: 4,
+      borderRadius: 24,
+      backgroundColor: colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      elevation: 8,
+      shadowColor: colors.accent,
+      shadowOpacity: 0.22,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 }
+    },
+    slot: { flex: 1, minWidth: SIZE.target, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: SIZE.radius },
+    slotIcon: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+    slotIconPrimary: { backgroundColor: colors.accent },
+    slotIconOn: { backgroundColor: colors.accentSoft },
+    slotText: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
     stripe: { width: 4, borderRadius: 2, alignSelf: 'stretch' },
     messageHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-    sender: { flex: 1, fontSize: 15, color: colors.muted },
     from: { fontSize: 15, color: colors.text },
     date: { fontSize: 12, color: colors.muted },
     subject: { fontSize: 15, color: colors.muted },
     // What has not been read is in the colour of the text, and the rest is muted.
     unread: { fontWeight: '700', color: colors.text },
+    sender: { flex: 1, fontSize: 15, color: colors.text },
     itemMeta: { fontSize: 13, color: colors.muted, marginTop: 2 },
     link: { color: colors.accent, fontSize: 16, paddingVertical: 4 },
     spinner: { marginVertical: SIZE.gap },
@@ -253,7 +298,7 @@ function createStyles({ colors }: Theme) {
       shadowOffset: { width: 0, height: 3 }
     },
     fabText: { color: colors.onAccent, fontSize: 15, fontWeight: '600' },
-    listBottom: { paddingBottom: 88 },
+    listBottom: { paddingBottom: 104 },
     accountTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: SIZE.gap },
     // The people suggested under an address field, as one block that belongs to the field above it.
     // The tags of a message as small marks under its subject, and the sheet that sets them.

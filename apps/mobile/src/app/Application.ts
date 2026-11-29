@@ -11,6 +11,7 @@ import { TasksController } from './TasksController'
 import { FolderController } from './FolderController'
 import { LockController } from './LockController'
 import { SenderController } from './SenderController'
+import { barConfig, loadBar } from '../actionBar'
 import { loadSort } from '../listSort'
 import { language, loadLanguageChoice } from '../i18n'
 import { appearance, fontScale, loadAppearance, loadFontScale, loadLook, look } from '../appearance'
@@ -89,6 +90,7 @@ export class Application {
     appearance.set(await loadAppearance(this.services.db))
     fontScale.set(await loadFontScale(this.services.db))
     look.set(await loadLook(this.services.db))
+    barConfig.set(await loadBar(this.services.db))
     language.apply(await loadLanguageChoice(this.services.db))
   }
 

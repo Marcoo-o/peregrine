@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native'
 import Archive from 'lucide-react-native/icons/archive'
 import ArrowLeft from 'lucide-react-native/icons/arrow-left'
+import ArrowRight from 'lucide-react-native/icons/arrow-right'
 import Check from 'lucide-react-native/icons/check'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
@@ -33,6 +34,7 @@ import ShieldCheck from 'lucide-react-native/icons/shield-check'
 import ShieldQuestion from 'lucide-react-native/icons/shield-question-mark'
 import SquarePen from 'lucide-react-native/icons/square-pen'
 import Star from 'lucide-react-native/icons/star'
+import Tag from 'lucide-react-native/icons/tag'
 import Trash from 'lucide-react-native/icons/trash'
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert'
 import X from 'lucide-react-native/icons/x'
@@ -67,6 +69,8 @@ const ICONS = {
   close: X,
   check: Check,
   back: ArrowLeft,
+  next: ArrowRight,
+  tag: Tag,
   chevronRight: ChevronRight,
   chevronDown: ChevronDown,
   reply: Reply,

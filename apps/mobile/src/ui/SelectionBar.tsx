@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { tagCoverage, type Tag } from '../tags'
-import { Chip } from './controls'
+import { ActionBar } from './ActionBar'
 import { Icon } from './Icon'
 import { SnoozeSheet } from './SnoozeSheet'
 import { TagSheet } from './TagSheet'
@@ -49,7 +49,7 @@ export function SelectionBar(props: {
   const [snoozing, setSnoozing] = useState(false)
   const { selection } = props
   return (
-    <View style={styles.actionBar}>
+    <>
       <SnoozeSheet visible={snoozing} onChoose={(until) => void selection.snooze(until)} onClose={() => setSnoozing(false)} />
       <TagSheet
         visible={tagging}
@@ -59,20 +59,20 @@ export function SelectionBar(props: {
         onCreate={props.onCreateTag}
         onClose={() => setTagging(false)}
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actionBarContent}>
-        <Chip label={t('Gelesen')} active={false} onPress={() => void selection.markRead(true)} />
-        <Chip label={t('Ungelesen')} active={false} onPress={() => void selection.markRead(false)} />
-        <Chip label="★" active={false} onPress={() => void selection.toggleStar()} />
-        <Chip label={t('Tags')} active={false} onPress={() => setTagging(true)} />
-        {props.snoozedList ? (
-          <Chip label={t('Zurückholen')} active={false} onPress={() => void selection.snooze(null)} />
-        ) : (
-          <Chip label={t('Später erinnern')} active={false} onPress={() => setSnoozing(true)} />
-        )}
-        <Chip label={t('Archivieren')} active={false} onPress={() => void selection.archive()} />
-        <Chip label={t('Spam')} active={false} onPress={() => void selection.markAsJunk()} />
-        <Chip label={t('Löschen')} active={false} onPress={() => void selection.remove()} />
-      </ScrollView>
-    </View>
+      <ActionBar
+        context="selection"
+        labels={props.snoozedList ? { snooze: t('Zurückholen') } : undefined}
+        handlers={{
+          read: () => void selection.markRead(true),
+          unread: () => void selection.markRead(false),
+          star: () => void selection.toggleStar(),
+          tag: () => setTagging(true),
+          snooze: () => (props.snoozedList ? void selection.snooze(null) : setSnoozing(true)),
+          archive: () => void selection.archive(),
+          junk: () => void selection.markAsJunk(),
+          delete: () => void selection.remove()
+        }}
+      />
+    </>
   )
 }

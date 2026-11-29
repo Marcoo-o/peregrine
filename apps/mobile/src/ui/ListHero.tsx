@@ -1,0 +1,119 @@
+import { useId } from 'react'
+import { Animated, Pressable, View, useWindowDimensions } from 'react-native'
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Icon, type IconName } from './Icon'
+import { SIZE, type Hero } from './theme'
+import { useStyles } from './useStyles'
+import { useTheme } from './useTheme'
+import { t } from '../i18n'
+
+/** How tall the head is below the status bar when it is whole, and when it has given way to the list. The last stretch is the page's own colour, with its rounded corners. */
+export const HERO_FULL = 98
+export const HERO_SMALL = 62
+const EDGE = 14
+
+/** The base of a head as a gradient along the direction that CSS names with an angle: 0 is up, 90 is to the right. */
+export function gradientLine(angle: number): { x1: number; y1: number; x2: number; y2: number } {
+  const radians = (angle * Math.PI) / 180
+  const dx = Math.sin(radians)
+  const dy = -Math.cos(radians)
+  return { x1: 0.5 - dx / 2, y1: 0.5 - dy / 2, x2: 0.5 + dx / 2, y2: 0.5 + dy / 2 }
+}
+
+/** How far a patch of colour reaches, in points: its size is a share of the way to the corner of the head that is farthest from its centre. */
+export function patchRadius(blob: { x: number; y: number; size: number }, width: number, height: number): number {
+  const cx = (blob.x / 100) * width
+  const cy = (blob.y / 100) * height
+  const farthest = Math.max(Math.hypot(cx, cy), Math.hypot(width - cx, cy), Math.hypot(cx, height - cy), Math.hypot(width - cx, height - cy))
+  return (blob.size / 100) * farthest
+}
+
+/** The colours laid over each other: a base, and soft patches that fade into it. */
+function HeroBackground(props: { hero: Hero; width: number; height: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { hero, width, height } = props
+  const line = gradientLine(hero.angle)
+  return (
+    <Svg width={width} height={height} style={{ position: 'absolute', top: 0, left: 0 }} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={`base${id}`} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2}>
+          {hero.stops.map((color, index) => (
+            <Stop key={index} offset={hero.stops.length === 1 ? 0 : index / (hero.stops.length - 1)} stopColor={color} />
+          ))}
+        </LinearGradient>
+        {hero.blobs.map((blob, index) => (
+          <RadialGradient
+            key={index}
+            id={`blob${id}${index}`}
+            cx={(blob.x / 100) * width}
+            cy={(blob.y / 100) * height}
+            r={patchRadius(blob, width, height)}
+            gradientUnits="userSpaceOnUse"
+          >
+            <Stop offset={0} stopColor={blob.color} stopOpacity={1} />
+            <Stop offset={1} stopColor={blob.color} stopOpacity={0} />
+          </RadialGradient>
+        ))}
+      </Defs>
+      <Rect x={0} y={0} width={width} height={height} fill={`url(#base${id})`} />
+      {hero.blobs.map((_, index) => (
+        <Rect key={index} x={0} y={0} width={width} height={height} fill={`url(#blob${id}${index})`} />
+      ))}
+    </Svg>
+  )
+}
+
+function HeroButton(props: { name: IconName; label: string; color: string; chip: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      onPress={props.onPress}
+      style={{ width: SIZE.target, height: SIZE.target, borderRadius: SIZE.avatar, backgroundColor: props.chip, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Icon name={props.name} size={22} color={props.color} />
+    </Pressable>
+  )
+}
+
+/**
+ * The head of a list: a net of colours of the world that was chosen, with the way to the sidebar, what the list is, and the search and the settings. It is
+ * centred between the status bar and the rounded edge of the page below, and gives way to a slimmer one as the list is scrolled, which `scrollY` tells it.
+ */
+export function ListHero(props: { title: string; subtitle?: string; scrollY: Animated.Value; onMenu: () => void; onSearch: () => void; onSettings: () => void }) {
+  const styles = useStyles()
+  const { colors, hero } = useTheme()
+  const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const full = insets.top + HERO_FULL
+  const small = insets.top + HERO_SMALL
+  const clamp = { extrapolate: 'clamp' } as const
+  const height = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [full, small], ...clamp })
+  const paddingTop = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [insets.top + 18, insets.top + (HERO_SMALL - EDGE - SIZE.target) / 2], ...clamp })
+  const subtitleOpacity = props.scrollY.interpolate({ inputRange: [0, 24], outputRange: [1, 0], ...clamp })
+  return (
+    <Animated.View style={{ height, overflow: 'hidden', backgroundColor: hero.stops[0] }}>
+      <HeroBackground hero={hero} width={width} height={full} />
+      <Animated.View style={{ paddingTop, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6 }}>
+        <HeroButton name="menu" label={t('Menü')} color={hero.text} chip={hero.chip} onPress={props.onMenu} />
+        <View style={{ flex: 1, paddingLeft: 12 }}>
+          <Animated.Text accessibilityRole="header" numberOfLines={1} style={[styles.heroTitle, { color: hero.text }]}>
+            {props.title}
+          </Animated.Text>
+          {props.subtitle ? (
+            <Animated.Text numberOfLines={1} style={[styles.heroSub, { color: hero.text, opacity: subtitleOpacity }]}>
+              {props.subtitle}
+            </Animated.Text>
+          ) : null}
+        </View>
+        <HeroButton name="search" label={t('Suchen')} color={hero.text} chip={hero.chip} onPress={props.onSearch} />
+        <HeroButton name="settings" label={t('Einstellungen')} color={hero.text} chip={hero.chip} onPress={props.onSettings} />
+      </Animated.View>
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: EDGE, backgroundColor: colors.background, borderTopLeftRadius: SIZE.sheet, borderTopRightRadius: SIZE.sheet }}
+      />
+    </Animated.View>
+  )
+}

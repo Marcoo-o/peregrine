@@ -10,6 +10,8 @@ import { openDatabase } from './src/database'
 import { describeError } from './src/errors'
 import { createPlatform } from './src/platform'
 import type { SidebarData } from './src/sidebar'
+import type { BarConfig } from './src/actionBar'
+import { BarControlContext } from './src/ui/barActions'
 import { DrawerContext, locationOf, showsDrawer } from './src/ui/drawer'
 import { SafetyContext } from './src/ui/safety'
 import { SortContext } from './src/ui/sort'
@@ -46,7 +48,10 @@ export default function App() {
     () => ({ sort: state.sort, setSort: (sort: typeof state.sort) => void application?.settings.setSort(sort), conversations: state.conversations }),
     [state.sort, state.conversations, application]
   )
+  const barControl = useMemo(() => ({ save: (config: BarConfig) => void application?.settings.setActionBar(config) }), [application])
   const { width } = useWindowDimensions()
+  // The lists are the full width of the screen, their head reaches up under the status bar and their bar floats at the bottom; the other screens keep a margin.
+  const bleed = !state.locked && (state.screen.name === 'unified' || state.screen.name === 'messages')
   // A wide window shows the list and the message that is open side by side.
   const split = !state.locked && isWide(width) && state.screen.name === 'message' && state.pane !== null
   // The list alone in a wide window keeps its place on the left and leaves the right for the message it will open.
@@ -130,18 +135,21 @@ export default function App() {
         )}
       >
         <DrawerContext.Provider value={drawerControl}>
-          <SafeAreaView style={styles.page}>
+          <SafeAreaView edges={bleed ? ['left', 'right', 'bottom'] : undefined} style={bleed ? styles.pageBleed : styles.page}>
             {application && !state.locked && showsQueueStatus(state.screen) ? (
-              <StatusLine
-                online={isOnline(state)}
-                waiting={state.waiting}
-                onDiscard={() => application.discardFailedActions()}
-                onScheduled={() => application.compose.showScheduled()}
-              />
+              <SafeAreaView edges={bleed ? ['top'] : []} style={{ backgroundColor: colors.background, paddingHorizontal: bleed ? 16 : 0 }}>
+                <StatusLine
+                  online={isOnline(state)}
+                  waiting={state.waiting}
+                  onDiscard={() => application.discardFailedActions()}
+                  onScheduled={() => application.compose.showScheduled()}
+                />
+              </SafeAreaView>
             ) : null}
             <TagsContext.Provider value={state.tags}>
               <SafetyContext.Provider value={state.safety}>
                 <SortContext.Provider value={sortControl}>
+                  <BarControlContext.Provider value={barControl}>
                   {application && state.locked ? (
                     <LockScreen onUnlock={() => void application.lock.unlock()} />
                   ) : application && left ? (
@@ -166,6 +174,7 @@ export default function App() {
                   ) : (
                     <LoadingScreen />
                   )}
+                  </BarControlContext.Provider>
                 </SortContext.Provider>
               </SafetyContext.Provider>
             </TagsContext.Provider>
