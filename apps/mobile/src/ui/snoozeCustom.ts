@@ -46,6 +46,29 @@ export function parseTime(text: string): number | undefined {
   return hours * 60 + minutes
 }
 
+/**
+ * Reads a day as it is typed, the day first: `24.12.`, `24.12`, `24/12`, `24.12.27`, `24.12.2027` and `2027-12-24`. Without a year it is the next such day,
+ * which is this year's unless that has passed. What is no day of the calendar (the 31st of June) does not come to a day. Returns the start of it.
+ */
+export function parseDay(text: string, now: Date): Date | undefined {
+  const typed = text.trim()
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(typed)
+  const dotted = /^(\d{1,2})[./](\d{1,2})(?:[./](\d{2}|\d{4})?)?$/.exec(typed)
+  if (!iso && !dotted) return undefined
+  const day = Number(iso ? iso[3] : dotted![1])
+  const month = Number(iso ? iso[2] : dotted![2])
+  const written = iso ? iso[1] : dotted![3]
+  const today = startOfDay(now)
+  let year = written === undefined ? today.getFullYear() : written.length === 2 ? 2000 + Number(written) : Number(written)
+  let found = new Date(year, month - 1, day)
+  if (written === undefined && found < today) {
+    year += 1
+    found = new Date(year, month - 1, day)
+  }
+  const real = found.getFullYear() === year && found.getMonth() === month - 1 && found.getDate() === day
+  return real ? found : undefined
+}
+
 /** The moment of a time of day, in minutes since midnight, on a day, in epoch milliseconds. */
 export function momentOn(day: Date, minutes: number): number {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minutes / 60), minutes % 60).getTime()
@@ -67,7 +90,8 @@ export function customMoment(
 }
 
 /** What is said under the time when there is no moment, in the words of the sheet. */
-export const CUSTOM_REASONS: Record<'time' | 'past', string> = {
+export const CUSTOM_REASONS: Record<'day' | 'time' | 'past', string> = {
+  day: msg('Das Datum versteht das Handy so nicht. Zum Beispiel 24.12. oder 2026-12-24.'),
   time: msg('Die Uhrzeit versteht das Handy so nicht. Zum Beispiel 8:30 oder 14.15.'),
   past: msg('Dieser Zeitpunkt ist schon vorbei.')
 }

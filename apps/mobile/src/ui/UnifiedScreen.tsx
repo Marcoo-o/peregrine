@@ -10,6 +10,7 @@ import { ActiveFilterLine } from './ActiveFilterLine'
 import { useDrawer } from './drawer'
 import { EmptyListNote } from './EmptyListNote'
 import { FilterSheet } from './FilterSheet'
+import { ViewSheet } from './ViewSheet'
 import { OlderFooter } from './OlderFooter'
 import { roleLabel } from './folderLabel'
 import { GroupHeading } from './GroupHeading'
@@ -149,11 +150,12 @@ export function UnifiedScreen(props: {
       ) : (
         <ActionBar
           context="list"
-          handlers={{ compose: props.onCompose, search: controls.openSearch, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true) }}
+          handlers={{ compose: props.onCompose, search: controls.openSearch, refresh: props.onRefresh, settings: props.onSettings, filter: () => controls.setFilterOpen(true), view: () => controls.setViewOpen(true) }}
           on={{ filter: controls.names.length > 0 }}
         />
       )}
       <FilterSheet visible={controls.filterOpen} filter={filter} onFilter={controls.setFilter} onClose={() => controls.setFilterOpen(false)} />
+      <ViewSheet visible={controls.viewOpen} showPreview={props.state.showPreview} onClose={() => controls.setViewOpen(false)} />
     </View>
   )
 }

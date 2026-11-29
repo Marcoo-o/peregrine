@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Modal, Pressable, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CustomSnooze } from './CustomSnooze'
 import { snoozeOptions } from './snoozeText'
@@ -20,7 +20,7 @@ export function SnoozeSheet(props: {
   note?: string
 }) {
   const styles = useStyles()
-  const { bottom } = useSafeAreaInsets()
+  const { top, bottom } = useSafeAreaInsets()
   const [custom, setCustom] = useState(false)
   const close = () => {
     setCustom(false)
@@ -35,35 +35,42 @@ export function SnoozeSheet(props: {
   return (
     <Modal transparent visible={props.visible} animationType="fade" onRequestClose={close}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
-      <Pressable style={styles.sheetBackdrop} onPress={close}>
-        {/* A tap inside the sheet is not a tap beside it. */}
-        <Pressable style={[styles.sheet, { paddingBottom: 24 + bottom }]} onPress={() => undefined}>
-          <Text accessibilityRole="header" style={styles.dialogTitle}>
-            {props.title ?? t('Später erinnern')}
-          </Text>
-          {options.map((option) => (
-            <Pressable
-              key={option.preset}
-              accessibilityRole="button"
-              accessibilityLabel={`${option.label}, ${option.when}`}
-              style={styles.tagSheetRow}
-              onPress={() => choose(option.until)}
-            >
-              <Text style={styles.sheetText}>{option.label}</Text>
-              <View style={styles.fill} />
-              <Text style={styles.itemMeta}>{option.when}</Text>
-            </Pressable>
-          ))}
-          {custom ? (
-            <CustomSnooze onChoose={choose} />
-          ) : (
-            <Pressable accessibilityRole="button" style={styles.tagSheetRow} onPress={() => setCustom(true)}>
-              <Text style={styles.sheetText}>{t('Eigener Zeitpunkt …')}</Text>
-            </Pressable>
-          )}
-          <Text style={styles.hint}>{props.note ?? t('Gilt nur hier: auf anderen Geräten bleibt die Nachricht im Posteingang.')}</Text>
+        {/* The sheet stops under the status bar when the keyboard leaves it little room, and what does not fit scrolls. */}
+        <Pressable style={[styles.sheetBackdrop, { paddingTop: top + 16 }]} onPress={close}>
+          {/* A tap inside the sheet is not a tap beside it. */}
+          <Pressable style={[styles.sheet, { paddingBottom: 24 + bottom, flexShrink: 1 }]} onPress={() => undefined}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <Text accessibilityRole="header" style={[styles.dialogTitle, styles.sheetMargin, { paddingTop: 12, paddingBottom: 8 }]}>
+                {props.title ?? t('Später erinnern')}
+              </Text>
+              {options.map((option) => (
+                <Pressable
+                  key={option.preset}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${option.label}, ${option.when}`}
+                  style={styles.tagSheetRow}
+                  onPress={() => choose(option.until)}
+                >
+                  <Text style={styles.sheetText}>{option.label}</Text>
+                  <View style={styles.fill} />
+                  <Text style={styles.itemMeta}>{option.when}</Text>
+                </Pressable>
+              ))}
+              {custom ? (
+                <View style={styles.sheetMargin}>
+                  <CustomSnooze onChoose={choose} />
+                </View>
+              ) : (
+                <Pressable accessibilityRole="button" style={styles.tagSheetRow} onPress={() => setCustom(true)}>
+                  <Text style={styles.sheetText}>{t('Eigener Zeitpunkt …')}</Text>
+                </Pressable>
+              )}
+              <Text style={[styles.hint, styles.sheetMargin, { marginTop: 8 }]}>
+                {props.note ?? t('Gilt nur hier: auf anderen Geräten bleibt die Nachricht im Posteingang.')}
+              </Text>
+            </ScrollView>
+          </Pressable>
         </Pressable>
-      </Pressable>
       </KeyboardAvoidingView>
     </Modal>
   )

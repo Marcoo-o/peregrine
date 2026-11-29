@@ -10,6 +10,13 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
+/** A colour with an opacity (`#rrggbbaa`) laid over a colour without one, as it is seen. */
+function over(top: string, under: string): string {
+  const alpha = parseInt(top.slice(7, 9) || 'ff', 16) / 255
+  const mix = [1, 3, 5].map((start) => Math.round(parseInt(top.slice(start, start + 2), 16) * alpha + parseInt(under.slice(start, start + 2), 16) * (1 - alpha)))
+  return `#${mix.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+}
+
 function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (light + 0.05) / (dark + 0.05)
@@ -45,6 +52,17 @@ describe('the colours of the screens', () => {
       it(`the text of the head can be read on every colour of it in ${style}, ${scheme}`, () => {
         const { hero } = theme
         for (const color of [...hero.stops, ...hero.blobs.map((blob) => blob.color)]) expect(contrast(hero.text, color)).toBeGreaterThanOrEqual(4.5)
+      })
+    }
+  }
+
+  for (const style of STYLES) {
+    for (const scheme of ['light', 'dark'] as const) {
+      const { hero } = themeFor(scheme, style)
+      const behind = [...hero.stops, ...hero.blobs.map((blob) => blob.color)]
+      // The picture of a button in the head (the way out, search, settings) is on a chip laid over the head, wherever on the head it is.
+      it(`the pictures on the chips of the head can be seen on every colour of the head in ${style}, ${scheme}`, () => {
+        for (const color of behind) expect(contrast(hero.text, over(hero.chip, color))).toBeGreaterThanOrEqual(4.5)
       })
     }
   }

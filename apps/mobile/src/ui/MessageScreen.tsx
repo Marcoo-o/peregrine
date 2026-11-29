@@ -18,7 +18,8 @@ import { AttachmentList } from './AttachmentList'
 import { Spinner } from './controls'
 import { Title } from './Header'
 import { folderLabel } from './folderLabel'
-import { ScreenHead } from './ScreenHead'
+import { HeadButton, ScreenHead } from './ScreenHead'
+import { Icon } from './Icon'
 import { LinkConfirm } from './LinkConfirm'
 import { MailView } from './MailView'
 import { MessageActions } from './MessageActions'
@@ -30,6 +31,7 @@ import { TagSheet } from './TagSheet'
 import { useTags } from './tags'
 import { useSafety } from './safety'
 import { useStyles } from './useStyles'
+import { useTheme } from './useTheme'
 import { language, t } from '../i18n'
 
 /** When a message was written, for the line under who it is from. */
@@ -41,6 +43,9 @@ function writtenAt(dateMs: number | null | undefined): string {
 export function MessageScreen(props: {
   state: MessageState
   onBack: () => void
+  /** To the message that is next to this one in the folder, the newer and the older; none for what has none or was not opened from the folder. */
+  onNewer?: () => void
+  onOlder?: () => void
   onEdit: () => void
   onSetTag: (keyword: string, on: boolean) => void
   onSnooze: (until: number) => void
@@ -73,6 +78,7 @@ export function MessageScreen(props: {
   onTakeKey: (attachment: AttachmentInfo) => void
 }) {
   const styles = useStyles()
+  const { colors } = useTheme()
   const { account, summary, message, attachments, assessment, notice, error } = props.state
   const known = props.state.knownDomains ?? []
   const safety = useSafety()
@@ -137,7 +143,18 @@ export function MessageScreen(props: {
 
   return (
     <View style={styles.fill}>
-      <ScreenHead title={folderLabel(props.state.folder)} subtitle={account.displayName} leave={{ icon: 'back', label: t('Zurück'), onPress: props.onBack }} />
+      <ScreenHead
+        title={folderLabel(props.state.folder)}
+        subtitle={props.state.neighbours ? t('{n} von {total}', { n: props.state.neighbours.position, total: props.state.neighbours.total }) : account.displayName}
+        leave={{ icon: 'back', label: t('Zurück'), onPress: props.onBack }}
+      >
+        {props.state.neighbours ? (
+          <>
+            <HeadButton icon="chevronUp" label={t('Neuere Nachricht')} disabled={!props.onNewer} onPress={() => props.onNewer?.()} />
+            <HeadButton icon="chevronDown" label={t('Ältere Nachricht')} disabled={!props.onOlder} onPress={() => props.onOlder?.()} />
+          </>
+        ) : null}
+      </ScreenHead>
       <ScrollView style={styles.fill} contentContainerStyle={[styles.form, styles.bleedPad, { paddingTop: 12, paddingBottom: 120 }]}>
         <Title text={message?.subject || summary.subject || t('(ohne Betreff)')} />
         <SenderBlock
@@ -146,6 +163,17 @@ export function MessageScreen(props: {
           cc={message?.cc ?? ''}
         />
         <Text style={styles.itemMeta}>{writtenAt(summary.dateMs)}</Text>
+        <View style={styles.pillRow}>
+          <View style={styles.tag}>
+            <Text style={styles.tagText}>{t('an {account}', { account: account.displayName })}</Text>
+          </View>
+          {(attachments ?? []).length > 0 ? (
+            <View style={[styles.tag, styles.markRow]}>
+              <Icon name="attachment" size={13} color={colors.accent} />
+              <Text style={styles.tagText}>{t('Anhang')}</Text>
+            </View>
+          ) : null}
+        </View>
         <TagChips flags={summary.flags} all />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!message && !error ? <Spinner /> : null}

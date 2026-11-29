@@ -14,7 +14,7 @@ import type { LockSettings } from '../lock'
 import type { ContactKey, OwnKey } from '../pgp/keyStore'
 import type { KeyState, ScannedKey } from '../pgp/pgpService'
 import type { MessageAssessment } from '../reading/assessment'
-import type { StoredMessage } from '../messages'
+import type { Neighbours, StoredMessage } from '../messages'
 import type { ReadableMessage } from '../messageText'
 import type { SearchHit, SearchResult } from '../search'
 import type { RefreshResult, UnifiedMessage, UnifiedRole } from '../unified'
@@ -108,6 +108,8 @@ interface OpenMessage {
   origin: MessageOrigin
   /** The search the message was found by, which leaving it goes back to. */
   searchQuery?: string
+  /** Where it is among the messages of its folder and the ones beside it, for a message that was opened from the folder. */
+  neighbours?: Neighbours
 }
 
 export interface MessageState extends OpenMessage {

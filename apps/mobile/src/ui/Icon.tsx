@@ -12,6 +12,7 @@ import ListOrdered from 'lucide-react-native/icons/list-ordered'
 import Quote from 'lucide-react-native/icons/quote'
 import Eye from 'lucide-react-native/icons/eye'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
+import ChevronUp from 'lucide-react-native/icons/chevron-up'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock from 'lucide-react-native/icons/clock'
 import Ellipsis from 'lucide-react-native/icons/ellipsis'
@@ -42,6 +43,7 @@ import ShieldAlert from 'lucide-react-native/icons/shield-alert'
 import ShieldCheck from 'lucide-react-native/icons/shield-check'
 import ShieldQuestion from 'lucide-react-native/icons/shield-question-mark'
 import SquarePen from 'lucide-react-native/icons/square-pen'
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal'
 import Star from 'lucide-react-native/icons/star'
 import Tag from 'lucide-react-native/icons/tag'
 import Trash from 'lucide-react-native/icons/trash'
@@ -83,6 +85,7 @@ const ICONS = {
   next: ArrowRight,
   tag: Tag,
   format: Type,
+  sliders: SlidersHorizontal,
   bold: Bold,
   italic: Italic,
   link: Link,
@@ -93,6 +96,7 @@ const ICONS = {
   eye: Eye,
   chevronRight: ChevronRight,
   chevronDown: ChevronDown,
+  chevronUp: ChevronUp,
   reply: Reply,
   replyAll: ReplyAll,
   forward: Forward,

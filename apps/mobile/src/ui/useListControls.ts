@@ -12,6 +12,7 @@ export function useListControls<T extends { sender: string; subject: string; pre
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
+  const [viewOpen, setViewOpen] = useState(false)
   const tags = useTags()
   const found = useMemo(() => (query.trim() === '' ? messages : messages.filter((message) => matchesQuery(message, query))), [messages, query])
   const names = filterNames(filter, tags.find((tag) => tag.keyword === filter.tag)?.name)
@@ -40,6 +41,8 @@ export function useListControls<T extends { sender: string; subject: string; pre
     closeSearch,
     filterOpen,
     setFilterOpen,
+    viewOpen,
+    setViewOpen,
     /** The messages the words of the search leave; the filters are applied to these. */
     found,
     /** What the filters that are on are called, none when none is. */

@@ -130,6 +130,24 @@ export class SettingsController {
     await this.show()
   }
 
+  /**
+   * The settings of the sheet of a list, which keep the list where it is: `setLook`, `setFontScale` and `setShowPreview` go on to the settings, which is where the
+   * settings screen wants them to go and a list does not.
+   */
+  async setLookInPlace(change: Partial<Look>): Promise<void> {
+    look.set(await saveLook(this.services.db, change))
+  }
+
+  async setFontScaleInPlace(scale: FontScale): Promise<void> {
+    fontScale.set(await saveFontScale(this.services.db, scale))
+  }
+
+  async setShowPreviewInPlace(showPreview: boolean): Promise<void> {
+    await saveListSettings(this.services.db, { showPreview })
+    const screen = this.store.screen
+    if (screen.name === 'messages' || screen.name === 'unified' || screen.name === 'search') this.store.showScreen({ ...screen, showPreview })
+  }
+
   /** The language of the application: kept, and in force at once on every screen. `system` follows the telephone. */
   async setLanguage(choice: string): Promise<void> {
     language.apply(await saveLanguageChoice(this.services.db, choice))

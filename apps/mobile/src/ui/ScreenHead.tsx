@@ -10,6 +10,23 @@ import { useTheme } from './useTheme'
 /** How tall the head of a screen with something to do is, below the status bar. */
 const HEIGHT = 68
 
+/** A button on the right of the head: a picture on a chip of the head, as the way out is. What cannot be done now is dimmed, and does nothing. */
+export function HeadButton(props: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
+  const { hero } = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      accessibilityState={{ disabled: props.disabled === true }}
+      disabled={props.disabled}
+      onPress={props.onPress}
+      style={{ width: SIZE.target, height: SIZE.target, borderRadius: SIZE.avatar, backgroundColor: hero.chip, alignItems: 'center', justifyContent: 'center', opacity: props.disabled ? 0.55 : 1 }}
+    >
+      <Icon name={props.icon} size={22} color={hero.text} />
+    </Pressable>
+  )
+}
+
 /**
  * The head of a screen that is for one thing (writing a message, reading one): the colours of the world that was chosen, the way out (back, or close) on the left,
  * what the screen is, and room on the right for what is done there. It reaches up under the status bar, as the head of a list does, and is a slimmer one.

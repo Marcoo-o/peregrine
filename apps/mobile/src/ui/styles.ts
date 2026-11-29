@@ -79,8 +79,11 @@ function createStyles({ colors }: Theme) {
     attachName: { fontSize: 15, fontWeight: '600', color: colors.text },
     attachMeta: { fontSize: 13, color: colors.muted, marginTop: 1 },
     // The sheet for the protection: a margin round everything in it, and a box for each address that has no key.
+    // What is in a sheet and is not a row (a title, a note) is held in from the edge as far as the rows are.
+    sheetMargin: { paddingHorizontal: 16 },
     protectSheet: { paddingHorizontal: 16, paddingTop: 12, gap: 4 },
     keyBox: { borderRadius: SIZE.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 8, marginTop: 12 },
+    pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
     heroMark: { width: 52, height: 52, borderRadius: SIZE.card, alignItems: 'center', justifyContent: 'center' },
     heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
     heroSub: { fontSize: 13, fontWeight: '500' },
@@ -392,6 +395,9 @@ function createStyles({ colors }: Theme) {
 
     // The sidebar: the same rows as the desktop's, with a picture, a name, a count and what opens them.
     sidebar: { flex: 1, backgroundColor: colors.sunken },
+    sidebarTitle: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3, color: colors.text, paddingHorizontal: 20, paddingBottom: 4 },
+    sidebarSection: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase', paddingHorizontal: 20, marginTop: 16, marginBottom: 6 },
+    sidebarScopes: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
     sidebarRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 12, borderRadius: SIZE.radius, marginHorizontal: 8 },
     sidebarRowChosen: { backgroundColor: colors.accentSoft },
     sidebarLabel: { flex: 1, fontSize: 15, color: colors.text },
