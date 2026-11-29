@@ -3,6 +3,7 @@ import { listAccounts, type Account } from './accounts'
 import { listFolders, type Folder } from './folders'
 import { unreadCounts } from './messages'
 import { listSavedSearches, type SavedSearch } from './savedSearches'
+import { listTags, tagCounts, type Tag } from './tags'
 import { unifiedUnread, type UnifiedRole } from './unified'
 
 /** One account of the sidebar: its folders, and how many messages of each are not read. */
@@ -21,12 +22,16 @@ export interface SidebarData {
   unified: Record<UnifiedRole, number>
   /** The searches that were kept, which are one tap away. */
   searches: SavedSearch[]
+  /** The tags with how many of the messages on the phone have each, for the ones that are in use first. */
+  tags: { tag: Tag; count: number }[]
   accounts: SidebarAccount[]
 }
 
 export async function loadSidebar(db: SqlDb): Promise<SidebarData> {
   const accounts = await listAccounts(db)
+  const counts = await tagCounts(db)
   return {
+    tags: (await listTags(db)).map((tag) => ({ tag, count: counts[tag.keyword.toLowerCase()] ?? 0 })),
     unified: await unifiedUnread(db),
     searches: await listSavedSearches(db),
     accounts: await Promise.all(

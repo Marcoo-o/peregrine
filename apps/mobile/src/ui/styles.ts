@@ -395,6 +395,9 @@ function createStyles({ colors }: Theme) {
 
     // The sidebar: the same rows as the desktop's, with a picture, a name, a count and what opens them.
     sidebar: { flex: 1, backgroundColor: colors.sunken },
+    sidebarTitle: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3, color: colors.text, paddingHorizontal: 20, paddingBottom: 4 },
+    sidebarSection: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase', paddingHorizontal: 20, marginTop: 16, marginBottom: 6 },
+    sidebarScopes: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
     sidebarRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 12, borderRadius: SIZE.radius, marginHorizontal: 8 },
     sidebarRowChosen: { backgroundColor: colors.accentSoft },
     sidebarLabel: { flex: 1, fontSize: 15, color: colors.text },

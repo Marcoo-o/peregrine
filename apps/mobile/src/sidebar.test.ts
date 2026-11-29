@@ -3,6 +3,7 @@ import type { FetchedMessage, MailboxEntry } from '@waxy/core/imapSession'
 import { addAccount, type NewAccount } from './accounts'
 import { syncFolders } from './folders'
 import { saveMessages } from './messages'
+import { createTag } from './tags'
 import { loadSidebar } from './sidebar'
 import { migratedDatabase } from './testing/testDb'
 
@@ -36,8 +37,19 @@ describe('what the sidebar shows', () => {
     expect(await loadSidebar(db)).toEqual({
       unified: { inbox: 0, snoozed: 0, drafts: 0, sent: 0, archive: 0, junk: 0, trash: 0 },
       searches: [],
+      tags: (await loadSidebar(db)).tags.map(({ tag }) => ({ tag, count: 0 })),
       accounts: []
     })
+  })
+
+  it('has the tags with how many messages carry each', async () => {
+    const { db } = await migratedDatabase()
+    const tag = await createTag(db, 'Rechnung')
+    const work = await addAccount(db, account('Work'), { now: 1 })
+    const [inbox] = await syncFolders(db, work.id, [entry('INBOX')])
+    await saveMessages(db, inbox, [message(1, [tag!.keyword]), message(2, [tag!.keyword.toUpperCase()]), message(3)])
+    const found = (await loadSidebar(db)).tags.find((shown) => shown.tag.id === tag!.id)
+    expect(found?.count).toBe(2)
   })
 
   it('has every account in the order they were added, with its folders and the unread messages of each of them', async () => {
