@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ListFilter } from '../listFilter'
 import { NO_FILTER } from '../listFilter'
 import { SORT_CHOICES } from '../listSort'
+import { Dropdown } from './Dropdown'
 import { OptionRows, ToggleTiles } from './Segmented'
 import { useSort } from './sort'
 import { useTags } from './tags'
@@ -48,7 +49,7 @@ export function FilterSheet(props: { visible: boolean; filter: ListFilter; onFil
               </>
             ) : null}
             <Text style={styles.fieldLabel}>{t('Reihenfolge')}</Text>
-            <OptionRows
+            <Dropdown
               options={SORT_CHOICES.map((choice) => ({ value: `${choice.sort.field}:${choice.sort.direction}`, label: t(choice.label) }))}
               value={`${sort.field}:${sort.direction}`}
               onChange={(value) => {
