@@ -7,6 +7,7 @@ import type { IconName } from './Icon'
 export const BAR_INFO: Record<BarAction, { icon: IconName; label: string; short: string; primary?: boolean }> = {
   search: { icon: 'search', label: msg('Suchen'), short: msg('Suchen') },
   refresh: { icon: 'refresh', label: msg('Aktualisieren'), short: msg('Laden') },
+  filter: { icon: 'filter', label: msg('Filtern und sortieren'), short: msg('Filter') },
   compose: { icon: 'compose', label: msg('Neue Nachricht'), short: msg('Schreiben'), primary: true },
   settings: { icon: 'settings', label: msg('Einstellungen'), short: msg('Optionen') },
   reply: { icon: 'reply', label: msg('Antworten'), short: msg('Antworten'), primary: true },

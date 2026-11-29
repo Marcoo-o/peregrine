@@ -21,6 +21,7 @@ describe('the bar of actions', () => {
   it('drops what is not an action of that place, what is there twice, and what is more than the room', () => {
     const result = sanitizeBar({ list: ['reply', 'compose', 'compose', 'nonsense', 'search', 'refresh', 'settings', 'compose'] })
     expect(result.list).toEqual(['compose', 'search', 'refresh', 'settings'])
+    expect(sanitizeBar({ list: ['filter'] }).list).toEqual(['filter'])
     expect(sanitizeBar({ message: [] }).message).toEqual([])
   })
 

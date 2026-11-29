@@ -3,6 +3,14 @@ import Archive from 'lucide-react-native/icons/archive'
 import ArrowLeft from 'lucide-react-native/icons/arrow-left'
 import ArrowRight from 'lucide-react-native/icons/arrow-right'
 import Check from 'lucide-react-native/icons/check'
+import Bold from 'lucide-react-native/icons/bold'
+import Italic from 'lucide-react-native/icons/italic'
+import Link from 'lucide-react-native/icons/link'
+import Heading from 'lucide-react-native/icons/heading'
+import List from 'lucide-react-native/icons/list'
+import ListOrdered from 'lucide-react-native/icons/list-ordered'
+import Quote from 'lucide-react-native/icons/quote'
+import Eye from 'lucide-react-native/icons/eye'
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock from 'lucide-react-native/icons/clock'
@@ -16,6 +24,7 @@ import Info from 'lucide-react-native/icons/info'
 import KeyRound from 'lucide-react-native/icons/key-round'
 import Layers from 'lucide-react-native/icons/layers'
 import ListChecks from 'lucide-react-native/icons/list-checks'
+import ListFilter from 'lucide-react-native/icons/list-filter'
 import Lock from 'lucide-react-native/icons/lock'
 import Mail from 'lucide-react-native/icons/mail'
 import MailOpen from 'lucide-react-native/icons/mail-open'
@@ -37,6 +46,7 @@ import Star from 'lucide-react-native/icons/star'
 import Tag from 'lucide-react-native/icons/tag'
 import Trash from 'lucide-react-native/icons/trash'
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert'
+import Type from 'lucide-react-native/icons/type'
 import X from 'lucide-react-native/icons/x'
 import { useTheme } from './useTheme'
 
@@ -57,6 +67,7 @@ const ICONS = {
   today: ListChecks,
   snoozed: Clock,
   search: Search,
+  filter: ListFilter,
   star: Star,
   unread: Mail,
   read: MailOpen,
@@ -71,6 +82,15 @@ const ICONS = {
   back: ArrowLeft,
   next: ArrowRight,
   tag: Tag,
+  format: Type,
+  bold: Bold,
+  italic: Italic,
+  link: Link,
+  heading: Heading,
+  list: List,
+  listOrdered: ListOrdered,
+  quote: Quote,
+  eye: Eye,
   chevronRight: ChevronRight,
   chevronDown: ChevronDown,
   reply: Reply,

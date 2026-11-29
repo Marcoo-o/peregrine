@@ -61,7 +61,7 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           state={screen}
           actions={selection}
           onRefresh={() => navigator.showUnified({ refresh: true })}
-          onSearch={() => navigator.showSearch('')}
+          onSearchAll={(query) => navigator.showSearch(query)}
           onSettings={() => settings.open()}
           onCompose={() => compose.startNewFromAnyAccount(screen)}
           onRole={(role) => void navigator.showUnified({ refresh: true, role })}
@@ -113,7 +113,8 @@ export function ScreenView(props: { application: Application; screen: Screen }):
           state={screen}
           actions={selection}
           onRefresh={() => navigator.showMessages(screen.account, screen.folder, { sync: true })}
-          onSearch={() => navigator.showSearch('')}
+          onSearchAll={(query) => navigator.showSearch(query)}
+          onFolder={(folder) => navigator.showMessages(screen.account, folder, { sync: true })}
           onSettings={() => settings.open()}
           onCompose={() => compose.startNew(screen.account, screen)}
           onCreateTag={(name, color) => tags.create(name, color)}

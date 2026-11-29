@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countText, filterMessages, NO_FILTER, type ListFilter } from './listFilter'
+import { countText, filterMessages, filterNames, matchesQuery, NO_FILTER, type ListFilter } from './listFilter'
 
 const message = (uid: number, over: { flags?: string[]; hasAttachment?: boolean } = {}) => ({
   uid,
@@ -73,5 +73,29 @@ describe('how many are said', () => {
   it('says how many of how many when a filter keeps only some', () => {
     expect(countText(2, 5)).toBe('2 von 5 Nachrichten')
     expect(countText(5, 5)).toBe('5 Nachrichten')
+  })
+})
+
+describe('the search of a list and the line about its filters', () => {
+  const message = { sender: 'Dana Ortiz <dana@northwind.test>', subject: 'Budget for the next quarter', preview: 'Can you look at the numbers before Friday?' }
+
+  it('finds a message when every word of what was typed is in who wrote it, the subject or the preview, whatever the case', () => {
+    expect(matchesQuery(message, 'dana')).toBe(true)
+    expect(matchesQuery(message, 'BUDGET quarter')).toBe(true)
+    expect(matchesQuery(message, 'northwind numbers')).toBe(true)
+    expect(matchesQuery(message, 'dana friday')).toBe(true)
+  })
+
+  it('does not find it when one word is nowhere, and finds everything for nothing typed', () => {
+    expect(matchesQuery(message, 'dana holiday')).toBe(false)
+    expect(matchesQuery(message, '')).toBe(true)
+    expect(matchesQuery(message, '   ')).toBe(true)
+  })
+
+  it('names the filters that are on, in the order of the sheet, with the name of the tag where it is known', () => {
+    expect(filterNames(NO_FILTER)).toEqual([])
+    expect(filterNames({ unread: true, starred: false, attachments: true, tag: null })).toEqual(['Ungelesen', 'Anhänge'])
+    expect(filterNames({ unread: false, starred: true, attachments: false, tag: '$label1' }, 'Budget')).toEqual(['Markiert', 'Budget'])
+    expect(filterNames({ unread: false, starred: false, attachments: false, tag: '$label1' })).toEqual(['$label1'])
   })
 })

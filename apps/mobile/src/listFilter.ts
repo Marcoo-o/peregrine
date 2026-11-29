@@ -30,3 +30,21 @@ export function countText(count: number, of: number = count): string {
   if (count === 0 && of === 0) return t('Keine Nachrichten')
   return count === of ? tn(count, '{count} Nachricht', '{count} Nachrichten') : t('{count} von {of} Nachrichten', { count, of })
 }
+
+/** Whether a message answers what was typed into the search of a list: every word of it is somewhere in who wrote it, what it is about or its first lines, whatever the case. */
+export function matchesQuery(message: { sender: string; subject: string; preview: string }, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return true
+  const text = `${message.sender} ${message.subject} ${message.preview}`.toLowerCase()
+  return words.every((word) => text.includes(word))
+}
+
+/** What the filters that are on are called, in the order the sheet has them, for the line that says that a list is narrowed. `tagName` is the name of the tag that is on, if it is known. */
+export function filterNames(filter: ListFilter, tagName?: string): string[] {
+  return [
+    ...(filter.unread ? [t('Ungelesen')] : []),
+    ...(filter.starred ? [t('Markiert')] : []),
+    ...(filter.attachments ? [t('Anhänge')] : []),
+    ...(filter.tag !== null ? [tagName ?? filter.tag] : [])
+  ]
+}

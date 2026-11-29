@@ -1,7 +1,8 @@
-import { useId } from 'react'
-import { Animated, Pressable, View, useWindowDimensions } from 'react-native'
+import { useId, type ReactNode } from 'react'
+import { Animated, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { FONT } from './fonts'
 import { Icon, type IconName } from './Icon'
 import { SIZE, type Hero } from './theme'
 import { useStyles } from './useStyles'
@@ -30,7 +31,7 @@ export function patchRadius(blob: { x: number; y: number; size: number }, width:
 }
 
 /** The colours laid over each other: a base, and soft patches that fade into it. */
-function HeroBackground(props: { hero: Hero; width: number; height: number }) {
+export function HeroBackground(props: { hero: Hero; width: number; height: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const { hero, width, height } = props
   const line = gradientLine(hero.angle)
@@ -43,14 +44,7 @@ function HeroBackground(props: { hero: Hero; width: number; height: number }) {
           ))}
         </LinearGradient>
         {hero.blobs.map((blob, index) => (
-          <RadialGradient
-            key={index}
-            id={`blob${id}${index}`}
-            cx={(blob.x / 100) * width}
-            cy={(blob.y / 100) * height}
-            r={patchRadius(blob, width, height)}
-            gradientUnits="userSpaceOnUse"
-          >
+          <RadialGradient key={index} id={`blob${id}${index}`} cx={(blob.x / 100) * width} cy={(blob.y / 100) * height} r={patchRadius(blob, width, height)} gradientUnits="userSpaceOnUse">
             <Stop offset={0} stopColor={blob.color} stopOpacity={1} />
             <Stop offset={1} stopColor={blob.color} stopOpacity={0} />
           </RadialGradient>
@@ -64,37 +58,56 @@ function HeroBackground(props: { hero: Hero; width: number; height: number }) {
   )
 }
 
+/** A card in the colours of the head, with rounded corners: what a page of settings opens with. */
+export function HeroCard(props: { children: ReactNode }) {
+  const { hero } = useTheme()
+  const { width } = useWindowDimensions()
+  const inner = width - 2 * SIZE.padding
+  return (
+    <View style={{ borderRadius: SIZE.card + 4, overflow: 'hidden', marginTop: SIZE.gap, backgroundColor: hero.stops[0] }}>
+      <HeroBackground hero={hero} width={inner} height={96} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, minHeight: 96 }}>{props.children}</View>
+    </View>
+  )
+}
+
 function HeroButton(props: { name: IconName; label: string; color: string; chip: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      style={{
-        width: SIZE.target,
-        height: SIZE.target,
-        borderRadius: SIZE.avatar,
-        backgroundColor: props.chip,
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
+      style={{ width: SIZE.target, height: SIZE.target, borderRadius: SIZE.avatar, backgroundColor: props.chip, alignItems: 'center', justifyContent: 'center' }}
     >
       <Icon name={props.name} size={22} color={props.color} />
     </Pressable>
   )
 }
 
+/** The search of a list, in the head: what is typed, the way to change it, and the way to close the search. */
+export interface HeroSearch {
+  query: string
+  onChange: (query: string) => void
+  onClose: () => void
+  placeholder: string
+}
+
 /**
  * The head of a list: a net of colours of the world that was chosen, with the way to the sidebar, what the list is, and the search and the settings. It is
- * centred between the status bar and the rounded edge of the page below, and gives way to a slimmer one as the list is scrolled, which `scrollY` tells it.
+ * centred between the status bar and the rounded edge of the page below, and gives way to a slimmer one as the list is scrolled, which `scrollY` tells it. While
+ * the list is searched the head holds the field for it instead, and the way to close it.
  */
 export function ListHero(props: {
   title: string
   subtitle?: string
   scrollY: Animated.Value
   onMenu: () => void
+  /** Opens the search, which the head then holds. */
   onSearch: () => void
-  onSettings: () => void
+  onSettings?: () => void
+  /** One more button after the search, for what only this list has. */
+  extra?: { icon: IconName; label: string; onPress: () => void }
+  search?: HeroSearch
 }) {
   const styles = useStyles()
   const { colors, hero } = useTheme()
@@ -104,42 +117,56 @@ export function ListHero(props: {
   const small = insets.top + HERO_SMALL
   const clamp = { extrapolate: 'clamp' } as const
   const height = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [full, small], ...clamp })
-  const paddingTop = props.scrollY.interpolate({
-    inputRange: [0, 40],
-    outputRange: [insets.top + 18, insets.top + (HERO_SMALL - EDGE - SIZE.target) / 2],
-    ...clamp
-  })
+  const paddingTop = props.scrollY.interpolate({ inputRange: [0, 40], outputRange: [insets.top + 18, insets.top + (HERO_SMALL - EDGE - SIZE.target) / 2], ...clamp })
   const subtitleOpacity = props.scrollY.interpolate({ inputRange: [0, 24], outputRange: [1, 0], ...clamp })
+  const { search } = props
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: hero.stops[0] }}>
       <HeroBackground hero={hero} width={width} height={full} />
       <Animated.View style={{ paddingTop, flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6 }}>
-        <HeroButton name="menu" label={t('Menü')} color={hero.text} chip={hero.chip} onPress={props.onMenu} />
-        <View style={{ flex: 1, paddingLeft: 12 }}>
-          <Animated.Text accessibilityRole="header" numberOfLines={1} style={[styles.heroTitle, { color: hero.text }]}>
-            {props.title}
-          </Animated.Text>
-          {props.subtitle ? (
-            <Animated.Text numberOfLines={1} style={[styles.heroSub, { color: hero.text, opacity: subtitleOpacity }]}>
-              {props.subtitle}
-            </Animated.Text>
-          ) : null}
-        </View>
-        <HeroButton name="search" label={t('Suchen')} color={hero.text} chip={hero.chip} onPress={props.onSearch} />
-        <HeroButton name="settings" label={t('Einstellungen')} color={hero.text} chip={hero.chip} onPress={props.onSettings} />
+        {search ? (
+          <>
+            <View
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: SIZE.target, paddingHorizontal: 14, marginLeft: 6, borderRadius: SIZE.card, backgroundColor: colors.surface }}
+            >
+              <Icon name="search" size={20} color={colors.muted} />
+              <TextInput
+                autoFocus
+                accessibilityLabel={t('Diese Liste durchsuchen')}
+                placeholder={search.placeholder}
+                placeholderTextColor={colors.muted}
+                returnKeyType="search"
+                value={search.query}
+                onChangeText={search.onChange}
+                style={{ flex: 1, color: colors.text, fontFamily: FONT.regular, fontSize: 16, paddingVertical: 0 }}
+              />
+            </View>
+            <Pressable accessibilityRole="button" onPress={search.onClose} style={{ minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 12 }}>
+              <Text style={{ color: hero.text, fontFamily: FONT.extrabold, fontSize: 15 }}>{t('Abbrechen')}</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <HeroButton name="menu" label={t('Menü')} color={hero.text} chip={hero.chip} onPress={props.onMenu} />
+            <View style={{ flex: 1, paddingLeft: 12 }}>
+              <Animated.Text accessibilityRole="header" numberOfLines={1} style={[styles.heroTitle, { color: hero.text }]}>
+                {props.title}
+              </Animated.Text>
+              {props.subtitle ? (
+                <Animated.Text numberOfLines={1} style={[styles.heroSub, { color: hero.text, opacity: subtitleOpacity }]}>
+                  {props.subtitle}
+                </Animated.Text>
+              ) : null}
+            </View>
+            <HeroButton name="search" label={t('Suchen')} color={hero.text} chip={hero.chip} onPress={props.onSearch} />
+            {props.extra ? <HeroButton name={props.extra.icon} label={props.extra.label} color={hero.text} chip={hero.chip} onPress={props.extra.onPress} /> : null}
+            {props.onSettings ? <HeroButton name="settings" label={t('Einstellungen')} color={hero.text} chip={hero.chip} onPress={props.onSettings} /> : null}
+          </>
+        )}
       </Animated.View>
       <View
         pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: EDGE,
-          backgroundColor: colors.background,
-          borderTopLeftRadius: SIZE.sheet,
-          borderTopRightRadius: SIZE.sheet
-        }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: EDGE, backgroundColor: colors.background, borderTopLeftRadius: SIZE.sheet, borderTopRightRadius: SIZE.sheet }}
       />
     </Animated.View>
   )

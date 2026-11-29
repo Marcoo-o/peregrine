@@ -4,6 +4,9 @@ import type { SettingsPage, SettingsState } from '../app/screens'
 import { delayLabel, LOCK_DELAYS } from '../lock'
 import { hasQuietHours, INTERVAL_CHOICES, UNDO_CHOICES } from '../settings'
 import { APPEARANCE_CHOICES, appearance, DATE_FORMATS, DENSITIES, FONT_SCALES, fontScale, look, type AppearanceMode, type FontScale, type Look } from '../appearance'
+import { useBarCustomizer } from './ActionBar'
+import { Icon } from './Icon'
+import { HeroCard } from './ListHero'
 import { STYLE_LABELS, STYLE_PREVIEW, STYLES } from './theme'
 import type { SafetySettings } from '../safety'
 import { useSafety } from './safety'
@@ -88,6 +91,8 @@ export function SettingsScreen(props: {
   onPage: (page: SettingsPage) => void
 }) {
   const styles = useStyles()
+  const { hero } = useTheme()
+  const customizer = useBarCustomizer()
   const { settings, list, sending, lock, lockAvailable, contactsPermitted, accounts, permitted, push, notice, page } = props.state
   const safety = useSafety()
   const { conversations } = useSort()
@@ -307,6 +312,28 @@ export function SettingsScreen(props: {
         back={{ label: page === null ? t('Konten') : t('Einstellungen'), onPress: props.onBack }}
       />
       {page === null ? (
+        <>
+          <HeroCard>
+            <View style={[styles.heroMark, { backgroundColor: hero.chip }]}>
+              <Icon name="unread" size={28} color={hero.text} />
+            </View>
+            <View style={styles.fill}>
+              <Text style={[styles.heroTitle, { color: hero.text }]}>{t('Waxy')}</Text>
+              <Text style={[styles.heroSub, { color: hero.text }]}>{t('Alles lokal, nichts verfolgt.')}</Text>
+            </View>
+          </HeroCard>
+          <Text style={styles.section}>{t('Schnellzugriff')}</Text>
+          <View style={styles.menuCard}>
+            <Pressable accessibilityRole="button" style={[styles.menuRow, styles.menuRowLast]} onPress={customizer.open}>
+              <View style={styles.menuTexts}>
+                <Text style={styles.menuTitle}>{t('Aktionsleiste anpassen')}</Text>
+                <Text style={styles.menuSummary}>{t('Welche Aktionen unten stehen, und in welcher Reihenfolge')}</Text>
+              </View>
+              <Text style={styles.menuChevron}>›</Text>
+            </Pressable>
+          </View>
+          {customizer.element}
+          <Text style={styles.section}>{t('Alle Einstellungen')}</Text>
         <View style={styles.menuCard}>
           {OVERVIEW.map((row, index) => (
             <Pressable
@@ -323,6 +350,7 @@ export function SettingsScreen(props: {
             </Pressable>
           ))}
         </View>
+        </>
       ) : (
         pages[page]
       )}

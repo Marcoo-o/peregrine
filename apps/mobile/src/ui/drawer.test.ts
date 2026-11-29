@@ -15,7 +15,7 @@ describe('where the sidebar says that the user is', () => {
   })
 
   it('is the folder, for the messages of a folder, and for a message that was opened from it', () => {
-    const state = { name: 'messages', account, folder, messages: [], showPreview: true, folderNames: {}, busy: false, hasOlder: false } as Screen
+    const state = { name: 'messages', account, folder, messages: [], showPreview: true, folders: [], folderNames: {}, busy: false, hasOlder: false } as Screen
     expect(locationOf(state)).toEqual({ folderId: 'f1' })
   })
 

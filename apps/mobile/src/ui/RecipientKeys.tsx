@@ -44,7 +44,7 @@ export function RecipientKeys(props: {
       {missing.map((address) => {
         const look = looks[address]
         return (
-          <View key={address} style={styles.group}>
+          <View key={address} style={styles.keyBox}>
             <Text style={styles.hint}>{t('Für {n} ist kein Schlüssel hinterlegt.', { n: address })}</Text>
             {look?.state === 'failed' ? <Text style={styles.error}>{look.error}</Text> : null}
             {look?.state === 'found'
@@ -52,7 +52,7 @@ export function RecipientKeys(props: {
                   <View key={key.fingerprint}>
                     <Text style={styles.itemMeta}>{key.foundBy}</Text>
                     <Text style={styles.itemMeta}>{key.userIds.join(', ')}</Text>
-                    <Text style={styles.itemMeta}>{key.fingerprint}</Text>
+                    <Text style={styles.fingerprint}>{key.fingerprint}</Text>
                     <Button
                       label={t('Für {address} merken', { address })}
                       onPress={async () => {

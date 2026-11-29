@@ -16,7 +16,9 @@ import type { SheetAction } from './ActionSheet'
 import { UnsubscribeSheet } from './UnsubscribeSheet'
 import { AttachmentList } from './AttachmentList'
 import { Spinner } from './controls'
-import { BackBar, Title } from './Header'
+import { Title } from './Header'
+import { folderLabel } from './folderLabel'
+import { ScreenHead } from './ScreenHead'
 import { LinkConfirm } from './LinkConfirm'
 import { MailView } from './MailView'
 import { MessageActions } from './MessageActions'
@@ -135,8 +137,8 @@ export function MessageScreen(props: {
 
   return (
     <View style={styles.fill}>
-      <BackBar label={t('Zurück')} onPress={props.onBack} />
-      <ScrollView style={styles.fill} contentContainerStyle={styles.form}>
+      <ScreenHead title={folderLabel(props.state.folder)} subtitle={account.displayName} leave={{ icon: 'back', label: t('Zurück'), onPress: props.onBack }} />
+      <ScrollView style={styles.fill} contentContainerStyle={[styles.form, styles.bleedPad, { paddingTop: 12, paddingBottom: 120 }]}>
         <Title text={message?.subject || summary.subject || t('(ohne Betreff)')} />
         <SenderBlock
           from={message?.from || summary.sender}

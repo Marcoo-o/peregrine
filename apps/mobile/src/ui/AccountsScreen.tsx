@@ -1,12 +1,13 @@
-import { FlatList, Text, View } from 'react-native'
+import { useRef } from 'react'
+import { Animated, FlatList, Text, View } from 'react-native'
 import type { Account } from '../accounts'
 import type { AccountsState } from '../app/screens'
 import { Button } from './controls'
-import { Title } from './Header'
+import { useDrawer } from './drawer'
+import { ListHero } from './ListHero'
 import { ListRow } from './ListRow'
-import { TopBar } from './TopBar'
 import { useStyles } from './useStyles'
-import { t } from '../i18n'
+import { t, tn } from '../i18n'
 
 /** The line under the name of an account: its address, unless that is the name already, which is what an account is called by default. */
 function addressLine(account: Account): string | undefined {
@@ -16,7 +17,7 @@ function addressLine(account: Account): string | undefined {
 
 /**
  * The accounts, as a list to open one from. The ways to the lists of all of them, to the search and to the settings
- * are those of every list: the top bar and the sidebar.
+ * are those of every list: the head and the sidebar.
  */
 export function AccountsScreen(props: {
   state: AccountsState
@@ -26,25 +27,31 @@ export function AccountsScreen(props: {
   onSettings: () => void
 }) {
   const styles = useStyles()
+  const drawer = useDrawer()
+  const scrollY = useRef(new Animated.Value(0)).current
   const { accounts, error } = props.state
   return (
     <View style={styles.fill}>
-      <TopBar onSearch={props.onSearch} onSettings={props.onSettings} />
-      <Title text={t('Konten')} />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <ListHero
+        title={t('Konten')}
+        subtitle={tn(accounts.length, '{count} Konto', '{count} Konten')}
+        scrollY={scrollY}
+        onMenu={drawer.open}
+        onSearch={props.onSearch}
+        onSettings={props.onSettings}
+      />
+      <View style={styles.bleedPad}>{error ? <Text style={styles.error}>{error}</Text> : null}</View>
       <FlatList
         data={accounts}
+        contentContainerStyle={styles.bleedPad}
+        onScroll={(event) => scrollY.setValue(event.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={16}
         keyExtractor={(account) => account.id}
-        renderItem={({ item }) => (
-          <ListRow
-            title={item.displayName}
-            meta={addressLine(item)}
-            color={item.color}
-            onPress={() => props.onOpen(item)}
-          />
-        )}
+        renderItem={({ item }) => <ListRow title={item.displayName} meta={addressLine(item)} color={item.color} onPress={() => props.onOpen(item)} />}
       />
-      <Button label={t('Konto hinzufügen')} variant="secondary" onPress={props.onAdd} />
+      <View style={styles.bleedPad}>
+        <Button label={t('Konto hinzufügen')} variant="secondary" onPress={props.onAdd} />
+      </View>
     </View>
   )
 }

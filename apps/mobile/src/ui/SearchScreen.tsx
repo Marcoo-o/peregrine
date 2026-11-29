@@ -4,11 +4,11 @@ import type { SearchState } from '../app/screens'
 import type { SearchHit } from '../search'
 import { folderLabel } from './folderLabel'
 import { Button } from './controls'
-import { Header } from './Header'
+import { ScreenHead } from './ScreenHead'
 import { MessageRow } from './MessageRow'
 import { useStyles } from './useStyles'
 import { useTheme } from './useTheme'
-import { t, msg } from '../i18n'
+import { t, tn, msg } from '../i18n'
 
 /** How long typing has to stop before what was typed is searched for, so that a word is not searched for letter by letter. */
 const TYPING_PAUSE_MS = 250
@@ -50,7 +50,8 @@ export function SearchScreen(props: {
 
   return (
     <View style={styles.fill}>
-      <Header title={t('Suchen')} back={{ label: t('Konten'), onPress: props.onBack }} />
+      <ScreenHead title={t('Suchen')} subtitle={query.trim() === '' ? undefined : tn(messages.length, '{count} Treffer', '{count} Treffer')} leave={{ icon: 'back', label: t('Zurück'), onPress: props.onBack }} />
+      <View style={[styles.fill, styles.bleedPad, { paddingTop: 8 }]}>
       <TextInput
         autoFocus={query === ''}
         autoCapitalize="none"
@@ -130,6 +131,7 @@ export function SearchScreen(props: {
           />
         )}
       />
+      </View>
     </View>
   )
 }
