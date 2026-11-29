@@ -88,9 +88,9 @@ export function MessagesScreen(props: {
         </>
       )}
       <ActiveFilterLine names={controls.names} onReset={() => controls.setFilter(NO_FILTER)} />
-      {error || selection.notice ? (
+      {(error && error !== t('Keine Verbindung. Gezeigt wird, was schon geladen ist.')) || selection.notice ? (
         <View style={styles.bleedPad}>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error && error !== t('Keine Verbindung. Gezeigt wird, was schon geladen ist.') ? <Text style={styles.error}>{error}</Text> : null}
           {selection.notice ? <Text style={styles.error}>{selection.notice}</Text> : null}
         </View>
       ) : null}

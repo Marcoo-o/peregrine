@@ -4,6 +4,7 @@ import type { ListFilter } from '../listFilter'
 import { NO_FILTER } from '../listFilter'
 import { SORT_CHOICES } from '../listSort'
 import { Chip } from './controls'
+import { OptionRows } from './Segmented'
 import { useSort } from './sort'
 import { useTags } from './tags'
 import { useStyles } from './useStyles'
@@ -51,16 +52,14 @@ export function FilterSheet(props: { visible: boolean; filter: ListFilter; onFil
               </>
             ) : null}
             <Text style={styles.section}>{t('Reihenfolge')}</Text>
-            <View style={styles.actions}>
-              {SORT_CHOICES.map((choice) => (
-                <Chip
-                  key={`${choice.sort.field}:${choice.sort.direction}`}
-                  label={t(choice.label)}
-                  active={choice.sort.field === sort.field && choice.sort.direction === sort.direction}
-                  onPress={() => setSort(choice.sort)}
-                />
-              ))}
-            </View>
+            <OptionRows
+              options={SORT_CHOICES.map((choice) => ({ value: `${choice.sort.field}:${choice.sort.direction}`, label: t(choice.label) }))}
+              value={`${sort.field}:${sort.direction}`}
+              onChange={(value) => {
+                const found = SORT_CHOICES.find((choice) => `${choice.sort.field}:${choice.sort.direction}` === value)
+                if (found) setSort(found.sort)
+              }}
+            />
           </ScrollView>
           {on ? (
             <Pressable accessibilityRole="button" style={styles.buttonSecondary} onPress={() => props.onFilter(NO_FILTER)}>

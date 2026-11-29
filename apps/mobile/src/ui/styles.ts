@@ -84,6 +84,19 @@ function createStyles({ colors }: Theme) {
     protectSheet: { paddingHorizontal: 16, paddingTop: 12, gap: 4 },
     keyBox: { borderRadius: SIZE.card, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 8, marginTop: 12 },
     pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
+    // A choice of a few as one bar, a choice of colours as tiles, and a choice of many as lines with a tick.
+    segmented: { flexDirection: 'row', backgroundColor: colors.sunken, borderRadius: SIZE.radius + 3, padding: 3, gap: 2, marginVertical: SIZE.gap },
+    segment: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 40, borderRadius: SIZE.radius, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 4 },
+    segmentChosen: { backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accent },
+    segmentText: { fontSize: 14, color: colors.text, textAlign: 'center' },
+    segmentTextChosen: { color: colors.accent, fontWeight: '700' },
+    colorGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: SIZE.gap },
+    colorTile: { flexBasis: '31%', flexGrow: 1, minHeight: 64, borderRadius: SIZE.card, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8 },
+    colorTileChosen: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    colorSwatch: { width: 22, height: 22, borderRadius: 8 },
+    optionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    optionText: { flex: 1, fontSize: 16, color: colors.text },
+    optionTextChosen: { color: colors.accent, fontWeight: '700' },
     heroMark: { width: 52, height: 52, borderRadius: SIZE.card, alignItems: 'center', justifyContent: 'center' },
     heroTitle: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
     heroSub: { fontSize: 13, fontWeight: '500' },
@@ -113,8 +126,8 @@ function createStyles({ colors }: Theme) {
       lineHeight: 20
     },
     // What is going on behind the screen: no connection, what waits for one.
-    status: { backgroundColor: colors.accentSoft, borderRadius: SIZE.radius, padding: 12, marginBottom: SIZE.gap },
-    statusText: { color: colors.accent, fontSize: 14 },
+    status: { backgroundColor: colors.accentSoft, borderRadius: SIZE.radius, paddingVertical: 8, paddingHorizontal: 12, marginBottom: SIZE.gap },
+    statusText: { color: colors.accent, fontSize: 13, lineHeight: 18 },
     statusProblem: { color: colors.danger, fontSize: 14, marginTop: 4 },
     pending: { fontSize: 13, color: colors.accent, marginTop: 2 },
 
@@ -271,7 +284,8 @@ function createStyles({ colors }: Theme) {
     // What a message has to say for itself, above its text.
     notice: { borderRadius: SIZE.radius, borderWidth: 1, padding: 12, marginBottom: SIZE.gap },
     noticeHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    noticeInfo: { backgroundColor: colors.accentSoft, borderColor: 'transparent' },
+    // What is only to be told is a line with a picture, and not a box: the boxes are for what has to be seen to.
+    noticeInfo: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0, paddingVertical: 4 },
     // What is worth knowing is in the colour of a warning, as a tint with a thin edge, as on the desktop.
     noticeWarning: { backgroundColor: withAlpha(colors.warning, 0.12), borderColor: withAlpha(colors.warning, 0.5) },
     noticeGood: { backgroundColor: withAlpha(colors.success, 0.12), borderColor: 'transparent' },

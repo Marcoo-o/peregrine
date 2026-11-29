@@ -12,6 +12,7 @@ import type { SafetySettings } from '../safety'
 import { useSafety } from './safety'
 import { useSort } from './sort'
 import { Button, Chip, SwitchRow } from './controls'
+import { ColorGrid, OptionRows, Segmented } from './Segmented'
 import { FormInput, FormScroll } from './FormScroll'
 import { Header } from './Header'
 import { intervalLabel } from './intervalLabel'
@@ -103,47 +104,46 @@ export function SettingsScreen(props: {
     appearance: (
       <>
         <Text style={styles.section}>{t('Erscheinungsbild')}</Text>
-        <View style={styles.actions}>
-          {APPEARANCE_CHOICES.map((choice) => (
-            <Chip key={choice.mode} label={t(choice.label)} active={appearance.mode === choice.mode} onPress={() => props.onAppearance(choice.mode)} />
-          ))}
-        </View>
+        <Segmented
+          options={APPEARANCE_CHOICES.map((choice) => ({ value: choice.mode, label: t(choice.label) }))}
+          value={appearance.mode}
+          onChange={props.onAppearance}
+        />
 
         <Text style={styles.section}>{t('Farbwelt')}</Text>
-        <View style={styles.actions}>
-          {STYLES.map((style) => (
-            <Chip key={style} label={t(STYLE_LABELS[style])} dot={STYLE_PREVIEW[style]} active={look.current.style === style} onPress={() => props.onLook({ style })} />
-          ))}
-        </View>
+        <ColorGrid
+          options={STYLES.map((style) => ({ value: style, label: t(STYLE_LABELS[style]), color: STYLE_PREVIEW[style] }))}
+          value={look.current.style}
+          onChange={(style) => props.onLook({ style })}
+        />
 
         <Text style={styles.section}>{t('Datum in den Listen')}</Text>
-        <View style={styles.actions}>
-          {DATE_FORMATS.map((choice) => (
-            <Chip key={choice.format} label={t(choice.label)} active={look.current.dateFormat === choice.format} onPress={() => props.onLook({ dateFormat: choice.format })} />
-          ))}
-        </View>
+        <OptionRows
+          options={DATE_FORMATS.map((choice) => ({ value: choice.format, label: t(choice.label) }))}
+          value={look.current.dateFormat}
+          onChange={(dateFormat) => props.onLook({ dateFormat })}
+        />
 
         <Text style={styles.section}>{t('Abstand in den Listen')}</Text>
-        <View style={styles.actions}>
-          {DENSITIES.map((choice) => (
-            <Chip key={choice.density} label={t(choice.label)} active={look.current.density === choice.density} onPress={() => props.onLook({ density: choice.density })} />
-          ))}
-        </View>
+        <Segmented
+          options={DENSITIES.map((choice) => ({ value: choice.density, label: t(choice.label) }))}
+          value={look.current.density}
+          onChange={(density) => props.onLook({ density })}
+        />
 
         <Text style={styles.section}>{t('Sprache')}</Text>
-        <View style={styles.actions}>
-          <Chip label={t('Wie das Telefon')} active={language.choice === 'system'} onPress={() => props.onLanguage('system')} />
-          {LANGUAGES.map((choice) => (
-            <Chip key={choice.code} label={choice.name} active={language.choice === choice.code} onPress={() => props.onLanguage(choice.code)} />
-          ))}
-        </View>
+        <Segmented
+          options={[{ value: 'system', label: t('Wie das Telefon') }, ...LANGUAGES.map((choice) => ({ value: choice.code as string, label: choice.name }))]}
+          value={language.choice as string}
+          onChange={props.onLanguage}
+        />
 
         <Text style={styles.section}>{t('Schriftgröße')}</Text>
-        <View style={styles.actions}>
-          {FONT_SCALES.map((choice) => (
-            <Chip key={choice.scale} label={t(choice.label)} active={fontScale.scale === choice.scale} onPress={() => props.onFontScale(choice.scale)} />
-          ))}
-        </View>
+        <Segmented
+          options={FONT_SCALES.map((choice) => ({ value: choice.scale, label: t(choice.label) }))}
+          value={fontScale.scale}
+          onChange={props.onFontScale}
+        />
         <Text style={styles.hint}>{t('Kommt zu der Schriftgröße hinzu, die das Telefon in seinen Einstellungen hat.')}</Text>
       </>
     ),
