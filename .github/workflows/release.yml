@@ -15,10 +15,10 @@
 # pipeline, by hand (docs/mobile.md, "What releasing found"), and its tags do not start with `v`,
 # so they do not start this workflow.
 #
-# No macOS. Gatekeeper refuses to start an unsigned application outright rather than asking,
-# which makes a macOS build something almost nobody could open. That needs an Apple developer
-# account and a signing identity, and until those exist a macOS artifact would be a download
-# that does not work.
+# macOS is built too, a .dmg for Apple silicon and one for Intel, and it is not signed: that needs an
+# Apple developer account and a signing identity, which do not exist yet. The application opens
+# after a right click and "Open" (the notes of the release say so), and opens at once when it is
+# signed some day. The runners are free for a public repository, which this is.
 name: Release
 
 on:
@@ -41,6 +41,10 @@ jobs:
             script: dist:win
             artifacts: dist/*.exe
             sums: '*.exe'
+          - os: macos-latest
+            script: dist:mac
+            artifacts: dist/*.dmg
+            sums: '*.dmg'
           - os: ubuntu-latest
             script: dist:linux
             # Two files per build, and the wildcards keep the versioned names intact.
@@ -90,7 +94,9 @@ jobs:
         working-directory: dist
         run: |
           mkdir -p ../checksums
-          sha256sum ${{ matrix.sums }} > ../checksums/${{ runner.os }}.txt
+          # macOS has `shasum` and not `sha256sum`; the line it writes is the same.
+          if command -v sha256sum > /dev/null; then sum=sha256sum; else sum='shasum -a 256'; fi
+          $sum ${{ matrix.sums }} > ../checksums/${{ runner.os }}.txt
           cat ../checksums/${{ runner.os }}.txt
 
       - uses: actions/upload-artifact@v7
@@ -137,6 +143,12 @@ jobs:
           `.AppImage` runs without being installed once it is marked executable
           (`chmod +x`). The `.deb` is for Debian and Ubuntu, install it with
           `sudo apt install ./Waxy-<version>-amd64.deb`.
+
+          ### macOS
+          `Waxy-<version>-mac-arm64.dmg` for Apple silicon and `Waxy-<version>-mac-x64.dmg`
+          for Intel. The application is not signed or notarised, so macOS refuses to open it on a
+          double-click: open the `.dmg`, drag Waxy to Applications, then right-click it and choose
+          "Open" once (or run `xattr -cr /Applications/Waxy.app`).
           TEXT
             echo
             echo '### SHA-256'
@@ -148,8 +160,8 @@ jobs:
               echo '```'
             done
             echo
-            echo 'Verify with `sha256sum -c SHA256SUMS.txt` on Linux, or `Get-FileHash <file>`'
-            echo 'in PowerShell and compare by eye.'
+            echo 'Verify with `sha256sum -c SHA256SUMS.txt` on Linux, `shasum -a 256 -c SHA256SUMS.txt`'
+            echo 'on macOS, or `Get-FileHash <file>` in PowerShell and compare by eye.'
           } > notes.md
           cat notes.md
 
