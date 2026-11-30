@@ -902,7 +902,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     ])
   }
 
-  function composeReply(kind: 'reply' | 'replyAll' | 'forward'): void {
+  function composeReply(kind: 'reply' | 'replyAll' | 'forward', typed?: string): void {
     if (!openMessageDetail) return
     const ownAddress = accounts.find((a) => a.id === openMessageDetail.accountId)?.emailAddress
     const seed =
@@ -911,7 +911,10 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         : kind === 'replyAll'
           ? buildReplyAll(openMessageDetail, ownAddress)
           : buildForward(openMessageDetail)
-    openCompose(seed, openMessageDetail.accountId)
+    // What was typed into the quick reply goes above the quoted message.
+    openCompose(typed ? { ...seed, textBody: `${typed}
+
+${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
   }
 
   function messageMenuItems(message: MessageSummary): ContextMenuItem[] {
@@ -1248,7 +1251,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         moveTargets={moveTargets}
         flagged={readerFlagged}
         actions={{
-          onReply: () => composeReply('reply'),
+          onReply: (text) => composeReply('reply', text),
           onReplyAll: () => composeReply('replyAll'),
           onForward: () => composeReply('forward'),
           onArchive: () => void handleArchive(),

@@ -15,8 +15,6 @@ interface Rect {
 const STORAGE_KEY = 'waxy.composeRect'
 const MIN_WIDTH = 420
 const MIN_HEIGHT = 340
-/** How much of the window must stay inside the screen when it is moved: the head, so that it can be taken back. */
-const KEEP_VISIBLE = 80
 const MARGIN = 24
 
 /** The first place: at the right, on the floor of the window, as the prototype draws it. */
@@ -41,15 +39,15 @@ function loadRect(): Rect {
   return defaultRect()
 }
 
-/** Keeps a rectangle inside the window: not smaller than the minimum, not larger than the window, and with its head within reach. */
+/** Keeps a rectangle inside the window: not smaller than the minimum, not larger than the window, and wholly in view. */
 function fit(rect: Rect): Rect {
   const width = Math.min(Math.max(rect.width, MIN_WIDTH), window.innerWidth)
   const height = Math.min(Math.max(rect.height, MIN_HEIGHT), window.innerHeight)
   return {
     width,
     height,
-    left: Math.min(Math.max(rect.left, KEEP_VISIBLE - width), window.innerWidth - KEEP_VISIBLE),
-    top: Math.min(Math.max(rect.top, 0), window.innerHeight - 44)
+    left: Math.min(Math.max(rect.left, 0), window.innerWidth - width),
+    top: Math.min(Math.max(rect.top, 0), window.innerHeight - height)
   }
 }
 
@@ -159,15 +157,10 @@ function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }:
       : { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
 
   return (
-    <section
-      className={`docked-compose${minimized ? ' minimized' : ''}${maximized ? ' maximized' : ''}`}
-      style={style}
-      role="dialog"
-      aria-label={heading}
-    >
-      {!minimized && !maximized && EDGES.map((edge) => (
-        <span key={edge} className={`dock-edge dock-edge-${edge}`} onPointerDown={(event) => startDrag(event, edge)} />
-      ))}
+    <section className={`docked-compose${minimized ? ' minimized' : ''}${maximized ? ' maximized' : ''}`} style={style} role="dialog" aria-label={heading}>
+      {!minimized &&
+        !maximized &&
+        EDGES.map((edge) => <span key={edge} className={`dock-edge dock-edge-${edge}`} onPointerDown={(event) => startDrag(event, edge)} />)}
       <header
         className="dock-head"
         onPointerDown={(event) => {
@@ -179,11 +172,21 @@ function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }:
         onDoubleClick={() => !minimized && setMaximized((value) => !value)}
       >
         <b>{heading}</b>
-        <button className="chipbtn small" onClick={() => onMinimize(!minimized)} aria-label={minimized ? t('compose.restore') : t('compose.minimize')} title={minimized ? t('compose.restore') : t('compose.minimize')}>
+        <button
+          className="chipbtn small"
+          onClick={() => onMinimize(!minimized)}
+          aria-label={minimized ? t('compose.restore') : t('compose.minimize')}
+          title={minimized ? t('compose.restore') : t('compose.minimize')}
+        >
           <Minus size={16} strokeWidth={2} />
         </button>
         {!minimized && (
-          <button className="chipbtn small" onClick={() => setMaximized((value) => !value)} aria-label={maximized ? t('compose.smaller') : t('compose.larger')} title={maximized ? t('compose.smaller') : t('compose.larger')}>
+          <button
+            className="chipbtn small"
+            onClick={() => setMaximized((value) => !value)}
+            aria-label={maximized ? t('compose.smaller') : t('compose.larger')}
+            title={maximized ? t('compose.smaller') : t('compose.larger')}
+          >
             {maximized ? <Minimize2 size={15} strokeWidth={2} /> : <Maximize2 size={15} strokeWidth={2} />}
           </button>
         )}

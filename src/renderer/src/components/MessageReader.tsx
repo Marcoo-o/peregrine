@@ -42,7 +42,8 @@ import { formatBytes, formatFullDate, initialFor } from '@renderer/util/format'
 import { folderLabel } from '@renderer/util/folderLabel'
 
 export interface ReaderActions {
-  onReply: () => void
+  /** `text` is what was typed into the quick reply, which goes above the quoted message. */
+  onReply: (text?: string) => void
   onReplyAll: () => void
   onForward: () => void
   onArchive: () => void
@@ -225,6 +226,8 @@ function MessageReader({ message, loading, moveTargets, flagged, actions }: Mess
   const { t, i18n } = useTranslation()
   const blockRemoteImages = useSettingsStore((s) => s.settings.blockRemoteImages)
   const settings = useSettingsStore((s) => s.settings)
+  const [quickText, setQuickText] = useState('')
+  useEffect(() => setQuickText(''), [message?.id])
   const tagsByKeyword = useTagsStore((s) => s.byKeyword)()
   // The tags of a message are on its line in the list, not in its detail.
   const listedKeywords = useMailboxStore((s) => s.messages.find((m) => m.id === message?.id)?.tagKeywords)
@@ -481,7 +484,7 @@ function MessageReader({ message, loading, moveTargets, flagged, actions }: Mess
   return (
     <div className="message-reader">
       <div className="reader-toolbar">
-        <button className="tb pri" onClick={actions.onReply} title={t('mailbox.reply')}>
+        <button className="tb pri" onClick={() => actions.onReply()} title={t('mailbox.reply')}>
           <Reply size={17} strokeWidth={1.75} />
           <span className="lbl">{t('mailbox.reply')}</span>
         </button>
@@ -671,10 +674,25 @@ function MessageReader({ message, loading, moveTargets, flagged, actions }: Mess
 
           {message.attachments.length > 0 && <AttachmentBar message={message} attachments={message.attachments} />}
 
-          <button className="quick-reply" onClick={actions.onReply}>
+          <form
+            className="quick-reply"
+            onSubmit={(event) => {
+              event.preventDefault()
+              actions.onReply(quickText.trim() || undefined)
+              setQuickText('')
+            }}
+          >
             <Reply size={16} strokeWidth={1.75} />
-            <span>{t('mailbox.quickReply')}</span>
-          </button>
+            <input
+              value={quickText}
+              onChange={(event) => setQuickText(event.target.value)}
+              placeholder={t('mailbox.quickReply')}
+              aria-label={t('mailbox.quickReply')}
+            />
+            <button type="submit" className="send-pill">
+              {t('mailbox.reply')}
+            </button>
+          </form>
         </div>
       </div>
     </div>

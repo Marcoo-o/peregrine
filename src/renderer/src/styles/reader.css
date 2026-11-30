@@ -278,3 +278,38 @@
   color: var(--text-muted);
   padding: 40px;
 }
+
+.quick-reply {
+  cursor: text;
+}
+
+.quick-reply:focus-within {
+  border-color: var(--accent);
+}
+
+.quick-reply input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.send-pill {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 800;
+}
+
+.send-pill:hover:not(:disabled) {
+  filter: brightness(1.07);
+  border: none;
+}
