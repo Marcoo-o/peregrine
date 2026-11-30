@@ -1,29 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Archive,
-  ChevronRight,
-  Clock,
-  FileEdit,
-  Folder,
-  Inbox,
-  Layers,
-  Search,
-  Send,
-  ShieldAlert,
-  Star,
-  Trash2,
-  type LucideIcon
-} from 'lucide-react'
+import { Archive, ChevronRight, Clock, FileEdit, Folder, Inbox, Layers, Search, Send, ShieldAlert, Star, Trash2, type LucideIcon } from 'lucide-react'
 import type { AccountSummary, ConnectionState, FolderNode, SpecialUse } from '@waxy/core/types'
 import type { SavedSearch } from '@waxy/core/savedSearches'
 import ConnectionIndicator from '@renderer/components/ConnectionIndicator'
-import {
-  UNIFIED_SPECIAL_USES,
-  viewKey,
-  type MailboxView,
-  type UnifiedSpecialUse
-} from '@renderer/state/mailboxStore'
+import { UNIFIED_SPECIAL_USES, viewKey, type MailboxView, type UnifiedSpecialUse } from '@renderer/state/mailboxStore'
 import { accountLabel, accountTitle, folderLabel } from '@renderer/util/folderLabel'
 
 interface FolderTreeProps {
@@ -181,19 +162,9 @@ function TreeRow({
           onToggleExpand?.()
         }}
       >
-        {expandable && (
-          <ChevronRight
-            size={12}
-            strokeWidth={2}
-            className={expanded ? 'chevron-toggle expanded' : 'chevron-toggle'}
-          />
-        )}
+        {expandable && <ChevronRight size={12} strokeWidth={2} className={expanded ? 'chevron-toggle expanded' : 'chevron-toggle'} />}
       </button>
-      <button
-        className={selected ? 'folder-item selected' : 'folder-item'}
-        title={title}
-        onClick={onClick}
-      >
+      <button className={selected ? 'folder-item selected' : 'folder-item'} title={title} onClick={onClick}>
         {colorDot && <span className="account-color-dot" style={{ background: colorDot }} />}
         <Icon size={14} className="folder-icon" strokeWidth={1.75} />
         <span className="folder-label">{label}</span>
@@ -242,13 +213,11 @@ function FolderTree({
       if (folder) setScope(folder.accountId)
     }
   }, [view, folders])
-  const accountOf = (accountId: string): AccountSummary | undefined =>
-    accounts.find((a) => a.id === accountId)
+  const accountOf = (accountId: string): AccountSummary | undefined => accounts.find((a) => a.id === accountId)
 
   const treeRef = useRef<HTMLElement>(null)
 
-  const visibleItems = (): HTMLElement[] =>
-    Array.from(treeRef.current?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])
+  const visibleItems = (): HTMLElement[] => Array.from(treeRef.current?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])
 
   /**
    * Keeps exactly one row reachable by Tab.
@@ -260,8 +229,7 @@ function FolderTree({
    */
   useEffect(() => {
     const items = visibleItems()
-    const current =
-      items.find((item) => item.getAttribute('aria-selected') === 'true') ?? items[0]
+    const current = items.find((item) => item.getAttribute('aria-selected') === 'true') ?? items[0]
     for (const item of items) item.tabIndex = item === current ? 0 : -1
   })
 
@@ -329,11 +297,7 @@ function FolderTree({
     }
   }
 
-  function renderBranch(
-    childrenMap: Map<string | null, FolderNode[]>,
-    parentId: string | null,
-    depth: number
-  ): JSX.Element[] {
+  function renderBranch(childrenMap: Map<string | null, FolderNode[]>, parentId: string | null, depth: number): JSX.Element[] {
     return (childrenMap.get(parentId) ?? []).flatMap((folder) => {
       const children = childrenMap.get(folder.id) ?? []
       const key = `folder:${folder.id}`
@@ -380,8 +344,7 @@ function FolderTree({
   const united = showAll && (scope === 'all' || !scopeAccount)
   const shownAccount = united ? undefined : (scopeAccount ?? accounts[0])
 
-  const inboxOf = (accountId: string): FolderNode | undefined =>
-    folders.find((folder) => folder.accountId === accountId && folder.specialUse === 'inbox')
+  const inboxOf = (accountId: string): FolderNode | undefined => folders.find((folder) => folder.accountId === accountId && folder.specialUse === 'inbox')
   const unreadOf = (accountId: string): number => inboxOf(accountId)?.unreadCount ?? 0
   const allUnread = accounts.reduce((sum, account) => sum + unreadOf(account.id), 0)
 
@@ -399,13 +362,7 @@ function FolderTree({
   const shownFolders = shownAccount ? folders.filter((folder) => folder.accountId === shownAccount.id) : []
 
   return (
-    <nav
-      className="folder-tree"
-      role="tree"
-      aria-label={t('mailbox.folderTreeLabel')}
-      ref={treeRef}
-      onKeyDown={handleTreeKey}
-    >
+    <nav className="folder-tree" role="tree" aria-label={t('mailbox.folderTreeLabel')} ref={treeRef} onKeyDown={handleTreeKey}>
       <div className="side-label" role="none">
         {t('mailbox.sectionAccounts')}
       </div>

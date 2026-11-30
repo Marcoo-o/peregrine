@@ -24,18 +24,8 @@ import {
   Trash2,
   X
 } from 'lucide-react'
-import type {
-  FolderNode,
-  MessageActionResult,
-  MessageDetail,
-  MessageRef,
-  MessageSummary,
-  SearchResultItem
-} from '@waxy/core/types'
-import ContextMenu, {
-  type ContextMenuItem,
-  type ContextMenuState
-} from '@renderer/components/ContextMenu'
+import type { FolderNode, MessageActionResult, MessageDetail, MessageRef, MessageSummary, SearchResultItem } from '@waxy/core/types'
+import ContextMenu, { type ContextMenuItem, type ContextMenuState } from '@renderer/components/ContextMenu'
 import { toastError, toastInfo, useToastStore } from '@renderer/state/toastStore'
 import { askForText } from '@renderer/state/promptStore'
 import { useAccountsStore } from '@renderer/state/accountsStore'
@@ -61,12 +51,7 @@ import { useTasksStore } from '@renderer/state/tasksStore'
 import CommandPalette, { type Command } from '@renderer/components/CommandPalette'
 import Seal from '@renderer/components/Seal'
 import DockedCompose from '@renderer/components/DockedCompose'
-import {
-  matchesShortcut,
-  parseShortcuts,
-  SHORTCUT_ACTIONS,
-  type ShortcutAction
-} from '@waxy/core/shortcuts'
+import { matchesShortcut, parseShortcuts, SHORTCUT_ACTIONS, type ShortcutAction } from '@waxy/core/shortcuts'
 import {
   parseSavedSearches,
   removeSavedSearch,
@@ -124,10 +109,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   const updateSettings = useSettingsStore((s) => s.update)
   const setLocalSettings = useSettingsStore((s) => s.setLocal)
   const shortcuts = useMemo(() => parseShortcuts(settings.shortcuts), [settings.shortcuts])
-  const savedSearches = useMemo(
-    () => parseSavedSearches(settings.savedSearches),
-    [settings.savedSearches]
-  )
+  const savedSearches = useMemo(() => parseSavedSearches(settings.savedSearches), [settings.savedSearches])
   const tags = useTagsStore((s) => s.tags)
   const pending = usePendingStore((s) => s.summary)
   const dailyList = useTasksStore((s) => s.list)
@@ -204,14 +186,10 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }, [])
 
   useEffect(() => {
-    const offScheduled = window.waxy.events.onSendScheduled(({ pendingId }) =>
-      offerUndoSend(pendingId)
-    )
+    const offScheduled = window.waxy.events.onSendScheduled(({ pendingId }) => offerUndoSend(pendingId))
     // Failed, but not lost: it is in the queue and goes out on the next connection. Saying
     // only "sending failed" would read as "gone".
-    const offFailed = window.waxy.events.onSendFailed(({ message }) =>
-      toastError(new Error(message), t('compose.sendQueued'))
-    )
+    const offFailed = window.waxy.events.onSendFailed(({ message }) => toastError(new Error(message), t('compose.sendQueued')))
     return () => {
       offScheduled()
       offFailed()
@@ -294,12 +272,8 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    * alone, so making the window big again restores the size that was chosen.
    */
   const [bodyRef, bodySize] = useElementSize<HTMLDivElement>()
-  const readerReserve =
-    settings.readerPosition === 'right' ? Math.min(settings.readerPaneWidth, READER_MIN) : 0
-  const sidebarMax =
-    bodySize.width > 0
-      ? Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, bodySize.width - LIST_MIN - readerReserve - 5))
-      : SIDEBAR_MAX
+  const readerReserve = settings.readerPosition === 'right' ? Math.min(settings.readerPaneWidth, READER_MIN) : 0
+  const sidebarMax = bodySize.width > 0 ? Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, bodySize.width - LIST_MIN - readerReserve - 5)) : SIDEBAR_MAX
   const sidebarWidth = Math.min(settings.sidebarWidth, sidebarMax)
 
   /** What is left for the main area once the sidebar has had its share. */
@@ -444,9 +418,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       })
       // The user may have moved on while this was running; a late answer must not put a
       // different message back on screen.
-      setOpenMessageDetail((shown) =>
-        shown && shown.id === detail.id ? detail : shown
-      )
+      setOpenMessageDetail((shown) => (shown && shown.id === detail.id ? detail : shown))
     } catch (err) {
       toastError(err, t('mailbox.openFailed'))
     }
@@ -458,11 +430,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    * The list only carries account, folder and uid. It has no summary to hand over, and a
    * task may well outlive the row it was made from.
    */
-  async function openMessageByRef(ref: {
-    accountId: string
-    folderId: string
-    uid: number
-  }): Promise<void> {
+  async function openMessageByRef(ref: { accountId: string; folderId: string; uid: number }): Promise<void> {
     setLoadingMessage(true)
     try {
       setOpenMessageDetail(await window.waxy.messages.get(ref))
@@ -532,9 +500,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       if (!message.isRead && settings.markReadDelayMs >= 0) {
         const markRead = async (): Promise<void> => {
           await window.waxy.messages.markRead({
-            refs: [
-              { accountId: message.accountId, folderId: message.folderId, uid: message.uid }
-            ],
+            refs: [{ accountId: message.accountId, folderId: message.folderId, uid: message.uid }],
             read: true
           })
           await refresh()
@@ -642,9 +608,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    */
   async function showWaiting(): Promise<void> {
     try {
-      const waiting = (await window.waxy.messages.pendingWaiting()).filter(
-        (entry) => entry.kind !== 'send'
-      )
+      const waiting = (await window.waxy.messages.pendingWaiting()).filter((entry) => entry.kind !== 'send')
       if (waiting.length === 0) return
 
       setContextMenu({
@@ -698,9 +662,9 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         label: search.includeTrash ? t('savedSearch.excludeTrash') : t('savedSearch.includeTrash'),
         icon: Trash2,
         run: () => {
-          void persistSavedSearches(
-            upsertSavedSearch(savedSearches, { ...search, includeTrash: !search.includeTrash })
-          ).then(() => loadMessages(false, { sync: false }))
+          void persistSavedSearches(upsertSavedSearch(savedSearches, { ...search, includeTrash: !search.includeTrash })).then(() =>
+            loadMessages(false, { sync: false })
+          )
         }
       },
       {
@@ -906,15 +870,19 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     if (!openMessageDetail) return
     const ownAddress = accounts.find((a) => a.id === openMessageDetail.accountId)?.emailAddress
     const seed =
-      kind === 'reply'
-        ? buildReply(openMessageDetail)
-        : kind === 'replyAll'
-          ? buildReplyAll(openMessageDetail, ownAddress)
-          : buildForward(openMessageDetail)
+      kind === 'reply' ? buildReply(openMessageDetail) : kind === 'replyAll' ? buildReplyAll(openMessageDetail, ownAddress) : buildForward(openMessageDetail)
     // What was typed into the quick reply goes above the quoted message.
-    openCompose(typed ? { ...seed, textBody: `${typed}
+    openCompose(
+      typed
+        ? {
+            ...seed,
+            textBody: `${typed}
 
-${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
+${seed.textBody ?? ''}`
+          }
+        : seed,
+      openMessageDetail.accountId
+    )
   }
 
   function messageMenuItems(message: MessageSummary): ContextMenuItem[] {
@@ -940,9 +908,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
       // the whole selection, like every other action in this menu.
       ...tags.map((tag, index) => ({
         id: `tag-${tag.id}`,
-        label: message.tagKeywords.includes(tag.keyword)
-          ? t('mailbox.removeTag', { name: tag.name })
-          : t('mailbox.addTag', { name: tag.name }),
+        label: message.tagKeywords.includes(tag.keyword) ? t('mailbox.removeTag', { name: tag.name }) : t('mailbox.addTag', { name: tag.name }),
         icon: TagIcon,
         separatorBefore: index === 0,
         run: () => void handleSetTag(tag.id, !message.tagKeywords.includes(tag.keyword))
@@ -1047,9 +1013,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
               separatorBefore: true,
               run: () => {
                 if (!window.confirm(t('mailbox.confirmEmptyTrash'))) return
-                void runFolderAction(() =>
-                  window.waxy.folders.emptyTrash({ accountId: folder.accountId })
-                )
+                void runFolderAction(() => window.waxy.folders.emptyTrash({ accountId: folder.accountId }))
               }
             } as ContextMenuItem
           ]
@@ -1133,10 +1097,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
       const target = event.target as HTMLElement | null
       const typing =
         target instanceof HTMLElement &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
 
       // Deliberately not configurable: a palette that cannot be found is no palette, and this
       // is the combination every editor uses for it.
@@ -1204,38 +1165,31 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
   }, [messages, openMessageDetail, selectedIds, shortcuts])
 
   const currentFolder = view?.kind === 'folder' ? folders.find((f) => f.id === view.folderId) : null
-  const currentSearch =
-    view?.kind === 'search' ? savedSearches.find((s) => s.id === view.searchId) : undefined
+  const currentSearch = view?.kind === 'search' ? savedSearches.find((s) => s.id === view.searchId) : undefined
   const viewTitle =
     view?.kind === 'unified'
       ? `${t('mailbox.unified')} · ${t(`mailbox.specialUse.${view.specialUse}`)}`
       : view?.kind === 'snoozed'
         ? t('snooze.folder')
         : currentSearch
-        ? currentSearch.name
-        : currentFolder
-          ? folderLabel(currentFolder, t)
-          : t('mailbox.noFolders')
+          ? currentSearch.name
+          : currentFolder
+            ? folderLabel(currentFolder, t)
+            : t('mailbox.noFolders')
   // The inbox says good morning; every other place says what it is.
-  const isInboxView =
-    (view?.kind === 'unified' && view.specialUse === 'inbox') || currentFolder?.specialUse === 'inbox'
+  const isInboxView = (view?.kind === 'unified' && view.specialUse === 'inbox') || currentFolder?.specialUse === 'inbox'
   const hour = new Date().getHours()
-  const heroTitle = isInboxView
-    ? t(hour < 11 ? 'mailbox.greetingMorning' : hour < 18 ? 'mailbox.greetingDay' : 'mailbox.greetingEvening')
-    : viewTitle
+  const heroTitle = isInboxView ? t(hour < 11 ? 'mailbox.greetingMorning' : hour < 18 ? 'mailbox.greetingDay' : 'mailbox.greetingEvening') : viewTitle
   const unreadHere =
     view?.kind === 'unified'
-      ? folders
-          .filter((folder) => folder.specialUse === view.specialUse)
-          .reduce((sum, folder) => sum + folder.unreadCount, 0)
+      ? folders.filter((folder) => folder.specialUse === view.specialUse).reduce((sum, folder) => sum + folder.unreadCount, 0)
       : currentFolder
         ? currentFolder.unreadCount
         : messages.filter((message) => !message.isRead).length
   const showAccountColors = view?.kind === 'unified'
   const readerFlagged = activeMessages.some((message) => message.isFlagged)
   // With the preview pane switched off, opening a message takes over the whole pane instead.
-  const readerFullPane =
-    settings.readerPosition === 'hidden' && (openMessageDetail !== null || loadingMessage)
+  const readerFullPane = settings.readerPosition === 'hidden' && (openMessageDetail !== null || loadingMessage)
 
   const readerPane = (
     <section className="mailbox-reader">
@@ -1299,11 +1253,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
           <div className="hero-row">
             <div className="hero-text">
               <h1 className="list-title">{heroTitle}</h1>
-              <p>
-                {unreadHere > 0
-                  ? t('mailbox.unreadHere', { count: unreadHere })
-                  : t('mailbox.nothingNew')}
-              </p>
+              <p>{unreadHere > 0 ? t('mailbox.unreadHere', { count: unreadHere }) : t('mailbox.nothingNew')}</p>
             </div>
             {currentSearch && (
               // What a saved search actually does is otherwise invisible: the name is chosen by the
@@ -1323,13 +1273,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
                 </span>
               </button>
             )}
-            <button
-              className="chipbtn"
-              onClick={() => void handleSyncAll()}
-              disabled={syncRunning}
-              aria-label={t('mailbox.syncAll')}
-              title={syncLabel}
-            >
+            <button className="chipbtn" onClick={() => void handleSyncAll()} disabled={syncRunning} aria-label={t('mailbox.syncAll')} title={syncLabel}>
               <RefreshCw size={18} strokeWidth={2} className={syncRunning || loadingMessages ? 'spinning' : ''} />
             </button>
           </div>
@@ -1419,9 +1363,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
             setSelection([message.id], message.id)
             void (message.isRead ? handleMarkUnread() : handleMarkRead())
           }}
-          onContextMenu={(message, x, y) =>
-            setContextMenu({ x, y, items: messageMenuItems(message) })
-          }
+          onContextMenu={(message, x, y) => setContextMenu({ x, y, items: messageMenuItems(message) })}
           onDragMessages={(ids) => {
             draggedIds.current = ids
           }}
@@ -1456,11 +1398,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
         {/* Planned, not stuck. Clicking lists what is waiting and offers to call it back.
             A scheduled message that cannot be taken back is a promise, not a plan. */}
         {pending.scheduled > 0 && (
-          <button
-            className="pending-chip scheduled"
-            title={t('pending.scheduledHint')}
-            onClick={() => void showScheduled()}
-          >
+          <button className="pending-chip scheduled" title={t('pending.scheduledHint')} onClick={() => void showScheduled()}>
             <Clock size={13} strokeWidth={1.75} />
             {t('pending.scheduled', { count: pending.scheduled })}
           </button>
@@ -1469,21 +1407,13 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
             looks done, and until now the only way to change one's mind about a move was to
             move the message somewhere else again. */}
         {pending.total - pending.byKind.send > 0 && (
-          <button
-            className="pending-chip"
-            title={t('pending.waitingHint')}
-            onClick={() => void showWaiting()}
-          >
+          <button className="pending-chip" title={t('pending.waitingHint')} onClick={() => void showWaiting()}>
             <CloudOff size={13} strokeWidth={1.75} />
             {t('pending.waiting', { count: pending.total - pending.byKind.send })}
           </button>
         )}
         {pending.failed > 0 && (
-          <button
-            className="pending-chip failed"
-            title={t('pending.failedHint')}
-            onClick={() => void discardFailed()}
-          >
+          <button className="pending-chip failed" title={t('pending.failedHint')} onClick={() => void discardFailed()}>
             <CloudOff size={13} strokeWidth={1.75} />
             {t('pending.failed', { count: pending.failed })}
           </button>
@@ -1493,11 +1423,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
         </button>
       </header>
 
-      <div
-        className="mailbox-body"
-        ref={bodyRef}
-        style={{ gridTemplateColumns: `${sidebarWidth}px 5px minmax(0, 1fr)` }}
-      >
+      <div className="mailbox-body" ref={bodyRef} style={{ gridTemplateColumns: `${sidebarWidth}px 5px minmax(0, 1fr)` }}>
         <aside className="mailbox-sidebar">
           <button className="compose-new-button" onClick={() => openCompose({})}>
             <PenSquare size={16} strokeWidth={1.75} />
@@ -1519,12 +1445,8 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
                 if (folder) select(folder.accountId)
               }
             }}
-            onFolderContextMenu={(folder, x, y) =>
-              setContextMenu({ x, y, items: folderMenuItems(folder) })
-            }
-            onSavedSearchContextMenu={(search, x, y) =>
-              setContextMenu({ x, y, items: savedSearchMenuItems(search) })
-            }
+            onFolderContextMenu={(folder, x, y) => setContextMenu({ x, y, items: folderMenuItems(folder) })}
+            onSavedSearchContextMenu={(search, x, y) => setContextMenu({ x, y, items: savedSearchMenuItems(search) })}
             onAccountContextMenu={(account, x, y) =>
               setContextMenu({
                 x,
@@ -1587,51 +1509,51 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
             />
           </main>
         ) : (
-        <main
-          className={`mailbox-main reader-${settings.readerPosition}`}
-          // minmax keeps the list from collapsing to nothing in a small window: the list
-          // holds a floor, and the reading pane gives up its stored size when space runs out.
-          style={
-            settings.readerPosition === 'right'
-              ? {
-                  gridTemplateColumns: `${listPaneWidth}px 5px minmax(0, 1fr)`
-                }
-              : settings.readerPosition === 'bottom'
+          <main
+            className={`mailbox-main reader-${settings.readerPosition}`}
+            // minmax keeps the list from collapsing to nothing in a small window: the list
+            // holds a floor, and the reading pane gives up its stored size when space runs out.
+            style={
+              settings.readerPosition === 'right'
                 ? {
-                    gridTemplateRows: `minmax(${LIST_MIN_HEIGHT}px, 1fr) 5px minmax(0, ${readerPaneHeight}px)`
+                    gridTemplateColumns: `${listPaneWidth}px 5px minmax(0, 1fr)`
                   }
-                : undefined
-          }
-        >
-          {readerFullPane ? readerPane : listPane}
-          {settings.readerPosition === 'right' && (
-            <>
-              <Splitter
-                axis="x"
-                size={listPaneWidth}
-                min={LIST_MIN}
-                max={listWidthMax}
-                onResize={(size) => setLocalSettings({ listPaneWidth: size })}
-                onResizeEnd={(size) => void updateSettings({ listPaneWidth: size })}
-              />
-              {readerPane}
-            </>
-          )}
-          {settings.readerPosition === 'bottom' && (
-            <>
-              <Splitter
-                axis="y"
-                size={readerPaneHeight}
-                min={READER_MIN}
-                max={readerHeightMax}
-                invert
-                onResize={(size) => setLocalSettings({ readerPaneHeight: size })}
-                onResizeEnd={(size) => void updateSettings({ readerPaneHeight: size })}
-              />
-              {readerPane}
-            </>
-          )}
-        </main>
+                : settings.readerPosition === 'bottom'
+                  ? {
+                      gridTemplateRows: `minmax(${LIST_MIN_HEIGHT}px, 1fr) 5px minmax(0, ${readerPaneHeight}px)`
+                    }
+                  : undefined
+            }
+          >
+            {readerFullPane ? readerPane : listPane}
+            {settings.readerPosition === 'right' && (
+              <>
+                <Splitter
+                  axis="x"
+                  size={listPaneWidth}
+                  min={LIST_MIN}
+                  max={listWidthMax}
+                  onResize={(size) => setLocalSettings({ listPaneWidth: size })}
+                  onResizeEnd={(size) => void updateSettings({ listPaneWidth: size })}
+                />
+                {readerPane}
+              </>
+            )}
+            {settings.readerPosition === 'bottom' && (
+              <>
+                <Splitter
+                  axis="y"
+                  size={readerPaneHeight}
+                  min={READER_MIN}
+                  max={readerHeightMax}
+                  invert
+                  onResize={(size) => setLocalSettings({ readerPaneHeight: size })}
+                  onResizeEnd={(size) => void updateSettings({ readerPaneHeight: size })}
+                />
+                {readerPane}
+              </>
+            )}
+          </main>
         )}
       </div>
 
@@ -1660,9 +1582,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
 
       <ContextMenu state={contextMenu} onClose={() => setContextMenu(null)} />
 
-      {paletteOpen && (
-        <CommandPalette commands={paletteCommands} onClose={() => setPaletteOpen(false)} />
-      )}
+      {paletteOpen && <CommandPalette commands={paletteCommands} onClose={() => setPaletteOpen(false)} />}
 
       {snoozeOpen && (
         <SnoozeDialog
@@ -1676,12 +1596,7 @@ ${seed.textBody ?? ''}` } : seed, openMessageDetail.accountId)
       )}
 
       {searchDraft && (
-        <SavedSearchDialog
-          draft={searchDraft}
-          accounts={accounts}
-          onSave={(entry) => void commitSavedSearch(entry)}
-          onCancel={() => setSearchDraft(null)}
-        />
+        <SavedSearchDialog draft={searchDraft} accounts={accounts} onSave={(entry) => void commitSavedSearch(entry)} onCancel={() => setSearchDraft(null)} />
       )}
     </div>
   )

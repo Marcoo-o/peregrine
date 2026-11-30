@@ -177,9 +177,7 @@ export interface ProfileSummary {
   encrypted: boolean
 }
 
-export type ProfileUnlockResult =
-  | { ok: true }
-  | { ok: false; reason: 'wrongPassword' | 'notFound' | 'openFailed' }
+export type ProfileUnlockResult = { ok: true } | { ok: false; reason: 'wrongPassword' | 'notFound' | 'openFailed' }
 
 /** Result of looking for a Thunderbird installation. */
 export interface ThunderbirdScanResult {
@@ -329,9 +327,7 @@ export interface TaskInput {
 /** Where a set of server settings came from. Shown, because it says how much to trust it. */
 export type DiscoverySource = 'provider' | 'wellKnown' | 'mozilla' | 'srv'
 
-export type DiscoveryResult =
-  | { found: false }
-  | { found: true; source: DiscoverySource; config: DiscoveredConfig }
+export type DiscoveryResult = { found: false } | { found: true; source: DiscoverySource; config: DiscoveredConfig }
 
 /**
  * How a listing treats messages that were put aside.
@@ -523,9 +519,7 @@ export interface AccountKeyInfo {
  * Thunderbird's rings are found by the app; a file is chosen by the user. Both end up in the
  * same mapping, so the distinction only has to survive as far as reading the bytes.
  */
-export type KeyImportSource =
-  | { kind: 'thunderbird'; profilePath?: string }
-  | { kind: 'file'; path: string }
+export type KeyImportSource = { kind: 'thunderbird'; profilePath?: string } | { kind: 'file'; path: string }
 
 export interface KeyImportResult {
   fingerprint: string
@@ -543,25 +537,8 @@ export interface Contact {
   frequency: number
 }
 
-export type FilterConditionField =
-  | 'from'
-  | 'to'
-  | 'cc'
-  | 'subject'
-  | 'body'
-  | 'sizeBytes'
-  | 'hasAttachment'
-export type FilterOperator =
-  | 'contains'
-  | 'notContains'
-  | 'equals'
-  | 'startsWith'
-  | 'endsWith'
-  | 'regex'
-  | 'greaterThan'
-  | 'lessThan'
-  | 'isTrue'
-  | 'isFalse'
+export type FilterConditionField = 'from' | 'to' | 'cc' | 'subject' | 'body' | 'sizeBytes' | 'hasAttachment'
+export type FilterOperator = 'contains' | 'notContains' | 'equals' | 'startsWith' | 'endsWith' | 'regex' | 'greaterThan' | 'lessThan' | 'isTrue' | 'isFalse'
 export type FilterMatchMode = 'all' | 'any'
 export type FilterActionType = 'move' | 'markRead' | 'flag' | 'delete' | 'markUnread' | 'stop'
 

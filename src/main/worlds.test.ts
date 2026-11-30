@@ -6,7 +6,8 @@ import { DEFAULT_STYLE, STYLES, STYLE_PALETTES, windowColors } from '@waxy/core/
 describe('the colour worlds of the desktop', () => {
   it('are in the stylesheet as the palettes of the core make them', () => {
     // A palette that was changed without carrying it over, or a change made by hand to the stylesheet, fails here.
-    const run = () => execFileSync(process.execPath, [join(__dirname, '..', '..', 'scripts', 'build-desktop-worlds.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' })
+    const run = () =>
+      execFileSync(process.execPath, [join(__dirname, '..', '..', 'scripts', 'build-desktop-worlds.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' })
     expect(run).not.toThrow()
   })
 

@@ -13,9 +13,7 @@ interface SettingsProps {
 function Settings({ initialSection, onBack, onAddAccount }: SettingsProps): JSX.Element {
   const { t } = useTranslation()
   const [activeId, setActiveId] = useState(
-    SETTINGS_SECTIONS.some((section) => section.id === initialSection)
-      ? (initialSection as string)
-      : SETTINGS_SECTIONS[0].id
+    SETTINGS_SECTIONS.some((section) => section.id === initialSection) ? (initialSection as string) : SETTINGS_SECTIONS[0].id
   )
 
   const active = SETTINGS_SECTIONS.find((section) => section.id === activeId) ?? SETTINGS_SECTIONS[0]
@@ -47,9 +45,7 @@ function Settings({ initialSection, onBack, onAddAccount }: SettingsProps): JSX.
                 return (
                   <button
                     key={section.id}
-                    className={
-                      section.id === active.id ? 'settings-nav-item active' : 'settings-nav-item'
-                    }
+                    className={section.id === active.id ? 'settings-nav-item active' : 'settings-nav-item'}
                     onClick={() => setActiveId(section.id)}
                   >
                     <Icon size={15} strokeWidth={1.75} />

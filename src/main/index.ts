@@ -30,10 +30,7 @@ import { registerDiagnosticsIpc } from './ipc/diagnostics'
 import { registerPgpIpc } from './ipc/pgp'
 import { registerSettingsIpc } from './ipc/settings'
 import { registerIdentitiesIpc } from './ipc/identities'
-import {
-  registerMailContentProtocolHandler,
-  registerMailContentSchemePrivileges
-} from './protocols/mailContentProtocol'
+import { registerMailContentProtocolHandler, registerMailContentSchemePrivileges } from './protocols/mailContentProtocol'
 
 // Before anything asks where the data is: what was made under the old name stays where it is.
 keepExistingDataDirectory()
@@ -149,8 +146,7 @@ app.whenReady().then(async () => {
 
   mainWindow = createWindow()
   // Read at click time rather than captured: the language can change while the app runs.
-  const editingTexts = async (): Promise<ReturnType<typeof menuTexts>> =>
-    menuTexts((await getAppSettings(db)).language, app.getLocale())
+  const editingTexts = async (): Promise<ReturnType<typeof menuTexts>> => menuTexts((await getAppSettings(db)).language, app.getLocale())
   attachEditingMenu(mainWindow, editingTexts)
 
   const accountManager = new AccountManager(db, () => mainWindow?.webContents)

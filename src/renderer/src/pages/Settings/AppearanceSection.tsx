@@ -43,10 +43,7 @@ function AppearanceSection(): JSX.Element {
               className={settings.style === style ? 'world-tile active' : 'world-tile'}
               onClick={() => void update({ style })}
             >
-              <span
-                className="world-swatch"
-                style={{ background: STYLE_PALETTES[style].light.hero.stops[1] }}
-              />
+              <span className="world-swatch" style={{ background: STYLE_PALETTES[style].light.hero.stops[1] }} />
               {t(`settings.styleOption.${style}`)}
             </button>
           ))}
@@ -80,10 +77,7 @@ function AppearanceSection(): JSX.Element {
 
       <label className="settings-field">
         {t('settings.dateFormat')}
-        <select
-          value={settings.dateFormat}
-          onChange={(e) => void update({ dateFormat: e.target.value as DateFormat })}
-        >
+        <select value={settings.dateFormat} onChange={(e) => void update({ dateFormat: e.target.value as DateFormat })}>
           {dateFormats.map((format) => (
             <option key={format} value={format}>
               {t(`settings.dateFormatOption.${format}`)}
@@ -93,28 +87,19 @@ function AppearanceSection(): JSX.Element {
       </label>
 
       <label className="checkbox-field">
-        <input
-          type="checkbox"
-          checked={settings.showPreviewText}
-          onChange={(e) => void update({ showPreviewText: e.target.checked })}
-        />
+        <input type="checkbox" checked={settings.showPreviewText} onChange={(e) => void update({ showPreviewText: e.target.checked })} />
         {t('settings.showPreviewText')}
       </label>
 
       {/* Der Hinweis steht im Label, nicht daneben: Im Raster des Abschnitts würde ein
           Geschwisterelement über die volle Breite laufen und von seinem Kästchen abrücken. */}
       <label className="checkbox-field">
-        <input
-          type="checkbox"
-          checked={settings.subjectOnly}
-          onChange={(e) => void update({ subjectOnly: e.target.checked })}
-        />
+        <input type="checkbox" checked={settings.subjectOnly} onChange={(e) => void update({ subjectOnly: e.target.checked })} />
         <span>
           {t('settings.subjectOnly')}
           <span className="settings-hint">{t('settings.subjectOnlyHint')}</span>
         </span>
       </label>
-
     </section>
   )
 }

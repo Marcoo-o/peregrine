@@ -99,11 +99,7 @@ function App(): JSX.Element {
   if (view === 'settings') {
     return (
       <div className="app-shell">
-        <Settings
-          initialSection={settingsSection}
-          onBack={() => setView('mailbox')}
-          onAddAccount={() => setShowWizard(true)}
-        />
+        <Settings initialSection={settingsSection} onBack={() => setView('mailbox')} onAddAccount={() => setShowWizard(true)} />
         <ToastHost />
         <PromptDialog />
       </div>

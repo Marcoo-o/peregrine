@@ -124,10 +124,7 @@ export async function getAppSettings(db: SqlDb): Promise<AppSettings> {
   return settings
 }
 
-export async function updateAppSettings(
-  db: SqlDb,
-  patch: Partial<AppSettings>
-): Promise<AppSettings> {
+export async function updateAppSettings(db: SqlDb, patch: Partial<AppSettings>): Promise<AppSettings> {
   const entries = Object.entries(patch)
     .filter(([key]) => key in SETTING_KINDS)
     .map(([k, v]) => [k, String(v)] as [string, string])

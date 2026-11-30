@@ -61,7 +61,6 @@ export function windowColors(style: StyleName, dark: boolean): { background: str
   return { background: colors.background, bar: sunkenOf(colors.background, dark), symbol: colors.muted }
 }
 
-
 /**
  * The colour worlds, as the prototypes in `docs/design/prototypes` worked them out: the page, what stands out of it, the text, the accent, and the head of the lists as a net of
  * colours laid over each other. Every pair that carries text was measured for contrast (`theme.test.ts` does it again). The accent is the one that can be read as text; the prototypes
