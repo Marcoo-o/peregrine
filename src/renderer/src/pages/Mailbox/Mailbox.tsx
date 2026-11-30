@@ -1477,7 +1477,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             folders={folders}
             savedSearches={savedSearches}
             snoozedCount={snoozedCount}
-            openTaskCount={openTaskCount}
             view={view}
             connectionStates={connectionStates}
             unifiedEnabled={settings.unifiedFolders}

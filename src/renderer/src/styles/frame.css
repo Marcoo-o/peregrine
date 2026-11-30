@@ -83,3 +83,113 @@
 .mailbox-sidebar .compose-new-button:hover {
   filter: brightness(1.06);
 }
+
+/* ---- the folders and accounts in the side bar */
+.folder-tree {
+  gap: 2px;
+}
+
+.side-label {
+  padding: 14px 12px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* The rows of folders are big and have no arrow where there is nothing to open: the arrow only takes room when it has something to do. */
+.folder-row {
+  gap: 0;
+}
+
+.folder-caret-button {
+  width: 0.9rem;
+  margin-left: -0.15rem;
+}
+
+.folder-row:not([aria-expanded]) .folder-caret-button {
+  display: none;
+}
+
+.folder-item {
+  min-height: 36px;
+  gap: 12px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+}
+
+.folder-item:hover:not(.selected) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: none;
+}
+
+.folder-item.selected {
+  font-weight: 800;
+}
+
+.folder-icon {
+  opacity: 1;
+  color: var(--text-muted);
+  width: 18px;
+  height: 18px;
+}
+
+.folder-item.selected .folder-icon {
+  color: var(--accent);
+}
+
+.folder-item-count {
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* The accounts: a tile with the first letter, the name and under it the address. */
+.scope-row .folder-item.scope {
+  min-height: 40px;
+  padding: 4px 10px;
+}
+
+.scope-tile {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.scope-tile-all {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.scope-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scope-title,
+.scope-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scope-sub {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.folder-item.scope.selected .scope-title {
+  font-weight: 800;
+}

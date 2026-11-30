@@ -190,7 +190,10 @@
     "print": "Imprimir…",
     "saveAsPdf": "Guardar como PDF…",
     "pdfSaved": "Guardado como PDF: {{path}}",
-    "printFailed": "La impresión ha fallado"
+    "printFailed": "La impresión ha fallado",
+    "sectionAccounts": "Cuenta",
+    "sectionFolders": "Carpetas",
+    "allAccounts": "Todas las cuentas"
   },
   "compose": {
     "from": "De",

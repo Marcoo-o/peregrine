@@ -190,7 +190,10 @@
     "print": "Print …",
     "saveAsPdf": "Save as PDF …",
     "pdfSaved": "Saved as PDF: {{path}}",
-    "printFailed": "Printing failed"
+    "printFailed": "Printing failed",
+    "sectionAccounts": "Account",
+    "sectionFolders": "Folders",
+    "allAccounts": "All accounts"
   },
   "compose": {
     "from": "From",

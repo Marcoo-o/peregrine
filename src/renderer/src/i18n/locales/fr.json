@@ -190,7 +190,10 @@
     "print": "Imprimer…",
     "saveAsPdf": "Enregistrer en PDF…",
     "pdfSaved": "Enregistré en PDF : {{path}}",
-    "printFailed": "L'impression a échoué"
+    "printFailed": "L'impression a échoué",
+    "sectionAccounts": "Compte",
+    "sectionFolders": "Dossiers",
+    "allAccounts": "Tous les comptes"
   },
   "compose": {
     "from": "De",

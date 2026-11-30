@@ -190,7 +190,10 @@
     "print": "Drucken …",
     "saveAsPdf": "Als PDF sichern …",
     "pdfSaved": "Als PDF gesichert: {{path}}",
-    "printFailed": "Drucken fehlgeschlagen"
+    "printFailed": "Drucken fehlgeschlagen",
+    "sectionAccounts": "Konto",
+    "sectionFolders": "Ordner",
+    "allAccounts": "Alle Konten"
   },
   "compose": {
     "from": "Von",

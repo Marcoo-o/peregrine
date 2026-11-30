@@ -190,7 +190,10 @@
     "print": "Imprimir…",
     "saveAsPdf": "Salvar como PDF…",
     "pdfSaved": "Salvo como PDF: {{path}}",
-    "printFailed": "A impressão falhou"
+    "printFailed": "A impressão falhou",
+    "sectionAccounts": "Conta",
+    "sectionFolders": "Pastas",
+    "allAccounts": "Todas as contas"
   },
   "compose": {
     "from": "De",
