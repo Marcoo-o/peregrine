@@ -1,0 +1,99 @@
+# The steps that build the Android application as a release, sign it with the maintainer's key and check it. They are the steps of a job and not a workflow of
+# their own on purpose: the key is in the secrets of an *environment* named `release` (so that GitHub can be told which branches and tags may use it: Settings,
+# Environments, release, "Deployment branches and tags": main and `android-v*`), and only a job that names that environment gets them. A job that calls another
+# workflow cannot name an environment, and what it passed on arrived empty. So the job that calls this names `release` and hands the secrets over as inputs.
+#
+# Nothing here prints a secret (only how long each is, to tell an empty one from a full one), the key file is written with the rights of its owner only and
+# is taken away at the end whatever happened. Check out the repository before this.
+name: Build, sign and check the Android release
+description: Builds the release APK of a version, signs it with the key that is passed in, and checks it.
+
+inputs:
+  version:
+    description: 'The version name of the APK, for example 1.0.1'
+    required: true
+  keystore-b64:
+    description: 'The keystore, as one line of base64 (the secret WAXY_KEYSTORE_B64)'
+    required: true
+  store-password:
+    description: 'The password of the keystore (WAXY_RELEASE_STORE_PASSWORD)'
+    required: true
+  key-password:
+    description: 'The password of the key (WAXY_RELEASE_KEY_PASSWORD); the same as the keystore password when it is empty'
+    required: false
+  key-alias:
+    description: 'The alias of the key (WAXY_RELEASE_KEY_ALIAS); `peregrine` when it is empty'
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: npm
+
+    # See the note in ci.yml: the lockfile needs npm 11 to be read as written.
+    - run: npm install -g npm@11
+      shell: bash
+
+    - run: npm ci
+      shell: bash
+
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+
+    - uses: gradle/actions/setup-gradle@v6
+
+    - name: Put the key where the build looks for it
+      shell: bash
+      env:
+        KEYSTORE_B64: ${{ inputs.keystore-b64 }}
+        STORE_PASSWORD: ${{ inputs.store-password }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+      run: |
+        echo "Characters in the secrets: keystore ${#KEYSTORE_B64}, store password ${#STORE_PASSWORD}, key password ${#KEY_PASSWORD}, alias ${#KEY_ALIAS}"
+        if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ]; then
+          echo "::error::The keystore or its password is empty. They are in the secrets of the environment 'release' (docs/mobile.md says how they are put there); a secret that was set without a value looks the same in the list as one that has one."
+          exit 1
+        fi
+        umask 077
+        printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+    # The same script as by hand: it builds the release for all four architectures with the key required (without the key it stops and does not
+    # fall back to the debug key), and verifies the APK (the signature, that it is not the debug key's, the trackers).
+    - name: Build, sign and check the APK
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        WAXY_RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+        WAXY_RELEASE_STORE_PASSWORD: ${{ inputs.store-password }}
+        WAXY_RELEASE_KEY_PASSWORD: ${{ inputs.key-password }}
+        WAXY_RELEASE_KEY_ALIAS: ${{ inputs.key-alias || 'peregrine' }}
+      run: bash scripts/release/build-apk.sh "$VERSION" 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+    # What a release has to say about its file, from what the check printed.
+    - name: Write down the fingerprints
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        {
+          echo "File: waxy-$VERSION.apk"
+          grep -E "certificate SHA-256 digest|file SHA-256" "$RUNNER_TEMP/build.log" | sed 's/^ *//'
+        } | tee dist-android/fingerprints.txt >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: waxy-android-release
+        path: dist-android/*
+        if-no-files-found: error
+
+    # Whatever happened before: the key does not stay on the runner.
+    - name: Take the key away
+      if: always()
+      shell: bash
+      run: rm -f "$RUNNER_TEMP/release.keystore"

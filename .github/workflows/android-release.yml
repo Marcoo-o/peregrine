@@ -1,7 +1,7 @@
 # A tag `android-v1.0.1` builds and signs the APK of version 1.0.1 and leaves it as a draft release, for somebody to write the notes of and publish. By
 # hand (Run workflow) it builds and signs a version that is typed in, and publishes nothing.
 #
-# The key itself is only used in android-build.yml, which this calls.
+# The key itself is only used in the job `sign`, which names the environment `release` and calls the action .github/actions/android-release.
 name: Android release
 
 on:
@@ -36,14 +36,29 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  build:
+  sign:
     needs: version
-    uses: ./.github/workflows/android-build.yml
-    with:
-      version: ${{ needs.version.outputs.version }}
+    runs-on: ubuntu-latest
+    # The key is in the secrets of this environment, which only main and the tags android-v* may use.
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version code of the APK is the number of commits, which is only that with the whole history.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/android-release
+        with:
+          version: ${{ needs.version.outputs.version }}
+          keystore-b64: ${{ secrets.WAXY_KEYSTORE_B64 }}
+          store-password: ${{ secrets.WAXY_RELEASE_STORE_PASSWORD }}
+          key-password: ${{ secrets.WAXY_RELEASE_KEY_PASSWORD }}
+          key-alias: ${{ secrets.WAXY_RELEASE_KEY_ALIAS }}
 
   publish:
-    needs: [version, build]
+    needs: [version, sign]
     # A manual run leaves the APK as an artifact of the run and publishes nothing.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
