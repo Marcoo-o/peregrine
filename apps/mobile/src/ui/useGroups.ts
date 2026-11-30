@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { LayoutAnimation } from 'react-native'
 import { entriesOf, groupByTime, type ListEntry } from './timeGroups'
 import { useLook } from './useTheme'
 
@@ -48,5 +49,10 @@ export function useGroupedEntries<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, grouped, hidden]
   )
-  return { entries, grouped, toggle: foldedGroups.toggle }
+  // A part that is folded or opened gives way softly and does not jump.
+  const toggle = useCallback((key: string) => {
+    LayoutAnimation.configureNext(LayoutAnimation.create(180, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity))
+    foldedGroups.toggle(key)
+  }, [])
+  return { entries, grouped, toggle }
 }

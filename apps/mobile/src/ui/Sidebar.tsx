@@ -8,6 +8,7 @@ import { UNIFIED_ROLES, type UnifiedRole } from '../unified'
 import type { Location } from './drawer'
 import { folderIconName, roleIconName } from './folderIcon'
 import { folderLabel, roleLabel } from './folderLabel'
+import { accountInitial, onAccountColor } from './accountTile'
 import { Icon, type IconName } from './Icon'
 import { useStyles } from './useStyles'
 import { useTheme } from './useTheme'
@@ -59,8 +60,20 @@ function Row(props: {
   )
 }
 
-/** One account in the row that switches between them, with its colour and how many of its messages are not read; the first of them is all. */
-function Scope(props: { label: string; color?: string; count: number; chosen: boolean; connected?: boolean; onPress: () => void }) {
+/**
+ * One line of the list that switches between all accounts and one: a tile (in the colour of the account with its first letter, or the picture for all of them),
+ * the name and under it the address when it is not what the name says already, how many messages are not read, a warning when it is not connected, and a tick
+ * where the list is of this one. They are under each other, so that every account is seen however many there are and however long its name is.
+ */
+function Scope(props: {
+  label: string
+  detail?: string
+  color?: string
+  count: number
+  chosen: boolean
+  connected?: boolean
+  onPress: () => void
+}) {
   const styles = useStyles()
   const { colors } = useTheme()
   return (
@@ -68,16 +81,29 @@ function Scope(props: { label: string; color?: string; count: number; chosen: bo
       accessibilityRole="button"
       accessibilityLabel={props.connected === undefined ? props.label : `${props.label}, ${props.connected ? t('Verbunden') : t('Nicht verbunden')}`}
       accessibilityState={{ selected: props.chosen }}
-      hitSlop={4}
-      style={[styles.chip, props.chosen && styles.chipActive]}
+      style={[styles.sidebarRow, styles.scopeRow, props.chosen && styles.sidebarRowChosen]}
       onPress={props.onPress}
     >
-      <View style={styles.chipContent}>
-        {props.color ? <View style={[styles.tagDot, { backgroundColor: props.color }]} /> : <Icon name="unified" size={16} color={props.chosen ? colors.accent : colors.text} />}
-        <Text style={props.chosen ? styles.chipTextActive : styles.chipText}>{props.label}</Text>
-        {props.count > 0 ? <Text style={styles.count}>{props.count}</Text> : null}
-        {props.connected === false ? <View style={[styles.statusDot, { backgroundColor: colors.warning }]} /> : null}
+      <View style={[styles.scopeTile, { backgroundColor: props.color ?? colors.accentSoft }]}>
+        {props.color ? (
+          <Text style={[styles.scopeLetter, { color: onAccountColor(props.color) }]}>{accountInitial(props.label)}</Text>
+        ) : (
+          <Icon name="unified" size={16} color={colors.accent} />
+        )}
       </View>
+      <View style={[styles.fill, { justifyContent: 'center' }]}>
+        <Text style={[styles.sidebarLabel, { flex: 0 }, props.chosen && styles.sidebarLabelChosen]} numberOfLines={1}>
+          {props.label}
+        </Text>
+        {props.detail ? (
+          <Text style={styles.scopeDetail} numberOfLines={1}>
+            {props.detail}
+          </Text>
+        ) : null}
+      </View>
+      {props.connected === false ? <View style={[styles.statusDot, { backgroundColor: colors.warning }]} /> : null}
+      {props.count > 0 ? <Text style={styles.count}>{props.count}</Text> : null}
+      {props.chosen ? <Icon name="check" size={18} color={colors.accent} /> : null}
     </Pressable>
   )
 }
@@ -98,7 +124,6 @@ export function Sidebar(props: {
   onAccounts: () => void
   onAddAccount: () => void
   onSettings: () => void
-  onTasks: () => void
 }) {
   const styles = useStyles()
   const { colors } = useTheme()
@@ -124,20 +149,19 @@ export function Sidebar(props: {
           {t('Menü')}
         </Text>
         <Text style={styles.sidebarSection}>{t('Konto')}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sidebarScopes}>
-          <Scope label={t('Alle')} count={data?.unified.inbox ?? 0} chosen={scope === 'all'} onPress={() => setPicked('all')} />
-          {data?.accounts.map(({ account, unread }) => (
-            <Scope
-              key={account.id}
-              label={account.displayName}
-              color={account.color}
-              connected={props.connected.includes(account.id)}
-              count={Object.values(unread).reduce((sum, n) => sum + n, 0)}
-              chosen={scope === account.id}
-              onPress={() => setPicked(account.id)}
-            />
-          ))}
-        </ScrollView>
+        <Scope label={t('Alle Konten')} count={data?.unified.inbox ?? 0} chosen={scope === 'all'} onPress={() => setPicked('all')} />
+        {data?.accounts.map(({ account, unread }) => (
+          <Scope
+            key={account.id}
+            label={account.displayName}
+            detail={account.emailAddress !== account.displayName ? account.emailAddress : undefined}
+            color={account.color}
+            connected={props.connected.includes(account.id)}
+            count={Object.values(unread).reduce((sum, n) => sum + n, 0)}
+            chosen={scope === account.id}
+            onPress={() => setPicked(account.id)}
+          />
+        ))}
         <Text style={styles.sidebarSection}>{t('Ordner')}</Text>
         {scope === 'all'
           ? UNIFIED_ROLES.map((role) => (
@@ -205,7 +229,6 @@ export function Sidebar(props: {
 
 
         <View style={styles.sidebarDivider} />
-        <Row label={t('Aufgaben')} icon="today" depth={0} chosen={false} count={0} onPress={props.onTasks} />
         <Row label={t('Konten')} icon="folder" depth={0} chosen={false} count={0} onPress={props.onAccounts} />
         <Row label={t('Konto hinzufügen')} icon="plus" depth={0} chosen={false} count={0} onPress={props.onAddAccount} />
         <Row label={t('Einstellungen')} icon="settings" depth={0} chosen={false} count={0} onPress={props.onSettings} />

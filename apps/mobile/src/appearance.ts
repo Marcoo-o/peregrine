@@ -161,7 +161,8 @@ export async function loadLook(db: SqlDb): Promise<Look> {
     const given = (JSON.parse(row.value) as Record<string, unknown> | null) ?? {}
     return {
       // What was stored before the colour worlds, an accent colour, is not one of them and takes the default.
-      style: STYLES.includes(given.style as StyleName) ? (given.style as StyleName) : DEFAULT_LOOK.style,
+      // The meadow was taken out; whoever had chosen it gets the ink, which is the one that took its place.
+      style: given.style === 'wiese' ? 'tinte' : STYLES.includes(given.style as StyleName) ? (given.style as StyleName) : DEFAULT_LOOK.style,
       dateFormat: DATE_FORMATS.some((choice) => choice.format === given.dateFormat) ? (given.dateFormat as DateFormat) : DEFAULT_LOOK.dateFormat,
       density: DENSITIES.some((choice) => choice.density === given.density) ? (given.density as Density) : DEFAULT_LOOK.density,
       groupByTime: typeof given.groupByTime === 'boolean' ? given.groupByTime : DEFAULT_LOOK.groupByTime

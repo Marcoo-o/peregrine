@@ -15,6 +15,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import ChevronUp from 'lucide-react-native/icons/chevron-up'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock from 'lucide-react-native/icons/clock'
+import Download from 'lucide-react-native/icons/download'
 import Ellipsis from 'lucide-react-native/icons/ellipsis'
 import FilePen from 'lucide-react-native/icons/file-pen'
 import Folder from 'lucide-react-native/icons/folder'
@@ -24,7 +25,6 @@ import Inbox from 'lucide-react-native/icons/inbox'
 import Info from 'lucide-react-native/icons/info'
 import KeyRound from 'lucide-react-native/icons/key-round'
 import Layers from 'lucide-react-native/icons/layers'
-import ListChecks from 'lucide-react-native/icons/list-checks'
 import ListFilter from 'lucide-react-native/icons/list-filter'
 import Lock from 'lucide-react-native/icons/lock'
 import Mail from 'lucide-react-native/icons/mail'
@@ -66,7 +66,6 @@ const ICONS = {
   trash: Trash,
   folder: Folder,
   unified: Layers,
-  today: ListChecks,
   snoozed: Clock,
   search: Search,
   filter: ListFilter,
@@ -74,6 +73,7 @@ const ICONS = {
   unread: Mail,
   read: MailOpen,
   attachment: Paperclip,
+  download: Download,
   refresh: RefreshCw,
   settings: Settings,
   compose: SquarePen,

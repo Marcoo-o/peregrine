@@ -7,7 +7,6 @@ import { saveContact } from './contactBook'
 import { saveRule } from './filterRules'
 import { listIdentities } from './identities'
 import { saveOwnKey, saveContactKey, listOwnKeys, listContactKeys } from './pgp/keyStore'
-import { addTask, setItemDone, setTaskDone, tasksForDay } from './tasks'
 import { createTag, listTags } from './tags'
 import { migratedDatabase } from './testing/testDb'
 
@@ -51,10 +50,6 @@ async function full() {
     conditions: [{ field: 'subject', operator: 'contains', value: 'invoice' }],
     actions: [{ type: 'flag' }, { type: 'move', targetFolderId: archive }]
   })
-  const task = await addTask(db, { title: 'Call Sam', recurrence: 'daily', items: ['Number'] }, '2026-11-02')
-  if ('problem' in task) throw new Error('no task')
-  await setTaskDone(db, task.id, '2026-11-02', true)
-  await setItemDone(db, (await tasksForDay(db, '2026-11-02'))[0].items[0].id, '2026-11-02')
   await db.run("INSERT INTO settings (name, value) VALUES ('language', '{\"choice\":\"de\"}'), ('lock', '{\"on\":true}'), ('notifications', '{}')")
   return { db, account, archive }
 }
@@ -63,7 +58,7 @@ describe('what a backup holds', () => {
   it('is what the user made, counted, and not what is of the device or the server', async () => {
     const { db, account } = await full()
     const bundle = await collectBackup(db, { passwords: true, privateKeys: true }, 5)
-    expect(countsOf(bundle)).toEqual({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, rules: 1, tasks: 1, settings: 1 })
+    expect(countsOf(bundle)).toEqual({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, rules: 1, settings: 1 })
     expect(bundle).toMatchObject({ app: 'waxy', version: 1, createdAt: 5 })
     expect(bundle.accounts[0]).toMatchObject({ id: account.id, emailAddress: 'alex@example.org', password: 'imap-secret', smtpPassword: 'smtp-secret' })
     expect(bundle.identities[0]).toMatchObject({ signature: 'Alex, example.org', isDefault: true })
@@ -112,7 +107,7 @@ describe('the file of a backup of the phone', () => {
 
   it('is read with the lists that a version left out as empty ones', async () => {
     const opened = await openBackup(fast, await fast.seal(new TextEncoder().encode('{"app":"waxy","version":1,"createdAt":1,"accounts":[]}'), 'pw'), 'pw')
-    expect(opened).toMatchObject({ bundle: { rules: [], tasks: [], settings: {}, contacts: [] } })
+    expect(opened).toMatchObject({ bundle: { rules: [], settings: {}, contacts: [] } })
   })
 })
 
@@ -126,8 +121,8 @@ describe('putting a backup back', () => {
 
   it('adds everything onto an empty phone, and says what was added', async () => {
     const { db, result, original } = await restored()
-    expect(result.added).toEqual({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, rules: 0, tasks: 1, settings: 1 })
-    expect(result.known).toEqual({ accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, tasks: 0, settings: 0 })
+    expect(result.added).toEqual({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, rules: 0, settings: 1 })
+    expect(result.known).toEqual({ accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, settings: 0 })
     const [account] = await listAccounts(db)
     expect(account).toMatchObject({ emailAddress: 'alex@example.org', password: 'imap-secret', smtpPassword: 'smtp-secret', color: original.account.color })
     expect(account.id).not.toBe(original.account.id)
@@ -135,16 +130,14 @@ describe('putting a backup back', () => {
     expect(await listOwnKeys(db, account.id)).toMatchObject([{ fingerprint: 'AAAA', privateKey: 'PRIVATE-A' }])
     expect((await listContactKeys(db)).map((key) => key.address)).toEqual(['sam@example.net'])
     expect((await listTags(db)).map((tag) => tag.keyword)).toHaveLength(1)
-    const [task] = await tasksForDay(db, '2026-11-02')
-    expect(task).toMatchObject({ title: 'Call Sam', done: true, items: [{ title: 'Number', doneOn: '2026-11-02' }] })
     expect(await db.get('SELECT value FROM settings WHERE name = ?', 'language')).toEqual({ value: '{"choice":"de"}' })
   })
 
   it('leaves what is there as it is, and counts it as there, when it is put back twice', async () => {
     const { db, bundle } = await restored()
     const again = await restoreBackup(db, bundle)
-    expect(again.added).toEqual({ accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, tasks: 0, settings: 0 })
-    expect(again.known).toMatchObject({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, tasks: 1, settings: 1 })
+    expect(again.added).toEqual({ accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, settings: 0 })
+    expect(again.known).toMatchObject({ accounts: 1, identities: 1, keys: 2, contacts: 1, tags: 1, settings: 1 })
     expect(await listAccounts(db)).toHaveLength(1)
   })
 

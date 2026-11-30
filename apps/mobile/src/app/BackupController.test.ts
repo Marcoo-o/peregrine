@@ -128,8 +128,8 @@ describe('putting a backup back', () => {
 
 describe('the words for a backup', () => {
   it('counts what there is and leaves out what is nought', () => {
-    expect(countsText({ accounts: 1, identities: 0, keys: 2, contacts: 0, tags: 0, rules: 3, tasks: 0, settings: 0 })).toBe('1 Konto, 2 Schlüssel, 3 Regeln')
-    expect(countsText({ accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, tasks: 0, settings: 0 })).toBe('nichts')
+    expect(countsText({ accounts: 1, identities: 0, keys: 2, contacts: 0, tags: 0, rules: 3, settings: 0 })).toBe('1 Konto, 2 Schlüssel, 3 Regeln')
+    expect(countsText({ accounts: 0, identities: 0, keys: 0, contacts: 0, tags: 0, rules: 0, settings: 0 })).toBe('nichts')
   })
 
   it('names the file by the day and the minute', () => {

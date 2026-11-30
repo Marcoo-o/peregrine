@@ -65,14 +65,14 @@ export interface Theme {
 }
 
 /** The colour worlds to choose from. */
-export type StyleName = 'lagune' | 'wiese' | 'beerenglut' | 'abendhimmel' | 'nebel' | 'waldlicht'
+export type StyleName = 'lagune' | 'tinte' | 'beerenglut' | 'abendhimmel' | 'nebel' | 'waldlicht'
 
-export const STYLES: readonly StyleName[] = ['lagune', 'wiese', 'beerenglut', 'abendhimmel', 'nebel', 'waldlicht']
+export const STYLES: readonly StyleName[] = ['lagune', 'tinte', 'beerenglut', 'abendhimmel', 'nebel', 'waldlicht']
 
 /** The names of the worlds as they are shown, which are looked up in the catalog of the language. */
 export const STYLE_LABELS: Record<StyleName, string> = {
   lagune: msg('Lagune'),
-  wiese: msg('Wiese'),
+  tinte: msg('Tinte'),
   beerenglut: msg('Beerenglut'),
   abendhimmel: msg('Abendhimmel'),
   nebel: msg('Nebel'),

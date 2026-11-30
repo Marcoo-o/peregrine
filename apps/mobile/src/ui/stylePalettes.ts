@@ -50,47 +50,47 @@ export const STYLE_PALETTES: Record<StyleName, { light: StyleColors; dark: Style
       }
     }
   },
-  wiese: {
+  tinte: {
     light: {
-      background: '#f8f8f0',
-      surface: '#fefef9',
-      text: '#1e2a14',
-      muted: '#5a6840',
-      border: '#e8e9d4',
-      accent: '#3a721e',
+      background: '#f5f3ec',
+      surface: '#fffefa',
+      text: '#151b2b',
+      muted: '#565e70',
+      border: '#e1ddd0',
+      accent: '#2447b8',
       onAccent: '#ffffff',
-      accentSoft: '#e8f1d2',
+      accentSoft: '#e0e6fa',
       hero: {
-        angle: 120,
-        stops: ['#f3f8c8', '#d9eeb4', '#b2e2b8'],
+        angle: 160,
+        stops: ['#1b2a49', '#1f3157', '#243a68'],
         blobs: [
-          { x: 15, y: 20, color: '#fff7bc', size: 55 },
-          { x: 85, y: 10, color: '#e0f4cc', size: 50 },
-          { x: 65, y: 115, color: '#a4deb8', size: 60 }
+          { x: 15, y: 20, color: '#2c4577', size: 55 },
+          { x: 85, y: 10, color: '#31508a', size: 45 },
+          { x: 60, y: 115, color: '#223a66', size: 60 }
         ],
-        text: '#1b2a0c',
-        chip: '#ffffff66'
+        text: '#f3f5fb',
+        chip: '#ffffff24'
       }
     },
     dark: {
-      background: '#11170b',
-      surface: '#181f10',
-      text: '#eef5df',
-      muted: '#a4b185',
-      border: '#2a3418',
-      accent: '#a6dc5c',
+      background: '#0f1420',
+      surface: '#171e2e',
+      text: '#e9edf7',
+      muted: '#9aa5bd',
+      border: '#263049',
+      accent: '#8aa4ff',
       onAccent: '#101010',
-      accentSoft: '#26361a',
+      accentSoft: '#1e2a52',
       hero: {
-        angle: 120,
-        stops: ['#2b4a14', '#34591c', '#2a5a3c'],
+        angle: 160,
+        stops: ['#0b1020', '#111a33', '#16223f'],
         blobs: [
-          { x: 15, y: 20, color: '#5a7a18', size: 55 },
-          { x: 85, y: 10, color: '#2f6a3a', size: 50 },
-          { x: 65, y: 115, color: '#1f6a4a', size: 60 }
+          { x: 15, y: 20, color: '#1d2d57', size: 55 },
+          { x: 85, y: 10, color: '#233a6e', size: 45 },
+          { x: 60, y: 115, color: '#142447', size: 60 }
         ],
-        text: '#f3ffe0',
-        chip: '#00000040'
+        text: '#eef1fb',
+        chip: '#ffffff1f'
       }
     }
   },

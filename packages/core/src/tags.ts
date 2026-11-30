@@ -64,6 +64,11 @@ const SYSTEM_FLAGS = new Set([
   '$forwarded',
   '$junk',
   '$notjunk',
+  // The marks that mail programs put on what is, and what is not, junk, spelt with and without the dollar sign (Thunderbird and Dovecot write `NonJunk`).
+  'junk',
+  'nonjunk',
+  '$nonjunk',
+  'notjunk',
   '$phishing',
   '$mdnsent'
 ])
