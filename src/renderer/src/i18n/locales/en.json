@@ -392,20 +392,14 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "accentColor": "Accent color",
-    "accentOption": {
-      "blue": "Blue",
-      "teal": "Teal",
-      "violet": "Violet",
-      "amber": "Amber",
-      "rose": "Rose",
-      "indigo": "Indigo",
-      "magenta": "Magenta",
-      "red": "Red",
-      "lime": "Lime",
-      "green": "Green",
-      "cyan": "Cyan",
-      "slate": "Slate"
+    "style": "Color world",
+    "styleOption": {
+      "lagune": "Lagoon",
+      "tinte": "Ink",
+      "beerenglut": "Berry glow",
+      "abendhimmel": "Evening sky",
+      "nebel": "Mist",
+      "waldlicht": "Forest light"
     },
     "density": "Density",
     "densityOption": {
@@ -443,7 +437,6 @@
     "syncIntervalHint": "The inbox is watched continuously anyway. This setting covers all other folders.",
     "pgpSignByDefault": "Sign outgoing messages by default",
     "pgpSignHint": "A signature proves the message is from you and was not altered in transit. It encrypts nothing, the content stays readable to everyone.",
-    "accentCustom": "Pick your own colour",
     "fontScale": "Text size",
     "fontScaleHint": "Scales the whole interface, not just the message text.",
     "dateFormat": "Date format in the list",
@@ -466,8 +459,6 @@
     "columnsReset": "Restore defaults",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "customTheme": "Custom colours",
-    "customThemeHint": "Overrides individual colours of the chosen theme. Colours you do not set stay as the theme defines them.",
     "themeToken": {
       "bg": "Background",
       "bgElevated": "Surfaces (lists, cards)",

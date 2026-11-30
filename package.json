@@ -44,6 +44,7 @@
     "setup": "npm install --ignore-scripts && node scripts/postinstall.js",
     "dist:win": "electron-vite build && electron-builder --win",
     "dist:linux": "electron-vite build && electron-builder --linux",
+    "worlds": "node scripts/build-desktop-worlds.mjs",
     "dist:mac": "electron-vite build && electron-builder --mac",
     "icon": "electron scripts/build-icon.js",
     "icon:android": "electron scripts/build-android-icon.js"

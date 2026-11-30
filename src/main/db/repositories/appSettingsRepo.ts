@@ -1,10 +1,11 @@
 import type { SqlDb } from '../sqlDb'
 import type { AppSettings } from '@waxy/core/types'
+import { DEFAULT_STYLE } from '@waxy/core/colourWorlds'
 import { DEFAULT_COLUMNS } from '@waxy/core/messageColumns'
 
 export const defaultAppSettings: AppSettings = {
   theme: 'system',
-  accentColor: 'blue',
+  style: DEFAULT_STYLE,
   density: 'comfortable',
   language: 'system',
   notificationsEnabled: true,
@@ -30,8 +31,6 @@ export const defaultAppSettings: AppSettings = {
   signByDefault: false,
   experimentalImapClient: false,
 
-  accentCustom: '#4f7cff',
-  customTheme: '{}',
   fontScale: 1,
   dateFormat: 'relative',
   messageColumns: JSON.stringify(DEFAULT_COLUMNS),
@@ -55,7 +54,7 @@ type SettingKind = 'string' | 'boolean' | 'number'
 
 const SETTING_KINDS: Record<keyof AppSettings, SettingKind> = {
   theme: 'string',
-  accentColor: 'string',
+  style: 'string',
   density: 'string',
   language: 'string',
   notificationsEnabled: 'boolean',
@@ -81,8 +80,6 @@ const SETTING_KINDS: Record<keyof AppSettings, SettingKind> = {
   signByDefault: 'boolean',
   experimentalImapClient: 'boolean',
 
-  accentCustom: 'string',
-  customTheme: 'string',
   fontScale: 'number',
   dateFormat: 'string',
   messageColumns: 'string',

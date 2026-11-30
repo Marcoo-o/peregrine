@@ -392,20 +392,14 @@
       "light": "Claro",
       "dark": "Escuro"
     },
-    "accentColor": "Cor de destaque",
-    "accentOption": {
-      "blue": "Azul",
-      "teal": "Azul-esverdeado",
-      "violet": "Violeta",
-      "amber": "Âmbar",
-      "rose": "Rosa",
-      "indigo": "Índigo",
-      "magenta": "Magenta",
-      "red": "Vermelho",
-      "lime": "Verde-limão",
-      "green": "Verde",
-      "cyan": "Ciano",
-      "slate": "Ardósia"
+    "style": "Mundo de cores",
+    "styleOption": {
+      "lagune": "Lagoa",
+      "tinte": "Tinta",
+      "beerenglut": "Brasa de bagas",
+      "abendhimmel": "Céu do entardecer",
+      "nebel": "Névoa",
+      "waldlicht": "Luz da floresta"
     },
     "density": "Densidade",
     "densityOption": {
@@ -443,7 +437,6 @@
     "syncIntervalHint": "A caixa de entrada é vigiada continuamente de qualquer forma. Esta opção vale para todas as outras pastas.",
     "pgpSignByDefault": "Assinar as mensagens enviadas por padrão",
     "pgpSignHint": "Uma assinatura prova que a mensagem é sua e não foi alterada no caminho. Não criptografa nada, o conteúdo continua legível para qualquer um.",
-    "accentCustom": "Escolher uma cor própria",
     "fontScale": "Tamanho do texto",
     "fontScaleHint": "Redimensiona toda a interface, não apenas o texto das mensagens.",
     "dateFormat": "Formato de data na lista",
@@ -466,8 +459,6 @@
     "columnsReset": "Restaurar os valores padrão",
     "moveUp": "Subir",
     "moveDown": "Descer",
-    "customTheme": "Cores próprias",
-    "customThemeHint": "Substitui cores específicas do tema escolhido. As que você não definir permanecem como o tema as define.",
     "themeToken": {
       "bg": "Fundo",
       "bgElevated": "Superfícies (listas, cartões)",

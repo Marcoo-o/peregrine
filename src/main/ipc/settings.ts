@@ -28,7 +28,7 @@ export function registerSettingsIpc(ipcMain: IpcMain, db: SqlDb): void {
       const settings = await updateAppSettings(db, patch)
       // Windows paints the title bar, not the renderer. Without this line it would keep the old
       // theme until the application restarts.
-      if (patch.theme !== undefined) applyWindowTheme(settings.theme)
+      if (patch.theme !== undefined || patch.style !== undefined) applyWindowTheme(settings.theme, settings.style)
       return settings
     }
   )

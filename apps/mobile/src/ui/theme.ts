@@ -1,5 +1,5 @@
 import { msg } from '../i18n'
-import { STYLE_PALETTES } from './stylePalettes'
+import { DEFAULT_STYLE, STYLE_PALETTES, STYLES, type Hero, type StyleColors, type StyleName } from '@waxy/core/colourWorlds'
 /**
  * The colours of the screens. They are the colour worlds worked out in the prototypes (`docs/design/prototypes`): each has a light and a dark
  * scheme, and its own head for the lists. The light values have to hold up as text on a light background, the dark ones on a near black one,
@@ -30,32 +30,8 @@ export interface Palette {
 
 export type SchemeName = 'light' | 'dark'
 
-/** The head of a list: colours laid over each other (a base running in a direction, and soft patches of colour on it), and what is drawn on it. */
-export interface Hero {
-  /** The direction of the base in degrees, as CSS counts them: 0 runs up, 90 to the right. */
-  angle: number
-  /** The colours of the base, from where it starts to where it ends. */
-  stops: string[]
-  /** Patches of colour on the base: where they are (in percent of the head), their colour and how far they reach (in percent). */
-  blobs: Array<{ x: number; y: number; color: string; size: number }>
-  /** The colour of the text and the pictures on it, which can be read on the base and on each patch. */
-  text: string
-  /** The colour of the round fields behind the buttons, which lets the head show through. */
-  chip: string
-}
-
-/** What a colour world sets for one scheme. */
-export interface StyleColors {
-  background: string
-  surface: string
-  text: string
-  muted: string
-  border: string
-  accent: string
-  onAccent: string
-  accentSoft: string
-  hero: Hero
-}
+export { DEFAULT_STYLE, STYLES }
+export type { Hero, StyleColors, StyleName }
 
 export interface Theme {
   scheme: SchemeName
@@ -63,11 +39,6 @@ export interface Theme {
   colors: Palette
   hero: Hero
 }
-
-/** The colour worlds to choose from. */
-export type StyleName = 'lagune' | 'tinte' | 'beerenglut' | 'abendhimmel' | 'nebel' | 'waldlicht'
-
-export const STYLES: readonly StyleName[] = ['lagune', 'tinte', 'beerenglut', 'abendhimmel', 'nebel', 'waldlicht']
 
 /** The names of the worlds as they are shown, which are looked up in the catalog of the language. */
 export const STYLE_LABELS: Record<StyleName, string> = {
@@ -78,9 +49,6 @@ export const STYLE_LABELS: Record<StyleName, string> = {
   nebel: msg('Nebel'),
   waldlicht: msg('Waldlicht')
 }
-
-/** The one a person starts with. */
-export const DEFAULT_STYLE: StyleName = 'lagune'
 
 /** `#rrggbb` with an opacity, which React Native reads as `#rrggbbaa`. */
 export function withAlpha(hex: string, opacity: number): string {

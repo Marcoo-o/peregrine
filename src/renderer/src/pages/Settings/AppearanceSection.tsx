@@ -1,26 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import type { AccentColor, DateFormat, Density, ThemeMode } from '@waxy/core/types'
+import type { DateFormat, Density, ThemeMode } from '@waxy/core/types'
+import { STYLES, STYLE_PALETTES } from '@waxy/core/colourWorlds'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import Segmented from '@renderer/components/Segmented'
 import ColumnSettings from './ColumnSettings'
-import ThemeEditor from './ThemeEditor'
 
 const themes: ThemeMode[] = ['system', 'light', 'dark']
-/** 'custom' is not in here: it gets the colour picker rather than a fixed swatch. */
-const accents: AccentColor[] = [
-  'blue',
-  'indigo',
-  'violet',
-  'magenta',
-  'rose',
-  'red',
-  'amber',
-  'lime',
-  'green',
-  'teal',
-  'cyan',
-  'slate'
-]
 const densities: Density[] = ['comfortable', 'cozy', 'compact']
 const dateFormats: DateFormat[] = ['relative', 'short', 'long', 'iso']
 
@@ -48,38 +33,24 @@ function AppearanceSection(): JSX.Element {
       </div>
 
       <div className="settings-field">
-        {t('settings.accentColor')}
-        <div className="accent-swatches">
-          {accents.map((accent) => (
+        {t('settings.style')}
+        <div className="world-grid" role="radiogroup" aria-label={t('settings.style')}>
+          {STYLES.map((style) => (
             <button
-              key={accent}
-              className={settings.accentColor === accent ? 'accent-swatch active' : 'accent-swatch'}
-              data-accent-preview={accent}
-              aria-label={t(`settings.accentOption.${accent}`)}
-              title={t(`settings.accentOption.${accent}`)}
-              onClick={() => void update({ accentColor: accent })}
-            />
+              key={style}
+              type="button"
+              role="radio"
+              aria-checked={settings.style === style}
+              className={settings.style === style ? 'world-tile active' : 'world-tile'}
+              onClick={() => void update({ style })}
+            >
+              <span
+                className="world-swatch"
+                style={{ background: STYLE_PALETTES[style].light.hero.stops[1] }}
+              />
+              {t(`settings.styleOption.${style}`)}
+            </button>
           ))}
-
-          {/* Picking a colour selects the custom accent in the same move - having to choose
-              a colour and then switch to it would be a step with no purpose. */}
-          <label
-            className={
-              settings.accentColor === 'custom'
-                ? 'accent-swatch accent-swatch-custom active'
-                : 'accent-swatch accent-swatch-custom'
-            }
-            style={{ background: settings.accentCustom }}
-            title={t('settings.accentCustom')}
-          >
-            <input
-              type="color"
-              value={settings.accentCustom}
-              onChange={(e) =>
-                void update({ accentColor: 'custom', accentCustom: e.target.value })
-              }
-            />
-          </label>
         </div>
       </div>
 
@@ -144,8 +115,6 @@ function AppearanceSection(): JSX.Element {
           <span className="settings-hint">{t('settings.subjectOnlyHint')}</span>
         </span>
       </label>
-
-      <ThemeEditor />
 
       <ColumnSettings />
     </section>

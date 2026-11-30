@@ -392,20 +392,14 @@
       "light": "Hell",
       "dark": "Dunkel"
     },
-    "accentColor": "Akzentfarbe",
-    "accentOption": {
-      "blue": "Blau",
-      "teal": "Petrol",
-      "violet": "Violett",
-      "amber": "Bernstein",
-      "rose": "Rosé",
-      "indigo": "Indigo",
-      "magenta": "Magenta",
-      "red": "Rot",
-      "lime": "Limette",
-      "green": "Grün",
-      "cyan": "Türkis",
-      "slate": "Schiefer"
+    "style": "Farbwelt",
+    "styleOption": {
+      "lagune": "Lagune",
+      "tinte": "Tinte",
+      "beerenglut": "Beerenglut",
+      "abendhimmel": "Abendhimmel",
+      "nebel": "Nebel",
+      "waldlicht": "Waldlicht"
     },
     "density": "Dichte",
     "densityOption": {
@@ -443,7 +437,6 @@
     "syncIntervalHint": "Der Posteingang wird ohnehin laufend überwacht. Diese Einstellung betrifft alle übrigen Ordner.",
     "pgpSignByDefault": "Ausgehende Nachrichten standardmäßig signieren",
     "pgpSignHint": "Eine Signatur belegt, dass die Nachricht von dir stammt und unterwegs nicht verändert wurde. Sie verschlüsselt nichts, der Inhalt bleibt für alle lesbar.",
-    "accentCustom": "Eigene Farbe wählen",
     "fontScale": "Schriftgröße",
     "fontScaleHint": "Skaliert die gesamte Oberfläche, nicht nur den Nachrichtentext.",
     "dateFormat": "Datumsformat in der Liste",
@@ -466,8 +459,6 @@
     "columnsReset": "Standard wiederherstellen",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
-    "customTheme": "Eigene Farben",
-    "customThemeHint": "Überschreibt einzelne Farben des gewählten Designs. Nicht gesetzte Farben bleiben wie im Design.",
     "themeToken": {
       "bg": "Hintergrund",
       "bgElevated": "Flächen (Listen, Karten)",

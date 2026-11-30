@@ -1,3 +1,4 @@
+import type { StyleName } from './colourWorlds'
 import type { AuthResults } from './authResults'
 import type { SpamAssessment } from './spamScore'
 import type { ImportableAccount } from './thunderbirdPrefs'
@@ -25,21 +26,6 @@ export interface AccountSummary {
 }
 
 export type ThemeMode = 'system' | 'light' | 'dark'
-export type AccentColor =
-  | 'blue'
-  | 'indigo'
-  | 'violet'
-  | 'magenta'
-  | 'rose'
-  | 'red'
-  | 'amber'
-  | 'lime'
-  | 'green'
-  | 'teal'
-  | 'cyan'
-  | 'slate'
-  /** Uses `accentCustom` instead of a preset. */
-  | 'custom'
 export type Density = 'comfortable' | 'cozy' | 'compact'
 /** How dates are written in the message list. */
 export type DateFormat = 'relative' | 'short' | 'long' | 'iso'
@@ -72,7 +58,8 @@ export interface AppVersionInfo {
 
 export interface AppSettings {
   theme: ThemeMode
-  accentColor: AccentColor
+  /** The colour world of the interface (`lagune`, `tinte`, ...): the colours of the page, the head of the lists and the accent. */
+  style: StyleName
   density: Density
   /** 'system' follows the OS/browser locale, otherwise an explicit i18n language code. */
   language: string
@@ -122,10 +109,6 @@ export interface AppSettings {
    */
   experimentalImapClient: boolean
 
-  /** User-defined surface and text colours as JSON; empty object means the built-in scheme. */
-  customTheme: string
-  /** Free accent colour as `#rrggbb`; only in effect while accentColor is 'custom'. */
-  accentCustom: string
   /** Scales every font size in the app. 1 is the default; 0.85 to 1.4 are offered. */
   fontScale: number
   dateFormat: DateFormat

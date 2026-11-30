@@ -1,19 +1,14 @@
 import { BrowserWindow, nativeTheme } from 'electron'
 import type { ThemeMode } from '@waxy/core/types'
+import { DEFAULT_STYLE, STYLES, windowColors, type StyleName } from '@waxy/core/colourWorlds'
 
 /**
- * The same values as `--bg` in the stylesheet.
+ * The colours of the window come from the colour world that is chosen, the same palettes the stylesheet is made from (`--bg`, `--bg-sunken` and `--text-muted`).
  *
- * Kept in two places because they are needed in two places that cannot reach each other. The
- * stylesheet belongs to the renderer, the window colour to the main process, and the main
- * process reads no CSS. When the two drift apart you see it immediately as a flash on open.
+ * They are needed in two places that cannot reach each other: the stylesheet belongs to the renderer, the window colour to the main process, and the main process reads no
+ * CSS. Both read the palettes of the core, so they cannot drift apart; when they do, you see it immediately as a flash on open.
  */
-const BACKGROUND = { light: '#f4f5f7', dark: '#1b1e23' } as const
-
-/** Matches `--bg-sunken`, the top bar the window buttons reach into. */
-const TITLEBAR = { light: '#eceef1', dark: '#16181c' } as const
-/** Matches `--text-muted`, so minimise, maximise and close fit the rest. */
-const SYMBOL = { light: '#5c6570', dark: '#9aa3ad' } as const
+let currentStyle: StyleName = DEFAULT_STYLE
 
 /** The height of the application's own top bar, so the buttons sit inside it, not above it. */
 const TITLEBAR_HEIGHT = 44
@@ -28,12 +23,8 @@ const TITLEBAR_HEIGHT = 44
  * Windows then paints the three buttons and nothing else, in the colours given here.
  */
 export function titleBarOverlay(): { color: string; symbolColor: string; height: number } {
-  const dark = nativeTheme.shouldUseDarkColors
-  return {
-    color: dark ? TITLEBAR.dark : TITLEBAR.light,
-    symbolColor: dark ? SYMBOL.dark : SYMBOL.light,
-    height: TITLEBAR_HEIGHT
-  }
+  const colors = windowColors(currentStyle, nativeTheme.shouldUseDarkColors)
+  return { color: colors.bar, symbolColor: colors.symbol, height: TITLEBAR_HEIGHT }
 }
 
 /**
@@ -44,7 +35,7 @@ export function titleBarOverlay(): { color: string; symbolColor: string; height:
  * start.
  */
 export function windowBackground(): string {
-  return nativeTheme.shouldUseDarkColors ? BACKGROUND.dark : BACKGROUND.light
+  return windowColors(currentStyle, nativeTheme.shouldUseDarkColors).background
 }
 
 /**
@@ -55,8 +46,10 @@ export function windowBackground(): string {
  * `ThemeMode` and `themeSource` know the same three values, "system" included, so the mapping
  * is literal.
  */
-export function applyWindowTheme(theme: ThemeMode): void {
+export function applyWindowTheme(theme: ThemeMode, style?: StyleName): void {
   nativeTheme.themeSource = theme
+  // A value that is not one of the worlds (stored by another version) is the one a person starts with.
+  if (style !== undefined) currentStyle = STYLES.includes(style) ? style : DEFAULT_STYLE
 
   // Windows that are already open, too. `backgroundColor` is set when a window is created and
   // otherwise stays on the shade of that moment. It shows when the window is resized, where

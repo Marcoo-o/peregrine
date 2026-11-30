@@ -1,10 +1,21 @@
+/* Bricolage Grotesque, the type of the colour worlds (SIL Open Font License, from Fontsource): the Latin letters, which hold the accents of the five languages. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('./assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Design tokens ----------
  * Light values live on :root. Dark values live in a single reusable block applied either
  * explicitly (data-theme="dark") or via the OS preference when the user picked "system".
- * Accent hues are a separate axis (data-accent) so they compose with either theme.
+ * The colours themselves are the colour world's (data-style, styles/worlds.css, made from the
+ * palettes that the phone uses as well): what is here is what shows before a world is set, and
+ * what a world does not set (the status colours, the shadows).
  */
 :root {
-  --font: -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font: 'Bricolage Grotesque', "Segoe UI", system-ui, sans-serif;
 
   --bg: #f4f5f7;
   --bg-elevated: #ffffff;
@@ -12,7 +23,7 @@
   --text: #1b1f24;
   --text-muted: #5c6570;
   --border: #dbdfe4;
-  --accent: var(--accent-light);
+  --accent: #0f7169;
   --accent-contrast: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --danger: #b23b3b;
@@ -20,7 +31,9 @@
   --success: #2a7a4f;
   --warning: #b0791f;
   --shadow: 0 1px 2px rgba(16, 20, 26, 0.06), 0 4px 12px rgba(16, 20, 26, 0.06);
-  --radius: 6px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
 
   /* Row/padding scale swapped by data-density. */
   --row-height: 34px;
@@ -65,66 +78,6 @@
   --list-font: 0.8rem;
 }
 
-/* Accent palette: one light + one dark variant per hue. The light value has to hold up as
-   text on a white background, the dark one on a near-black one - which is why they are not
-   simply the same hue at two brightnesses. */
-:root,
-:root[data-accent='blue'] {
-  --accent-light: #2f5d9f;
-  --accent-dark: #6d9eeb;
-}
-:root[data-accent='indigo'] {
-  --accent-light: #43499b;
-  --accent-dark: #8f95ee;
-}
-:root[data-accent='violet'] {
-  --accent-light: #6341b8;
-  --accent-dark: #a58cf0;
-}
-:root[data-accent='magenta'] {
-  --accent-light: #97379a;
-  --accent-dark: #dc8ade;
-}
-:root[data-accent='rose'] {
-  --accent-light: #b03a5b;
-  --accent-dark: #ef8ba8;
-}
-:root[data-accent='red'] {
-  --accent-light: #b03d33;
-  --accent-dark: #ef8f84;
-}
-:root[data-accent='amber'] {
-  --accent-light: #a2650c;
-  --accent-dark: #e2a94a;
-}
-:root[data-accent='lime'] {
-  --accent-light: #5c7a12;
-  --accent-dark: #a8cc55;
-}
-:root[data-accent='green'] {
-  --accent-light: #2a7a4f;
-  --accent-dark: #63c894;
-}
-:root[data-accent='teal'] {
-  --accent-light: #16736b;
-  --accent-dark: #4dc0b5;
-}
-:root[data-accent='cyan'] {
-  --accent-light: #0f6d87;
-  --accent-dark: #56bcd8;
-}
-:root[data-accent='slate'] {
-  --accent-light: #4a5765;
-  --accent-dark: #9aa8b8;
-}
-
-/* A freely picked colour cannot be split into a light and a dark variant ahead of time, so
-   the same value is used for both and mixed towards the background it sits on. */
-:root[data-accent='custom'] {
-  --accent-light: var(--accent-custom, #4f7cff);
-  --accent-dark: color-mix(in srgb, var(--accent-custom, #4f7cff) 75%, #ffffff);
-}
-
 /* Shared dark palette, kept in one place and applied by both selectors below. */
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'],
@@ -135,8 +88,8 @@
     --text: #e7e9ec;
     --text-muted: #9aa3ad;
     --border: #343a42;
-    --accent: var(--accent-dark);
-    --accent-contrast: #0f1216;
+    --accent: #5fd4c4;
+    --accent-contrast: #101010;
     --danger: #e08080;
     --danger-soft: #3a2323;
     --success: #7ec89a;
@@ -153,8 +106,8 @@
   --text: #e7e9ec;
   --text-muted: #9aa3ad;
   --border: #343a42;
-  --accent: var(--accent-dark);
-  --accent-contrast: #0f1216;
+  --accent: #5fd4c4;
+  --accent-contrast: #101010;
   --danger: #e08080;
   --danger-soft: #3a2323;
   --success: #7ec89a;
@@ -2116,62 +2069,32 @@ legend {
   border-color: var(--text);
 }
 
-/* Swatches show the light-theme value of each hue; the dark variant is derived from it. */
-.accent-swatch[data-accent-preview='blue'] {
-  background: #2f5d9f;
-}
-.accent-swatch[data-accent-preview='indigo'] {
-  background: #43499b;
-}
-.accent-swatch[data-accent-preview='violet'] {
-  background: #6341b8;
-}
-.accent-swatch[data-accent-preview='magenta'] {
-  background: #97379a;
-}
-.accent-swatch[data-accent-preview='rose'] {
-  background: #b03a5b;
-}
-.accent-swatch[data-accent-preview='red'] {
-  background: #b03d33;
-}
-.accent-swatch[data-accent-preview='amber'] {
-  background: #a2650c;
-}
-.accent-swatch[data-accent-preview='lime'] {
-  background: #5c7a12;
-}
-.accent-swatch[data-accent-preview='green'] {
-  background: #2a7a4f;
-}
-.accent-swatch[data-accent-preview='teal'] {
-  background: #16736b;
-}
-.accent-swatch[data-accent-preview='cyan'] {
-  background: #0f6d87;
-}
-.accent-swatch[data-accent-preview='slate'] {
-  background: #4a5765;
+/* The colour worlds of the settings: tiles with a patch of the world's colour over the name. */
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 26rem;
 }
 
-/* The picker is the swatch: the native colour input is hidden behind it so the row of
-   circles stays one uninterrupted row. */
-.accent-swatch-custom {
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  display: inline-block;
+.world-tile {
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.65rem 0.4rem;
+  border-radius: var(--radius-lg);
 }
 
-.accent-swatch-custom input[type='color'] {
-  position: absolute;
-  inset: -20%;
-  width: 140%;
-  height: 140%;
-  padding: 0;
-  border: none;
-  opacity: 0;
-  cursor: pointer;
+.world-tile.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.world-swatch {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.5rem;
 }
 
 /* ---------- Context menu ---------- */

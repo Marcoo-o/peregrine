@@ -144,7 +144,8 @@ app.whenReady().then(async () => {
 
   // Before the first window, because `windowBackground()` reads from this which shade to
   // paint before there is any content. Setting it afterwards would come too late.
-  applyWindowTheme((await getAppSettings(db)).theme)
+  const startSettings = await getAppSettings(db)
+  applyWindowTheme(startSettings.theme, startSettings.style)
 
   mainWindow = createWindow()
   // Read at click time rather than captured: the language can change while the app runs.

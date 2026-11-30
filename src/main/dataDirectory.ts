@@ -17,8 +17,18 @@ export function existingDataDirectory(appData: string, exists: (path: string) =>
   return exists(legacy) ? legacy : null
 }
 
-/** Has to run before anything asks where the data is, which is before the application is ready. */
+/**
+ * Has to run before anything asks where the data is, which is before the application is ready.
+ *
+ * `WAXY_USER_DATA` names a folder to use instead of both: for trying the application with a profile of its own (a screenshot, a demo, a test), without touching the one
+ * that holds somebody's mail.
+ */
 export function keepExistingDataDirectory(): void {
+  const own = process.env['WAXY_USER_DATA']
+  if (own) {
+    app.setPath('userData', own)
+    return
+  }
   const legacy = existingDataDirectory(app.getPath('appData'))
   if (legacy) app.setPath('userData', legacy)
 }

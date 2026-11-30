@@ -392,20 +392,14 @@
       "light": "Clair",
       "dark": "Sombre"
     },
-    "accentColor": "Couleur d'accentuation",
-    "accentOption": {
-      "blue": "Bleu",
-      "teal": "Bleu-vert",
-      "violet": "Violet",
-      "amber": "Ambre",
-      "rose": "Rose",
-      "indigo": "Indigo",
-      "magenta": "Magenta",
-      "red": "Rouge",
-      "lime": "Vert clair",
-      "green": "Vert",
-      "cyan": "Cyan",
-      "slate": "Ardoise"
+    "style": "Univers de couleurs",
+    "styleOption": {
+      "lagune": "Lagune",
+      "tinte": "Encre",
+      "beerenglut": "Braise de baies",
+      "abendhimmel": "Ciel du soir",
+      "nebel": "Brume",
+      "waldlicht": "Lumière de la forêt"
     },
     "density": "Densité",
     "densityOption": {
@@ -443,7 +437,6 @@
     "syncIntervalHint": "La boîte de réception est surveillée en continu de toute façon. Ce réglage concerne tous les autres dossiers.",
     "pgpSignByDefault": "Signer les messages sortants par défaut",
     "pgpSignHint": "Une signature prouve que le message vient de vous et n'a pas été modifié en chemin. Elle ne chiffre rien, le contenu reste lisible par tous.",
-    "accentCustom": "Choisir sa propre couleur",
     "fontScale": "Taille du texte",
     "fontScaleHint": "Met à l'échelle toute l'interface, pas seulement le texte des messages.",
     "dateFormat": "Format de date dans la liste",
@@ -466,8 +459,6 @@
     "columnsReset": "Rétablir les valeurs par défaut",
     "moveUp": "Monter",
     "moveDown": "Descendre",
-    "customTheme": "Couleurs personnelles",
-    "customThemeHint": "Remplace certaines couleurs du thème choisi. Celles que vous ne définissez pas restent telles que le thème les définit.",
     "themeToken": {
       "bg": "Arrière-plan",
       "bgElevated": "Surfaces (listes, cartes)",
