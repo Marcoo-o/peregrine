@@ -266,7 +266,11 @@
       "h2": "Überschrift 2",
       "h3": "Überschrift 3"
     },
-    "sendLater": "Später senden …"
+    "sendLater": "Später senden …",
+    "minimize": "Ablegen",
+    "restore": "Wieder öffnen",
+    "larger": "Größer",
+    "smaller": "Kleiner"
   },
   "settings": {
     "title": "Einstellungen",

@@ -52,6 +52,7 @@ import SnoozeDialog from '@renderer/components/SnoozeDialog'
 import DailyList from '@renderer/components/DailyList'
 import Splitter from '@renderer/components/Splitter'
 import { type ComposeInitialValues } from '@renderer/components/ComposeEditor'
+import type { ComposeSeed } from '@waxy/core/types'
 import { folderLabel } from '@renderer/util/folderLabel'
 import { useElementSize } from '@renderer/hooks/useElementSize'
 import { useTagsStore } from '@renderer/state/tagsStore'
@@ -59,6 +60,7 @@ import { usePendingStore } from '@renderer/state/pendingStore'
 import { useTasksStore } from '@renderer/state/tasksStore'
 import CommandPalette, { type Command } from '@renderer/components/CommandPalette'
 import Seal from '@renderer/components/Seal'
+import DockedCompose from '@renderer/components/DockedCompose'
 import {
   matchesShortcut,
   parseShortcuts,
@@ -885,10 +887,19 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     }
   }
 
+  // The writing windows that are open, in the application: the last is the one in full, the others are put down to their heads.
+  const [composes, setComposes] = useState<Array<{ id: string; seed: ComposeSeed; minimized: boolean }>>([])
+
   function openCompose(seed: ComposeInitialValues, forAccountId?: string): void {
-    void window.waxy.compose
-      .openWindow({ accountId: forAccountId ?? readerAccountId ?? accounts[0]?.id ?? '', ...seed })
-      .catch((err) => toastError(err, t('compose.openFailed')))
+    const accountId = forAccountId ?? readerAccountId ?? accounts[0]?.id ?? ''
+    if (!accountId) {
+      toastError(new Error(t('settings.noAccounts')), t('compose.openFailed'))
+      return
+    }
+    setComposes((current) => [
+      ...current.map((compose) => ({ ...compose, minimized: true })),
+      { id: crypto.randomUUID(), seed: { accountId, ...seed }, minimized: false }
+    ])
   }
 
   function composeReply(kind: 'reply' | 'replyAll' | 'forward'): void {
@@ -1620,6 +1631,29 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         </main>
         )}
       </div>
+
+      {composes.map((compose) => (
+        <DockedCompose
+          key={compose.id}
+          seed={compose.seed}
+          accounts={accounts}
+          minimized={compose.minimized}
+          slot={composes.filter((other) => other.minimized).findIndex((other) => other.id === compose.id)}
+          onMinimize={(minimized) =>
+            setComposes((current) =>
+              current.map((other) =>
+                other.id === compose.id
+                  ? { ...other, minimized }
+                  : // Only one is in full: opening one puts the others down.
+                    minimized
+                    ? other
+                    : { ...other, minimized: true }
+              )
+            )
+          }
+          onClose={() => setComposes((current) => current.filter((other) => other.id !== compose.id))}
+        />
+      ))}
 
       <ContextMenu state={contextMenu} onClose={() => setContextMenu(null)} />
 

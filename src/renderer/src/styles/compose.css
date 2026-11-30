@@ -1,0 +1,178 @@
+/*
+ * The writing window in the application, as the prototype draws it (docs/design/prototypes/desktop.html): a panel with the colour world's head, at the right on the
+ * floor of the window at first, which can be moved by its head, drawn larger or smaller by its edges, enlarged to the window and put down to its head.
+ */
+
+.docked-compose {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 -10px 40px -12px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  animation: dock-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes dock-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.docked-compose.minimized {
+  height: 46px;
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  cursor: pointer;
+}
+
+.dock-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 10px 12px 10px 16px;
+  background: var(--hero);
+  color: var(--hero-text);
+  cursor: move;
+  user-select: none;
+}
+
+.docked-compose.minimized .dock-head {
+  cursor: pointer;
+}
+
+.dock-head b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  letter-spacing: -0.1px;
+}
+
+.chipbtn.small {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.dock-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dock-body[hidden] {
+  display: none;
+}
+
+.dock-body .compose-editor {
+  margin: 0;
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  background: transparent;
+}
+
+/* The edges that draw it larger or smaller: strips along the sides and squares at the corners, over the border. */
+.dock-edge {
+  position: absolute;
+  z-index: 2;
+}
+
+.dock-edge-n,
+.dock-edge-s {
+  left: 14px;
+  right: 14px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.dock-edge-e,
+.dock-edge-w {
+  top: 14px;
+  bottom: 14px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.dock-edge-n {
+  top: 0;
+}
+
+.dock-edge-s {
+  bottom: 0;
+}
+
+.dock-edge-e {
+  right: 0;
+}
+
+.dock-edge-w {
+  left: 0;
+}
+
+.dock-edge-ne,
+.dock-edge-nw,
+.dock-edge-se,
+.dock-edge-sw {
+  width: 14px;
+  height: 14px;
+}
+
+.dock-edge-ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.dock-edge-sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.dock-edge-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.dock-edge-se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
+.docked-compose.maximized {
+  border-radius: 22px;
+}
+
+/* The buttons to send stay at the foot of the panel while the rest is scrolled, as the foot of the prototype's window does. */
+.dock-body .compose-actions {
+  position: sticky;
+  bottom: -0.9rem;
+  margin: 0 -1.1rem -0.9rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+  z-index: 1;
+}

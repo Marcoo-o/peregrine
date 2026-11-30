@@ -28,6 +28,8 @@ interface ComposeEditorProps {
   onSent: (pendingId?: string) => void
   onCancel: () => void
   onAccountChange?: (accountId: string) => void
+  /** The subject as it is typed, for the head of a window that shows it. */
+  onSubjectChange?: (subject: string) => void
 }
 
 const AUTOSAVE_DELAY_MS = 4000
@@ -66,7 +68,8 @@ function ComposeEditor({
   initialValues,
   onSent,
   onCancel,
-  onAccountChange
+  onAccountChange,
+  onSubjectChange
 }: ComposeEditorProps): JSX.Element {
   const { t } = useTranslation()
   const account = accounts.find((a) => a.id === accountId)
@@ -77,6 +80,7 @@ function ComposeEditor({
   const [bcc, setBcc] = useState(initialValues?.bcc ?? '')
   const [showCc, setShowCc] = useState(Boolean(initialValues?.cc || initialValues?.bcc))
   const [subject, setSubject] = useState(initialValues?.subject ?? '')
+  useEffect(() => onSubjectChange?.(subject), [subject])
   const [body, setBody] = useState(() => {
     if (initialValues?.htmlBody) return initialValues.htmlBody
     const quoted = initialValues?.textBody

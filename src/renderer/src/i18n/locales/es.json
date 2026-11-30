@@ -266,7 +266,11 @@
       "h2": "Título 2",
       "h3": "Título 3"
     },
-    "sendLater": "Enviar más tarde…"
+    "sendLater": "Enviar más tarde…",
+    "minimize": "Minimizar",
+    "restore": "Abrir de nuevo",
+    "larger": "Más grande",
+    "smaller": "Más pequeño"
   },
   "settings": {
     "title": "Configuración",
