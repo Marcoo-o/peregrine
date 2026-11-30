@@ -20,8 +20,8 @@ const { app, BrowserWindow } = require('electron')
 
 const ICON = path.join(__dirname, '..', 'apps', 'mobile', 'android', 'icon')
 const RES = path.join(__dirname, '..', 'apps', 'mobile', 'android', 'app', 'src', 'main', 'res')
-/** The gradient of resources/icon.svg, from the top down. */
-const GRADIENT = ['#ffefe0', '#ffc6a4']
+/** The icon has no background of its own: it is the pink seal and nothing else, with nothing behind it (it was the apricot gradient of resources/icon.svg, `['#ffefe0', '#ffc6a4']`). */
+const GRADIENT = null
 /** The edge of the picture of a legacy icon, by density. */
 const DENSITIES = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 }
 /** An adaptive icon is 108 units; what any launcher shows of it is the middle 72, and the safe zone is the middle 66. */
@@ -84,8 +84,8 @@ ${lines.join('\n')}
 `
 }
 
-const backgroundVector = `<?xml version="1.0" encoding="utf-8"?>
-<!-- The background of the launcher icon: the apricot gradient of the desktop's icon. ${NOTICE} -->
+const gradientVector = (colors) => `<?xml version="1.0" encoding="utf-8"?>
+<!-- The background of the launcher icon, as a gradient. ${NOTICE} -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -100,13 +100,27 @@ const backgroundVector = `<?xml version="1.0" encoding="utf-8"?>
                 android:startY="0"
                 android:endX="54"
                 android:endY="108">
-                <item android:color="${argb(GRADIENT[0])}" android:offset="0" />
-                <item android:color="${argb(GRADIENT[1])}" android:offset="1" />
+                <item android:color="${argb(colors[0])}" android:offset="0" />
+                <item android:color="${argb(colors[1])}" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
 </vector>
 `
+
+/** Nothing: a layer that has to be there and shows nothing, so that the seal is all there is of the icon. */
+const emptyBackground = `<?xml version="1.0" encoding="utf-8"?>
+<!-- The background of the launcher icon: none, so that the pink seal is all of it. ${NOTICE} -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#00000000" />
+</vector>
+`
+
+const backgroundVector = GRADIENT ? gradientVector(GRADIENT) : emptyBackground
 
 const adaptiveIcon = `<?xml version="1.0" encoding="utf-8"?>
 <!-- ${NOTICE} -->
@@ -126,10 +140,10 @@ function picture(foregroundInner, shape, size) {
       : `<rect x="${from}" y="${from}" width="${edge}" height="${edge}" rx="${edge * 0.18}"/>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${from} ${from} ${edge} ${edge}" width="${size}" height="${size}">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GRADIENT[0]}"/><stop offset="1" stop-color="${GRADIENT[1]}"/></linearGradient>
+    ${GRADIENT ? `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GRADIENT[0]}"/><stop offset="1" stop-color="${GRADIENT[1]}"/></linearGradient>` : ''}
     <clipPath id="c">${clip}</clipPath>
   </defs>
-  <g clip-path="url(#c)"><rect width="108" height="108" fill="url(#g)"/>${foregroundInner}</g>
+  <g${GRADIENT ? ' clip-path="url(#c)"' : ''}>${GRADIENT ? '<rect width="108" height="108" fill="url(#g)"/>' : ''}${foregroundInner}</g>
 </svg>`
 }
 

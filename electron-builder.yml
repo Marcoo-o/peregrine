@@ -79,6 +79,23 @@ linux:
     A desktop email client for people who keep more than one mailbox. Unified folders across
     accounts, encrypted profiles, OpenPGP, an offline queue and full text search.
 
+mac:
+  icon: resources/icon.png
+  category: public.app-category.productivity
+  # Not signed and not notarised: that needs an Apple developer account and a signing identity,
+  # which do not exist yet. Without them macOS refuses to open the application on a double-click
+  # and says it cannot be checked; it is opened once with a right click and "Open" (or with
+  # `xattr -cr /Applications/Waxy.app`). `identity: null` says so, and keeps electron-builder
+  # from looking for a certificate that is not there.
+  identity: null
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+
+dmg:
+  title: ${productName} ${version}
+
 deb:
   # libsecret is what Electron's safeStorage uses on Linux to encrypt stored passwords. Without
   # it the credential store has nowhere safe to put anything.

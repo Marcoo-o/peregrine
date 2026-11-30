@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waxy Desktop: Prototyp</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  // The colour world and the scheme can be chosen in the address: desktop.html?style=k-beerenglut#dark
+  document.documentElement.dataset.style = new URLSearchParams(location.search).get('style') || 'k-lagune'
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: 'F-Bricolage', system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  input, textarea { font: inherit; color: inherit; }
+  svg { display: block; flex: none; }
+  :focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: 8px; }
+  .sunken { background: color-mix(in srgb, var(--bg) 90%, #000); }
+
+  /* ---- the frame ---- */
+  .app { display: grid; grid-template-columns: 248px 408px minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr); height: 100vh; }
+  .titlebar { grid-column: 1 / -1; display: grid; grid-template-columns: 248px 1fr 248px; align-items: center; border-bottom: 1px solid var(--line); background: var(--surface); -webkit-app-region: drag; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 16px; font-weight: 800; font-size: 15px; letter-spacing: -.2px; }
+  .seal { width: 24px; height: 24px; }
+  .cmdbar { justify-self: center; width: min(520px, 90%); height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); -webkit-app-region: no-drag; }
+  .cmdbar kbd, .kbd { margin-left: auto; font: 600 11px/1 'F-Bricolage'; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+  .wincontrols { justify-self: end; display: flex; height: 100%; }
+  .wincontrols button { width: 46px; display: grid; place-items: center; color: var(--muted); }
+  .wincontrols button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .wincontrols button:last-child:hover { background: #c0392b; color: #fff; }
+
+  /* ---- the sidebar ---- */
+  .side { display: flex; flex-direction: column; border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 10px; gap: 2px; }
+  .write { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; margin: 0 6px 12px; border-radius: var(--r-btn, 14px); background: var(--accent); color: var(--on-accent); font-weight: 800; box-shadow: 0 6px 16px -8px var(--accent); transition: transform .12s, filter .12s; }
+  .write:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .write .kbd { background: color-mix(in srgb, var(--on-accent) 18%, transparent); border-color: transparent; color: var(--on-accent); }
+  .label { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); padding: 14px 12px 6px; }
+  .scope { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: 12px; text-align: left; width: 100%; }
+  .scope:hover, .nav:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .scope.on, .nav.on { background: var(--accent-soft); color: var(--accent-text); }
+  .scope.on .nm, .nav.on .nm { font-weight: 800; }
+  .tile { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; }
+  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .count { font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+  .nav { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 4px 12px; border-radius: 12px; width: 100%; text-align: left; transition: background .12s; }
+  .nav svg { color: var(--muted); }
+  .nav.on svg { color: var(--accent-text); }
+  .dot { width: 10px; height: 10px; border-radius: 4px; flex: none; }
+  .grow { flex: 1; }
+  .sidefoot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+
+  /* ---- the list ---- */
+  .listpane { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-width: 0; background: var(--bg); }
+  .hero { position: relative; background: var(--hero); color: var(--hero-text); padding: 16px 16px 26px; flex: none; }
+  .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--bg); border-radius: 22px 22px 0 0; }
+  .hero h1 { margin: 0; font-family: 'F-Bricolage'; font-weight: var(--hw, 800); letter-spacing: var(--hls, -.5px); font-size: 26px; line-height: 1.1; }
+  .hero p { margin: 3px 0 0; opacity: .85; font-size: 13px; }
+  .herorow { display: flex; align-items: center; gap: 8px; }
+  .chipbtn { width: 36px; height: 36px; border-radius: var(--r-av, 14px); background: var(--hero-chip); display: grid; place-items: center; color: var(--hero-text); transition: background .12s; }
+  .chipbtn:hover { background: color-mix(in srgb, var(--hero-text) 26%, transparent); }
+  .searchrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .field { flex: 1; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; background: var(--surface); color: var(--text); border-radius: var(--r-field, 16px); }
+  .field svg { color: var(--muted); }
+  .field input { flex: 1; border: 0; outline: 0; background: transparent; min-width: 0; }
+  .field:focus-within { outline: 2px solid color-mix(in srgb, var(--hero-text) 70%, transparent); }
+  .filters { display: flex; gap: 6px; margin-top: 8px; }
+  .filters button { flex: 1; height: 32px; border-radius: var(--r-ctl, 12px); border: 1.5px solid color-mix(in srgb, var(--hero-text) 40%, transparent); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; transition: background .12s; }
+  .filters button:hover { background: color-mix(in srgb, var(--hero-text) 12%, transparent); }
+  .filters button.on { border-color: var(--hero-text); background: color-mix(in srgb, var(--hero-text) 16%, transparent); font-weight: 800; }
+  .listbar { display: flex; align-items: center; gap: 8px; padding: 0 16px 6px; color: var(--muted); font-size: 12.5px; flex: none; }
+  .sortbtn { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; font-weight: 600; color: var(--text); }
+  .sortbtn:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+  .scroll { overflow-y: auto; flex: 1; min-height: 0; padding-bottom: 20px; }
+  .grp { display: flex; align-items: center; gap: 6px; width: 100%; padding: 12px 16px 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+  .grp svg { transition: transform .18s; }
+  .grp.folded svg { transform: rotate(-90deg); }
+  .grp .gn { margin-left: auto; font-weight: 600; }
+  .row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: var(--rowpad, 10px) 16px; margin: 0 6px; border-radius: 16px; cursor: pointer; transition: background .12s; animation: rise .22s both; }
+  .row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+  .row.cur { background: var(--accent-soft); }
+  .row.sel { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .av { width: 40px; height: 40px; border-radius: var(--r-av, 14px); overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; position: relative; }
+  .av svg { width: 100%; height: 100%; }
+  .av .tick { position: absolute; inset: 0; display: none; place-items: center; background: var(--accent); color: var(--on-accent); }
+  .row.sel .av .tick { display: grid; }
+  .t1 { display: flex; align-items: baseline; gap: 8px; }
+  .t1 b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .row.unread .t1 b, .row.unread .t2 { font-weight: 800; }
+  .meta { font-size: 12px; color: var(--muted); flex: none; }
+  .row.unread .meta { color: var(--accent-text); font-weight: 700; }
+  .t2 { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t2 span { overflow: hidden; text-overflow: ellipsis; }
+  .t2 svg { color: var(--muted); }
+  .t3 { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .ud { position: absolute; right: 12px; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: -4px; }
+  .row.unread .meta { margin-right: 14px; }
+  .hover { position: absolute; right: 10px; top: 8px; display: none; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface); box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .35); border: 1px solid var(--line); }
+  .row:hover .hover { display: flex; }
+  .row:hover .meta, .row:hover .ud { visibility: hidden; }
+  .hover button { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
+  .hover button:hover { background: var(--accent-soft); color: var(--accent-text); }
+  .empty { text-align: center; padding: 56px 24px; color: var(--muted); }
+  .empty .big { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; }
+  .empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---- the reading pane ---- */
+  .reader { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+  .toolbar { display: flex; align-items: center; gap: 2px; padding: 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
+  .tb { height: 34px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; gap: 7px; color: var(--text); font-weight: 600; font-size: 13px; transition: background .12s; }
+  .tb:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+  .tb.pri { background: var(--accent); color: var(--on-accent); }
+  .tb.pri:hover { filter: brightness(1.07); background: var(--accent); }
+  .tb.ico { width: 34px; padding: 0; justify-content: center; color: var(--muted); }
+  .tb.ico:hover { color: var(--accent-text); background: var(--accent-soft); }
+  .tb.on { color: var(--accent-text); }
+  .sep { width: 1px; height: 20px; background: var(--line); margin: 0 6px; }
+  .readscroll { flex: 1; overflow-y: auto; min-height: 0; }
+  .msg { max-width: 780px; margin: 0 auto; padding: 28px 36px 24px; animation: rise .24s both; }
+  .msg h2 { margin: 0 0 18px; font-family: 'F-Bricolage'; font-weight: var(--hw, 800); letter-spacing: var(--hls, -.5px); font-size: 28px; line-height: 1.15; }
+  .who { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .who .av { width: 46px; height: 46px; }
+  .who .nmx { flex: 1; min-width: 0; }
+  .who b { font-size: 15px; }
+  .who small { display: block; color: var(--muted); }
+  .when { color: var(--muted); font-size: 12.5px; text-align: right; }
+  .to { color: var(--muted); font-size: 12.5px; margin: 4px 0 14px 60px; }
+  .tags { display: flex; gap: 6px; margin: 0 0 14px 60px; flex-wrap: wrap; }
+  .tg { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: var(--r-tag, 8px); background: var(--accent-soft); color: var(--accent-text); }
+  .body p { margin: 0 0 14px; line-height: 1.6; font-size: 15px; max-width: 64ch; }
+  .attach { margin: 20px 0 0; border: 1px solid var(--line); border-radius: var(--r-field, 16px); overflow: hidden; }
+  .attach .at { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); }
+  .attach .at:first-child { border-top: 0; }
+  .attach .tl { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; }
+  .attach small { display: block; color: var(--muted); }
+  .quick { margin: 24px 0 0; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: var(--r-field, 16px); background: var(--bg); }
+  .quick input { flex: 1; border: 0; outline: 0; background: transparent; padding: 6px 0; }
+  .quick:focus-within { border-color: var(--accent); }
+  .sendbtn { height: 34px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; gap: 7px; font-weight: 800; }
+  .nothing { margin: auto; text-align: center; color: var(--muted); padding: 40px; }
+  .nothing .big { width: 96px; height: 96px; margin: 0 auto 16px; }
+
+  /* ---- the writing window ---- */
+  .compose { position: fixed; right: 24px; bottom: 0; width: 560px; max-height: 76vh; display: none; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px -12px rgba(0, 0, 0, .35); z-index: 20; overflow: hidden; }
+  .compose.on { display: flex; animation: up .24s cubic-bezier(.2, .8, .2, 1) both; }
+  .compose.min { max-height: 54px; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .chead { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; background: var(--hero); color: var(--hero-text); }
+  .chead b { flex: 1; font-size: 15px; letter-spacing: -.1px; }
+  .chead .chipbtn { width: 30px; height: 30px; border-radius: 10px; }
+  .cline { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .cline label { width: 56px; color: var(--muted); font-weight: 600; font-size: 13px; }
+  .cline input { flex: 1; border: 0; outline: 0; background: transparent; padding: 10px 0; }
+  .cline .more { color: var(--accent-text); font-weight: 700; font-size: 12.5px; }
+  .cbody { flex: 1; min-height: 190px; border: 0; outline: 0; resize: none; padding: 14px 16px; background: transparent; line-height: 1.55; }
+  .cfoot { display: flex; align-items: center; gap: 2px; padding: 8px 10px; border-top: 1px solid var(--line); }
+  .cfoot .tb.ico { color: var(--muted); }
+  .compose.min .cline, .compose.min .cbody, .compose.min .cfoot { display: none; }
+
+  /* ---- the palette of commands ---- */
+  .veil { position: fixed; inset: 0; background: rgba(8, 12, 16, .45); display: none; z-index: 40; align-items: flex-start; justify-content: center; padding-top: 12vh; backdrop-filter: blur(2px); }
+  .veil.on { display: flex; animation: fade .15s both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .pal { width: min(620px, 92vw); background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); overflow: hidden; animation: rise .2s both; }
+  .pal .field { height: 52px; border-radius: 0; background: transparent; border-bottom: 1px solid var(--line); padding: 0 18px; font-size: 16px; }
+  .pal ul { list-style: none; margin: 0; padding: 8px; max-height: 50vh; overflow-y: auto; }
+  .pal li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
+  .pal li.on { background: var(--accent-soft); color: var(--accent-text); }
+  .pal li small { color: var(--muted); margin-left: auto; }
+  .pal .hint { padding: 8px 18px 12px; color: var(--muted); font-size: 12px; }
+  .sheetbox { width: min(520px, 92vw); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sheet, 24px); padding: 22px 24px; animation: rise .2s both; }
+  .sheetbox h3 { margin: 0 0 12px; font-size: 20px; letter-spacing: -.2px; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; align-items: center; }
+  .keys span { color: var(--muted); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+  .world { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+  .world.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 800; }
+  .world i { width: 22px; height: 22px; border-radius: 8px; }
+  .seg { display: flex; padding: 3px; gap: 2px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 85%, #000); margin: 6px 0 14px; }
+  .seg button { flex: 1; height: 34px; border-radius: 11px; font-weight: 600; }
+  .seg button.on { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent); font-weight: 800; }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 14px 10px 18px; border-radius: 14px; display: flex; gap: 14px; align-items: center; opacity: 0; pointer-events: none; transition: .22s; z-index: 50; }
+  .toast.on { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+  .toast button { color: var(--toast-accent, var(--accent)); font-weight: 800; }
+  .protohint { position: fixed; right: 152px; top: 8px; z-index: 30; display: flex; gap: 6px; }
+  .protohint button { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; height: 30px; padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--muted); box-shadow: 0 4px 14px -8px rgba(0, 0, 0, .3); }
+  .protohint button:hover { color: var(--accent-text); border-color: var(--accent); }
+  @media (max-width: 1180px) { .app { grid-template-columns: 220px 340px minmax(0, 1fr); } .titlebar { grid-template-columns: 220px 1fr 140px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ---- the logo, the writing button, the writing window that is moved and resized ---- */
+  .app { grid-template-rows: 56px minmax(0, 1fr); }
+  .brand { gap: 12px; font-size: 19px; }
+  .seal { width: 36px; height: 36px; }
+  .write { justify-content: flex-start; padding: 0 14px 0 16px; gap: 10px; height: 44px; margin: 0 4px 14px; }
+  .write .kbd { margin-left: auto; }
+  .compose { cursor: default; }
+  .chead { cursor: grab; user-select: none; touch-action: none; }
+  .chead:active { cursor: grabbing; }
+  .compose.min { height: auto; max-height: 54px !important; }
+  .rz { position: absolute; z-index: 4; touch-action: none; }
+  .rz[data-rz="n"] { top: 0; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
+  .rz[data-rz="s"] { bottom: 0; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
+  .rz[data-rz="w"] { left: 0; top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
+  .rz[data-rz="e"] { right: 0; top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
+  .rz[data-rz="nw"] { left: 0; top: 0; width: 16px; height: 16px; cursor: nwse-resize; }
+  .rz[data-rz="ne"] { right: 0; top: 0; width: 16px; height: 16px; cursor: nesw-resize; }
+  .rz[data-rz="sw"] { left: 0; bottom: 0; width: 16px; height: 16px; cursor: nesw-resize; }
+  .rz[data-rz="se"] { right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; }
+  .compose.min .rz { display: none; }
+  .compose .cbody { min-height: 0; }
+
+  /* ---- the settings: a page in place of the list and the reading pane ---- */
+  .app.setmode { grid-template-columns: 248px minmax(0, 1fr); }
+  .app.setmode .listpane { display: none; }
+  .back { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; margin: 0 4px 6px; border-radius: 12px; font-weight: 700; color: var(--accent-text); }
+  .back:hover { background: var(--accent-soft); }
+  .setpage { overflow-y: auto; flex: 1; min-height: 0; background: var(--bg); }
+  .page { max-width: 820px; margin: 0 auto; padding: 34px 44px 60px; animation: rise .22s both; }
+  .page h1 { margin: 0 0 4px; font-family: 'F-Bricolage'; font-weight: var(--hw, 800); letter-spacing: var(--hls, -.5px); font-size: 30px; }
+  .page .lead { color: var(--muted); margin: 0 0 22px; max-width: 62ch; line-height: 1.5; }
+  .page h2 { margin: 26px 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-field, 16px); overflow: hidden; }
+  .card + .card { margin-top: 10px; }
+  .line { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px; border-top: 1px solid var(--line); }
+  .line:first-child { border-top: 0; }
+  .line .tx { flex: 1; min-width: 0; }
+  .line .tx b { font-weight: 600; }
+  .line small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+  .line .val { color: var(--muted); font-size: 13px; }
+  .line.pick { cursor: pointer; }
+  .line.pick:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+  .line.pick.on b { color: var(--accent-text); font-weight: 800; }
+  .tickcol { width: 22px; display: grid; place-items: center; color: var(--accent-text); }
+  .switch { width: 42px; height: 24px; border-radius: 999px; background: color-mix(in srgb, var(--text) 22%, transparent); position: relative; flex: none; transition: background .15s; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(18px); }
+  .btn { height: 36px; padding: 0 14px; border-radius: var(--r-btn, 14px); border: 1px solid var(--line); background: var(--surface); font-weight: 700; display: inline-flex; align-items: center; gap: 7px; transition: background .12s; }
+  .btn:hover { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+  .btn.pri { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .btn.pri:hover { filter: brightness(1.07); background: var(--accent); color: var(--on-accent); }
+  .btn.danger { color: #c0392b; }
+  .btn.danger:hover { background: color-mix(in srgb, #c0392b 12%, transparent); border-color: #c0392b; color: #c0392b; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .head2 { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .head2 .grow { flex: 1; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+  .badge.ok::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2a9d6b; }
+  .badge.warn::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #d98a1f; }
+  .acc { padding: 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; }
+  .acc .tile { width: 44px; height: 44px; border-radius: 14px; font-size: 18px; grid-row: span 2; }
+  .acc .nmx b { font-size: 16px; }
+  .acc .nmx small, .acc .srv { color: var(--muted); font-size: 12.5px; }
+  .acc .ops { display: flex; gap: 6px; grid-row: span 2; }
+  .acc .srv { grid-column: 2; }
+  .ids { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+  .rule { display: grid; grid-template-columns: 22px 46px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); }
+  .rule:first-child { border-top: 0; }
+  .rule .grip { color: var(--muted); cursor: grab; }
+  .rule.off .rtx { opacity: .55; }
+  .rtx b { font-size: 15px; }
+  .rtx .when, .rtx .then { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: var(--r-tag, 8px); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: 12px; }
+  .pill.plain { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+  .form { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+  .form label { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .in, .sel { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-ctl, 12px); background: var(--surface); width: 100%; outline: 0; }
+  .in:focus, .sel:focus { border-color: var(--accent); }
+  select { font: inherit; color: var(--text); }
+  select option { color: #151b2b; background: #fff; }
+  .sel { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 17px) 16px, calc(100% - 12px) 16px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
+  .crow { display: grid; grid-template-columns: 150px 150px minmax(0, 1fr) 34px; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .crow.act { grid-template-columns: 210px minmax(0, 1fr) 34px; }
+  .swatches { display: flex; gap: 8px; }
+  .swatches button { width: 28px; height: 28px; border-radius: 9px; outline-offset: 2px; }
+  .swatches button.on { outline: 2px solid var(--text); }
+  .keybox { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .sheetbox.wide { width: min(720px, 94vw); max-height: 86vh; overflow-y: auto; }
+  .sheetbox .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; line-height: 1.45; margin: 12px 0; }
+  .seg.fit { display: inline-flex; margin: 0; }
+  .seg.fit button { padding: 0 14px; flex: none; }
+  .grid3.six { grid-template-columns: repeat(6, 1fr); }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="titlebar">
+    <div class="brand"><svg class="seal" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5c2 0 3 1.6 4.6 2.2 1.7.6 3.7-.2 5 1 1.2 1.3.5 3.3 1.1 5 .6 1.6 2.4 2.5 2.4 4.5s-1.8 2.9-2.4 4.5c-.6 1.7.1 3.7-1.1 5-1.3 1.2-3.3.4-5 1-1.6.6-2.6 2.2-4.6 2.2s-3-1.6-4.6-2.2c-1.7-.6-3.7.2-5-1-1.2-1.3-.5-3.3-1.1-5C4.7 18.900 2.900 18 2.900 16s1.800-2.900 2.400-4.500c.6-1.700-.1-3.700 1.100-5 1.300-1.200 3.300-.4 5-1C13 4.100 14 2.500 16 2.500z" fill="#c9304e"/><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><rect x="11" y="12.500" width="10" height="7" rx="1.200" fill="none" stroke="#fff" stroke-width="1.400"/><path d="M11.300 13l4.700 3.600 4.700-3.600" fill="none" stroke="#fff" stroke-width="1.400"/></svg>Waxy</div>
+    <button class="cmdbar" data-act="palette" aria-label="Befehle und Suche öffnen"><span id="i-s"></span><span>Suchen oder Befehl eingeben …</span><kbd>Strg K</kbd></button>
+    <div class="wincontrols" aria-hidden="true"><button>&#8211;</button><button>&#9633;</button><button>&#10005;</button></div>
+  </header>
+  <aside class="side sunken" id="side" aria-label="Konten und Ordner"></aside>
+  <section class="listpane" id="listpane" aria-label="Nachrichten"></section>
+  <main class="reader" id="reader" aria-label="Lesebereich"></main>
+</div>
+
+<div class="compose" id="compose" role="dialog" aria-label="Neue Nachricht"></div>
+<div class="veil" id="veil"><div id="veilbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="protohint"><button data-act="look">Aussehen</button><button data-act="keys">Tastenkürzel ?</button></div>
+
+<script src="shared.js"></script><script src="d-data.js"></script><script src="icons.js"></script><script src="avatars.js"></script>
+<script>
+const $ = (id) => document.getElementById(id)
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+
+/* ---------- the data: the shared messages, a few more in other folders ---------- */
+MESSAGES.forEach((m, i) => { m.folder = 'inbox'; m.star = [1, 4].includes(m.id); m.to = ACCOUNTS[m.acc].name })
+;[9, 12, 13, 14].forEach((id) => (MESSAGES.find((m) => m.id === id).folder = 'archive'))
+MESSAGES.push(
+  { id: 21, acc: 'work', from: 'Ich', to: 'Dana Ortiz', time: 'Gestern', ago: 1, unread: false, tags: [], clip: false, folder: 'sent', star: false, subject: 'Re: Budget für das nächste Quartal', preview: 'Zahlen sind okay, schick sie gern weiter.', body: ['Hallo Dana,', 'die Zahlen sind okay, schick sie gern weiter.', 'Viele Grüße'] },
+  { id: 22, acc: 'home', from: 'Ich', to: 'Sam Fischer', time: 'Mo', ago: 3, unread: false, tags: [], clip: false, folder: 'sent', star: false, subject: 'Mittagessen am Donnerstag?', preview: 'Gern, halb eins passt.', body: ['Gern, halb eins passt.'] },
+  { id: 23, acc: 'work', from: 'Ich', to: '', time: 'Heute', ago: 0, unread: false, tags: [], clip: false, folder: 'drafts', star: false, subject: 'Agenda für das Team-Treffen', preview: 'Punkte: Quartalsplanung, Büroumzug …', body: ['Punkte: Quartalsplanung, Büroumzug …'] }
+)
+const FOLDERS = [['inbox', 'Posteingang', 'inbox'], ['snoozed', 'Zurückgestellt', 'clock'], ['drafts', 'Entwürfe', 'draft'], ['sent', 'Gesendet', 'send'], ['archive', 'Archiv', 'archive'], ['spam', 'Spam', 'ban'], ['trash', 'Papierkorb', 'trash']]
+const TAGS = [['Budget', 215], ['Newsletter', 45], ['Projekt', 160]]
+const ATTACH = { 1: [['Budget-Q3.xlsx', '48 KB', 'xlsx'], ['Reisekosten.pdf', '212 KB', 'pdf']], 4: [['Folien-Entwurf.pdf', '3,4 MB', 'pdf']], 7: [['Abrechnung.pdf', '88 KB', 'pdf']], 12: [['Jahresabrechnung.pdf', '120 KB', 'pdf']] }
+const S = { view: 'mail', acc: 'all', folder: 'inbox', tag: null, fil: new Set(), q: '', sort: 'new', sel: new Set(), cur: null, folded: new Set(), compose: false, min: false, dense: false }
+
+/* ---------- small helpers ---------- */
+const ic = (n, s = 18) => icon(n, s)
+function face(name, extra = '') {
+  const p = profilePic(name)
+  const base = +css('--av-base') || 170, span = +css('--av-span') || 40, sat = css('--av-sat') || '45%', l = css('--av-l') || '30%'
+  const hue = base + (hueOf(name) % span)
+  return `<span class="av" style="background:hsl(${hue} ${sat} ${l})" ${extra}>${p || esc(initials(name))}<span class="tick">${ic('check', 20)}</span></span>`
+}
+const bucket = (m) => m.ago === 0 ? 'Heute' : m.ago === 1 ? 'Gestern' : m.ago < 7 ? 'Diese Woche' : m.ago < 31 ? 'Dieser Monat' : m.ago < 365 ? 'Dieses Jahr' : String(new Date(Date.now() - m.ago * 864e5).getFullYear())
+const inScope = (m) => S.acc === 'all' || m.acc === S.acc
+const unreadIn = (folder) => MESSAGES.filter((m) => m.folder === folder && m.unread && inScope(m)).length
+function visible() {
+  const q = S.q.trim().toLowerCase()
+  const list = MESSAGES.filter((m) => m.folder === S.folder && inScope(m) && (!S.tag || m.tags.includes(S.tag)) && (!S.fil.has('unread') || m.unread) && (!S.fil.has('star') || m.star) && (!S.fil.has('clip') || m.clip) && (!q || `${m.from} ${m.subject} ${m.preview}`.toLowerCase().includes(q)))
+  return list.sort((a, b) => (S.sort === 'old' ? b.ago - a.ago : S.sort === 'from' ? a.from.localeCompare(b.from) : a.ago - b.ago))
+}
+function toast(text, undo) {
+  const t = $('toast')
+  t.innerHTML = `<span>${esc(text)}</span>${undo ? '<button data-act="undo">Rückgängig</button>' : ''}`
+  t.classList.add('on'); clearTimeout(toast.t); toast.undo = undo
+  toast.t = setTimeout(() => t.classList.remove('on'), 5000)
+}
+
+/* ---------- the sidebar ---------- */
+function renderSide() {
+  const acc = (k, label, hue) => {
+    const n = MESSAGES.filter((m) => m.folder === 'inbox' && m.unread && (k === 'all' || m.acc === k)).length
+    const mark = k === 'all' ? `<span class="tile" style="background:var(--accent-soft);color:var(--accent-text)">${ic('layers', 15)}</span>` : `<span class="tile" style="background:hsl(${hue} 55% 38%)">${label[0]}</span>`
+    return `<button class="scope${S.acc === k ? ' on' : ''}" data-acc="${k}">${mark}<span class="nm">${label}${k === 'all' ? '' : `<span class="sub">${ACCOUNTS[k].name}</span>`}</span>${n ? `<span class="count">${n}</span>` : ''}</button>`
+  }
+  $('side').innerHTML = `
+    <button class="write" data-act="compose">${ic('pencil', 18)}Schreiben<span class="kbd">C</span></button>
+    <div class="label" style="padding-top:2px">Konto</div>
+    ${acc('all', 'Alle Konten')}${acc('work', 'Arbeit', ACCOUNTS.work.hue)}${acc('home', 'Privat', ACCOUNTS.home.hue)}
+    <div class="label">Ordner</div>
+    ${FOLDERS.map(([k, n, i]) => { const c = unreadIn(k); return `<button class="nav${S.folder === k && !S.tag ? ' on' : ''}" data-folder="${k}">${ic(i, 18)}<span class="nm">${n}</span>${c ? `<span class="count">${c}</span>` : ''}</button>` }).join('')}
+    <div class="label">Tags</div>
+    ${TAGS.map(([t, h]) => `<button class="nav${S.tag === t ? ' on' : ''}" data-tag="${t}"><i class="dot" style="background:hsl(${h} 55% 45%)"></i><span class="nm">${t}</span><span class="sub" style="margin:0">${MESSAGES.filter((m) => m.tags.includes(t)).length}</span></button>`).join('')}
+    <div class="sidefoot"><button class="nav" data-act="settings">${ic('gear', 18)}<span class="nm">Einstellungen</span></button></div>`
+}
+
+/* ---------- the list ---------- */
+function renderList() {
+  const list = visible()
+  const hour = new Date().getHours()
+  const name = FOLDERS.find((f) => f[0] === S.folder)[1]
+  const title = S.tag ? `Tag: ${S.tag}` : S.folder === 'inbox' ? (hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend') : name
+  const unread = unreadIn(S.folder)
+  const sel = S.sel.size
+  const fb = (k, i, l) => `<button class="${S.fil.has(k) ? 'on' : ''}" data-fil="${k}" aria-pressed="${S.fil.has(k)}">${ic(S.fil.has(k) ? 'check' : i, 15)}${l}</button>`
+  let html = ''
+  if (sel) {
+    html += `<div class="hero"><div class="herorow"><button class="chipbtn" data-act="clearsel" aria-label="Auswahl aufheben">${ic('x', 18)}</button><div class="grow"><h1 style="font-size:22px">${sel} ausgewählt</h1></div>
+      <button class="chipbtn" data-act="archive" aria-label="Archivieren">${ic('archive', 18)}</button><button class="chipbtn" data-act="trash" aria-label="Löschen">${ic('trash', 18)}</button><button class="chipbtn" data-act="read" aria-label="Als gelesen markieren">${ic('mailopen', 18)}</button></div></div>`
+  } else {
+    html += `<div class="hero"><div class="herorow"><div class="grow"><h1>${title}</h1><p>${unread ? `${unread} ungelesene Nachricht${unread > 1 ? 'en' : ''}` : 'Nichts Neues.'}${S.acc !== 'all' ? ', ' + ACCOUNTS[S.acc].short : ''}</p></div>
+      <button class="chipbtn" data-act="refresh" aria-label="Aktualisieren">${ic('refresh', 18)}</button></div>
+      <div class="searchrow"><label class="field">${ic('search', 18)}<input id="q" type="search" placeholder="Suchen in allen Konten" value="${esc(S.q)}" aria-label="Nachrichten durchsuchen"><span class="kbd">/</span></label></div>
+      <div class="filters" role="group" aria-label="Filter">${fb('unread', 'mail', 'Ungelesen')}${fb('star', 'star', 'Markiert')}${fb('clip', 'clip', 'Anhang')}</div></div>`
+  }
+  html += `<div class="listbar"><span>${list.length} Nachricht${list.length === 1 ? '' : 'en'}</span><span class="grow"></span><button class="sortbtn" data-act="sort">${ic('sliders', 14)}${{ new: 'Neueste zuerst', old: 'Älteste zuerst', from: 'Absender A bis Z' }[S.sort]}</button></div>`
+  html += '<div class="scroll" id="scroll">'
+  if (!list.length) html += `<div class="empty"><div class="big">${ic('inbox', 28)}</div><b>${S.q ? 'Nichts gefunden.' : 'Hier ist nichts.'}</b>${S.q ? `Zu „${esc(S.q)}“ gibt es keine Treffer.` : 'Dieser Ordner ist leer.'}</div>`
+  let last = ''
+  list.forEach((m, i) => {
+    const b = S.sort === 'new' || S.sort === 'old' ? bucket(m) : ''
+    if (b && b !== last) { const n = list.filter((x) => bucket(x) === b).length; html += `<button class="grp${S.folded.has(b) ? ' folded' : ''}" data-grp="${b}" aria-expanded="${!S.folded.has(b)}">${ic('down', 15)}${b}<span class="gn">${n}</span></button>`; last = b }
+    if (b && S.folded.has(b)) return
+    html += `<div class="row${m.unread ? ' unread' : ''}${S.cur === m.id ? ' cur' : ''}${S.sel.has(m.id) ? ' sel' : ''}" data-id="${m.id}" style="animation-delay:${Math.min(i, 8) * 18}ms">
+      <span data-avatar>${face(m.from)}</span>
+      <div><div class="t1"><b>${esc(m.from)}</b><span class="meta">${m.star ? '★ ' : ''}${S.acc === 'all' ? ACCOUNTS[m.acc].short + ', ' : ''}${m.time}</span></div>
+      <div class="t2"><span>${esc(m.subject)}</span>${m.clip ? ic('clip', 14) : ''}</div><div class="t3">${esc(m.preview)}</div></div>
+      ${m.unread ? '<i class="ud"></i>' : ''}
+      <div class="hover"><button data-row="archive" aria-label="Archivieren" title="Archivieren (E)">${ic('archive', 16)}</button><button data-row="trash" aria-label="Löschen" title="Löschen (#)">${ic('trash', 16)}</button><button data-row="read" aria-label="Gelesen/Ungelesen" title="Gelesen/Ungelesen (U)">${ic('mailopen', 16)}</button><button data-row="star" aria-label="Markieren" title="Markieren (S)">${ic('star', 16)}</button></div></div>`
+  })
+  html += '</div>'
+  const keep = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null
+  $('listpane').innerHTML = html
+  if (keep !== null) { const q = $('q'); q.focus(); q.setSelectionRange(keep, keep) }
+}
+
+/* ---------- the reading pane ---------- */
+function renderReader() {
+  const m = MESSAGES.find((x) => x.id === S.cur)
+  if (!m) {
+    $('reader').innerHTML = `<div class="toolbar"></div><div class="nothing"><svg class="big" viewBox="0 0 32 32"><path d="M16 2.500c2 0 3 1.600 4.600 2.200 1.700.6 3.700-.2 5 1 1.200 1.300.5 3.300 1.100 5 .6 1.600 2.400 2.500 2.400 4.500s-1.800 2.900-2.400 4.500c-.6 1.700.1 3.700-1.100 5-1.300 1.200-3.300.4-5 1-1.600.6-2.600 2.200-4.600 2.200s-3-1.600-4.600-2.200c-1.700-.6-3.700.2-5-1-1.200-1.300-.5-3.300-1.100-5C4.700 18.900 2.900 18 2.900 16s1.800-2.900 2.400-4.500c.6-1.700-.1-3.700 1.100-5 1.300-1.200 3.300-.4 5-1C13 4.100 14 2.500 16 2.500z" fill="var(--accent)" opacity=".85"/><rect x="11" y="12.500" width="10" height="7" rx="1.200" fill="none" stroke="var(--on-accent)" stroke-width="1.400"/><path d="M11.300 13l4.700 3.600 4.700-3.600" fill="none" stroke="var(--on-accent)" stroke-width="1.400"/></svg><b style="color:var(--text);font-size:17px">Wähle eine Nachricht</b><p>Mit J und K geht es durch die Liste, mit E wird archiviert.</p></div>`
+    return
+  }
+  const tb = (a, i, l, cls = '') => `<button class="tb ${cls}" data-act="${a}" title="${l}" aria-label="${l}">${ic(i, 17)}${cls.includes('ico') ? '' : l}</button>`
+  const att = ATTACH[m.id]
+  $('reader').innerHTML = `
+    <div class="toolbar">${tb('reply', 'reply', 'Antworten', 'pri')}${tb('replyall', 'replyall', 'Allen antworten')}${tb('forward', 'forward', 'Weiterleiten')}<span class="sep"></span>
+      ${tb('archive', 'archive', 'Archivieren (E)', 'ico')}${tb('trash', 'trash', 'Löschen (#)', 'ico')}${tb('star', 'star', 'Markieren (S)', 'ico' + (m.star ? ' on' : ''))}${tb('unreadcur', 'mail', 'Als ungelesen markieren (U)', 'ico')}${tb('snooze', 'clock', 'Später erinnern', 'ico')}${tb('tag', 'tag', 'Tags', 'ico')}
+      <span class="grow"></span>${tb('prev', 'up', 'Neuere Nachricht (K)', 'ico')}${tb('next', 'down', 'Ältere Nachricht (J)', 'ico')}${tb('more', 'more', 'Mehr', 'ico')}</div>
+    <div class="readscroll"><article class="msg" key="${m.id}"><h2>${esc(m.subject)}</h2>
+      <div class="who">${face(m.from)}<div class="nmx"><b>${esc(m.from)}</b><small>${esc(m.from.toLowerCase().replace(/[^a-zäöüß]+/g, '.'))}@example.test</small></div><div class="when">${m.time}<br>${ACCOUNTS[m.acc].short}</div></div>
+      <div class="to">An: ${esc(m.to || ACCOUNTS[m.acc].name)}</div>
+      ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tg">${ic('tag', 12)}${t}</span>`).join('')}</div>` : ''}
+      <div class="body">${m.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+      ${att ? `<div class="attach">${att.map(([n, s, k]) => `<div class="at"><span class="tl">${ic('clip', 17)}</span><div class="grow"><b>${n}</b><small>${s}, ${k}</small></div><button class="tb ico" data-act="open" title="Öffnen" aria-label="Öffnen">${ic('eye', 17)}</button><button class="tb ico" data-act="save" title="Speichern" aria-label="Speichern">${ic('save', 17)}</button></div>`).join('')}</div>` : ''}
+      <div class="quick">${ic('reply', 17)}<input id="quick" placeholder="Schnell antworten …" aria-label="Schnell antworten"><button class="sendbtn" data-act="quicksend">${ic('send', 16)}Senden</button></div>
+    </article></div>`
+}
+
+/* ---------- the writing window ---------- */
+function renderCompose(pre = {}) {
+  const c = $('compose')
+  c.classList.toggle('on', S.compose); c.classList.toggle('min', S.min)
+  if (!S.compose) return
+  if (pre.fresh) {
+    c.innerHTML = `<div class="chead"><b id="ct">${pre.title || 'Neue Nachricht'}</b><button class="chipbtn" data-act="cmin" aria-label="Verkleinern">${ic('down', 16)}</button><button class="chipbtn" data-act="cmax" aria-label="Größe wechseln (Doppelklick auf den Kopf)">${ic('up', 16)}</button><button class="chipbtn" data-act="cclose" aria-label="Schließen">${ic('x', 16)}</button></div>
+      <div class="cline"><label>Von</label><span class="nm">${ACCOUNTS[pre.acc || 'work'].name}</span>${ic('down', 15)}</div>
+      <div class="cline"><label for="c-to">An</label><input id="c-to" value="${esc(pre.to || '')}" autocomplete="off"><span class="more">Kopie, Bcc</span></div>
+      <div class="cline"><label for="c-sub">Betreff</label><input id="c-sub" value="${esc(pre.sub || '')}"></div>
+      <textarea class="cbody" id="c-body" placeholder="Nachricht" aria-label="Nachricht">${esc(pre.body || '')}</textarea>
+      <div class="cfoot"><button class="tb ico" title="Datei anhängen" aria-label="Datei anhängen">${ic('clip', 17)}</button><button class="tb ico" title="Formatierung" aria-label="Formatierung">${ic('text', 17)}</button><button class="tb ico" title="Verschlüsseln" aria-label="Verschlüsseln">${ic('lock', 17)}</button><button class="tb ico" title="Später senden" aria-label="Später senden">${ic('clock', 17)}</button><span class="grow"></span><button class="tb ico" data-act="cclose" title="Verwerfen" aria-label="Verwerfen">${ic('trash', 17)}</button><button class="sendbtn" data-act="csend">${ic('send', 16)}Senden<span class="kbd" style="background:color-mix(in srgb,var(--on-accent) 18%,transparent);border-color:transparent;color:var(--on-accent)">Strg ↵</span></button></div>${['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map((d) => `<i class="rz" data-rz="${d}"></i>`).join('')}`
+    setTimeout(() => (pre.to ? $('c-body') : $('c-to')).focus(), 60)
+  }
+}
+function openCompose(pre = {}) { S.compose = true; S.min = false; renderCompose({ fresh: true, ...pre }) }
+function replyOf(m, all, fwd) {
+  const quote = `\n\nAm ${m.time} schrieb ${m.from}:\n` + m.body.map((l) => '> ' + l).join('\n')
+  return fwd ? { acc: m.acc, title: 'Weiterleiten', sub: 'Fwd: ' + m.subject, body: '\n\n— Weitergeleitet —' + quote }
+    : { acc: m.acc, title: 'Antworten', to: m.from.toLowerCase().replace(/[^a-zäöüß]+/g, '.') + '@example.test', sub: /^Re:/.test(m.subject) ? m.subject : 'Re: ' + m.subject, body: quote }
+}
+
+/* ---------- actions ---------- */
+function render() { if (S.view === 'settings') return renderSettingsView(); $('app').classList.remove('setmode'); renderSide(); renderList(); renderReader() }
+function open(id) { const m = MESSAGES.find((x) => x.id === id); if (!m) return; S.cur = id; m.unread = false; render() }
+function targets() { return S.sel.size ? MESSAGES.filter((m) => S.sel.has(m.id)) : S.cur ? [MESSAGES.find((m) => m.id === S.cur)] : [] }
+function move(to, text) {
+  const list = targets(); if (!list.length) return toast('Erst Nachrichten wählen.')
+  const order = visible().map((m) => m.id), at = order.indexOf(list[0].id)
+  const prev = list.map((m) => [m, m.folder]); list.forEach((m) => (m.folder = to))
+  S.sel.clear(); const rest = visible()
+  S.cur = rest[Math.min(at, rest.length - 1)]?.id ?? null
+  render(); toast(text, () => { prev.forEach(([m, f]) => (m.folder = f)); render() })
+}
+function step(d) { const l = visible(), i = l.findIndex((m) => m.id === S.cur) + d; if (l[i]) open(l[i].id); else toast('Keine weitere Nachricht.') }
+function act(a, id) {
+  const cur = MESSAGES.find((m) => m.id === (id ?? S.cur))
+  switch (a) {
+    case 'compose': return openCompose()
+    case 'reply': return cur && openCompose(replyOf(cur))
+    case 'replyall': return cur && openCompose(replyOf(cur, true))
+    case 'forward': return cur && openCompose(replyOf(cur, false, true))
+    case 'archive': return move('archive', 'Archiviert.')
+    case 'trash': return move('trash', 'Gelöscht.')
+    case 'star': { const l = id ? [cur] : targets(); const all = l.every((m) => m.star); l.forEach((m) => (m.star = !all)); render(); return toast(all ? 'Markierung entfernt.' : 'Markiert.') }
+    case 'read': { targets().forEach((m) => (m.unread = false)); S.sel.clear(); render(); return toast('Als gelesen markiert.') }
+    case 'unreadcur': if (cur) { cur.unread = true; render(); toast('Als ungelesen markiert.') } return
+    case 'snooze': return toast('Zurückgestellt bis morgen, 08:00.', () => {})
+    case 'prev': return step(-1)
+    case 'next': return step(1)
+    case 'clearsel': S.sel.clear(); return render()
+    case 'refresh': return toast('Postfächer aktualisiert.')
+    case 'sort': S.sort = S.sort === 'new' ? 'old' : S.sort === 'old' ? 'from' : 'new'; return renderList()
+    case 'cclose': S.compose = false; renderCompose(); return toast('Entwurf gespeichert.')
+    case 'cmin': S.min = !S.min; return renderCompose()
+    case 'csend': { if (!$('c-to').value.trim()) { toast('Bitte einen Empfänger angeben.'); return $('c-to').focus() } S.compose = false; renderCompose(); return toast('Nachricht gesendet.', () => openCompose({ to: $('c-to')?.value })) }
+    case 'quicksend': { const q = $('quick'); if (!q.value.trim()) return q.focus(); q.value = ''; return toast('Antwort gesendet.', () => {}) }
+    case 'palette': return showPalette()
+    case 'settings': S.view = 'settings'; S.sel.clear(); return render()
+    case 'look': return showSettings()
+    case 'cmax': { const c = $('compose'); if (c.dataset.max) { Object.assign(c.style, JSON.parse(c.dataset.max)); delete c.dataset.max } else { freeze(c); c.dataset.max = JSON.stringify({ left: c.style.left, top: c.style.top, width: c.style.width, height: c.style.height }); Object.assign(c.style, { left: '260px', top: '70px', width: innerWidth - 300 + 'px', height: innerHeight - 100 + 'px' }) } return }
+    case 'keys': return showKeys()
+    case 'undo': { const u = toast.undo; $('toast').classList.remove('on'); if (u) u(); return }
+    default: return toast('Im Prototyp ohne Funktion.')
+  }
+}
+
+/* ---------- the sheets: the palette of commands, the keys, the look ---------- */
+function veil(html) { $('veilbox').innerHTML = html; $('veil').classList.add('on') }
+function closeVeil() { $('veil').classList.remove('on') }
+function showPalette() {
+  const cmds = [['Neue Nachricht schreiben', 'pencil', () => act('compose'), 'C'], ['Posteingang öffnen', 'inbox', () => go('inbox'), 'G I'], ['Gesendet öffnen', 'send', () => go('sent'), 'G S'], ['Archiv öffnen', 'archive', () => go('archive'), 'G A'], ['Nur Ungelesene zeigen', 'mail', () => { S.fil.add('unread'); render() }, ''], ['Einstellungen öffnen', 'gear', () => act('settings'), ''], ['Konten verwalten', 'briefcase', () => { S.view = 'settings'; ST.page = 'accounts'; render() }, ''], ['Filterregeln bearbeiten', 'funnel', () => { S.view = 'settings'; ST.page = 'rules'; render() }, ''], ['Aussehen ändern', 'palette', showSettings, ''], ['Tastenkürzel anzeigen', 'gear', showKeys, '?']]
+  let items = [], at = 0
+  const draw = () => {
+    const q = $('pq').value.trim().toLowerCase()
+    const msgs = q ? MESSAGES.filter((m) => `${m.from} ${m.subject}`.toLowerCase().includes(q)).slice(0, 5).map((m) => [`${m.from}: ${m.subject}`, 'mail', () => { S.folder = m.folder; S.acc = 'all'; S.fil.clear(); S.q = ''; open(m.id) }, m.time]) : []
+    items = [...cmds.filter((c) => !q || c[0].toLowerCase().includes(q)), ...msgs]; at = Math.min(at, Math.max(items.length - 1, 0))
+    $('pl').innerHTML = items.map((c, i) => `<li class="${i === at ? 'on' : ''}" data-i="${i}">${ic(c[1], 18)}<span>${esc(c[0])}</span><small>${c[3] || ''}</small></li>`).join('') || '<li>Nichts gefunden.</li>'
+  }
+  veil(`<div class="pal" role="dialog" aria-label="Befehle und Suche"><label class="field">${ic('search', 20)}<input id="pq" placeholder="Befehl oder Nachricht suchen …" autocomplete="off"></label><ul id="pl"></ul><div class="hint">↑ ↓ wählen, ↵ ausführen, Esc schließen</div></div>`)
+  $('pq').focus(); draw()
+  $('pq').oninput = () => { at = 0; draw() }
+  $('pq').onkeydown = (e) => { if (e.key === 'ArrowDown') { at = (at + 1) % items.length; draw(); e.preventDefault() } else if (e.key === 'ArrowUp') { at = (at - 1 + items.length) % items.length; draw(); e.preventDefault() } else if (e.key === 'Enter' && items[at]) { closeVeil(); items[at][2]() } }
+  $('pl').onclick = (e) => { const li = e.target.closest('li[data-i]'); if (li) { closeVeil(); items[+li.dataset.i][2]() } }
+}
+function showKeys() {
+  const k = [['C', 'Neue Nachricht'], ['J / K', 'Nächste / vorherige Nachricht'], ['Enter', 'Nachricht lesen'], ['R', 'Antworten'], ['E', 'Archivieren'], ['#', 'Löschen'], ['S', 'Markieren'], ['U', 'Als ungelesen markieren'], ['X', 'Auswählen'], ['/', 'Suchen'], ['Strg K', 'Befehle'], ['Strg Enter', 'Senden'], ['Esc', 'Zurück, schließen']]
+  veil(`<div class="sheetbox" role="dialog" aria-label="Tastenkürzel"><h3>Tastenkürzel</h3><div class="keys">${k.map(([a, b]) => `<span class="kbd" style="margin:0;justify-self:start">${a}</span><span style="color:var(--text)">${b}</span>`).join('')}</div></div>`)
+}
+const WORLDS = [['k-lagune', 'Lagune', '#6cc6e8'], ['tinte', 'Tinte', '#1b2a49'], ['k-beerenglut', 'Beerenglut', '#f08a9a'], ['k-abendhimmel', 'Abendhimmel', '#a4a8f0'], ['k-nebel', 'Nebel', '#b8c4cc'], ['k-waldlicht', 'Waldlicht', '#7fb87a']]
+function showSettings() {
+  const cur = document.documentElement.dataset.style, th = document.documentElement.dataset.theme
+  veil(`<div class="sheetbox" role="dialog" aria-label="Aussehen"><h3>Aussehen</h3>
+    <div class="label" style="padding:0 0 4px">Erscheinungsbild</div><div class="seg"><button data-th="light" class="${th === 'light' ? 'on' : ''}">Hell</button><button data-th="dark" class="${th === 'dark' ? 'on' : ''}">Dunkel</button></div>
+    <div class="label" style="padding:0 0 4px">Farbwelt</div><div class="grid3">${WORLDS.map(([k, n, c]) => `<button class="world${cur === k ? ' on' : ''}" data-world="${k}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>
+    <div class="label" style="padding:0 0 4px">Abstand in den Listen</div><div class="seg"><button data-dense="0" class="${S.dense ? '' : 'on'}">Normal</button><button data-dense="1" class="${S.dense ? 'on' : ''}">Eng</button></div></div>`)
+}
+const go = (f) => { S.folder = f; S.tag = null; S.cur = null; S.sel.clear(); render() }
+
+
+/* ---------- the writing window: moved by its head, resized by its edges and corners ---------- */
+let drag = null
+function freeze(c) {
+  // The entrance of the window is over (or is given up) before it is measured, so that its place is where it is seen.
+  c.style.animation = 'none'
+  const r = c.getBoundingClientRect()
+  Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: c.classList.contains('min') ? '' : r.height + 'px', right: 'auto', bottom: 'auto', maxHeight: 'none' })
+}
+$('compose').addEventListener('pointerdown', (e) => {
+  const c = $('compose'), rz = e.target.closest('[data-rz]'), head = e.target.closest('.chead')
+  if (!rz && !(head && !e.target.closest('button'))) return
+  freeze(c)
+  drag = { mode: rz ? rz.dataset.rz : 'move', x: e.clientX, y: e.clientY, r: c.getBoundingClientRect() }
+  e.preventDefault()
+})
+addEventListener('pointermove', (e) => {
+  if (!drag) return
+  const c = $('compose'), R = drag.r, dx = e.clientX - drag.x, dy = e.clientY - drag.y, MINW = 420, MINH = 300
+  let { left, top, width, height } = { left: R.left, top: R.top, width: R.width, height: R.height }
+  if (drag.mode === 'move') { left = R.left + dx; top = R.top + dy }
+  else {
+    if (drag.mode.includes('e')) width = Math.max(MINW, R.width + dx)
+    if (drag.mode.includes('s')) height = Math.max(MINH, R.height + dy)
+    if (drag.mode.includes('w')) { width = Math.max(MINW, R.width - dx); left = R.left + R.width - width }
+    if (drag.mode.includes('n')) { height = Math.max(MINH, R.height - dy); top = R.top + R.height - height }
+  }
+  // Never out of reach: the head stays under the title bar and a part of the window stays on the screen.
+  left = Math.min(Math.max(-width + 120, left), innerWidth - 120)
+  top = Math.min(Math.max(56, top), innerHeight - 54)
+  Object.assign(c.style, { left: left + 'px', top: top + 'px', width: width + 'px', height: c.classList.contains('min') ? '' : height + 'px' })
+})
+addEventListener('pointerup', () => { drag = null })
+$('compose').addEventListener('dblclick', (e) => { if (e.target.closest('.chead') && !e.target.closest('button')) act('cmax') })
+
+/* ---------- the settings: a page in place of the list and the reading pane ---------- */
+const ST = { page: 'appearance', mode: 'system', date: 'relative', density: 'normal', font: 'normal', lang: 'de', conv: true, preview: true, group: true, undo: 10, sysContacts: true, lock: false, links: true, attach: true, images: false, notif: true, quiet: true, interval: '15', pwd: true, privkeys: false, ruleAcc: 'all' }
+const PAGES = [['appearance', 'Aussehen und Sprache', 'palette'], ['lists', 'Listen und Senden', 'mail'], ['addresses', 'Adressen', 'users'], ['security', 'Sicherheit', 'lock'], ['notifications', 'Benachrichtigungen', 'bell'], ['accounts', 'Konten', 'briefcase'], ['rules', 'Filterregeln', 'funnel'], ['backup', 'Sicherung', 'save']]
+const ACCS = [
+  { id: 'work', name: 'Arbeit', addr: 'work@demo.test', hue: 215, imap: 'imap.demo.test', imapPort: 993, imapSec: 'TLS', smtp: 'smtp.demo.test', smtpPort: 587, smtpSec: 'STARTTLS', user: 'work@demo.test', status: 'ok', ids: [{ name: 'Alex Muster', addr: 'work@demo.test', def: true, sig: 'Alex Muster, Northwind GmbH' }, { name: 'Alex (Team)', addr: 'team@demo.test', def: false, sig: '' }] },
+  { id: 'home', name: 'Privat', addr: 'home@demo.test', hue: 160, imap: 'imap.demo.test', imapPort: 993, imapSec: 'TLS', smtp: 'smtp.demo.test', smtpPort: 465, smtpSec: 'TLS', user: 'home', status: 'warn', ids: [{ name: 'Alex Muster', addr: 'home@demo.test', def: true, sig: '' }] }
+]
+const FIELDS = { from: 'Absender', to: 'Empfänger', subject: 'Betreff', body: 'Text', attach: 'Anhang', size: 'Größe' }
+const OPS = { contains: 'enthält', not: 'enthält nicht', is: 'ist gleich', starts: 'beginnt mit', ends: 'endet mit' }
+const ACTS = { move: 'Verschieben nach', tag: 'Tag setzen', read: 'Als gelesen markieren', star: 'Markieren', trash: 'In den Papierkorb', fwd: 'Weiterleiten an', stop: 'Keine weiteren Regeln prüfen' }
+const NEEDS = ['move', 'tag', 'fwd']
+let RULES = [
+  { id: 1, name: 'Rechnungen archivieren', acc: 'all', on: true, mode: 'all', conds: [['subject', 'contains', 'Rechnung'], ['from', 'contains', 'stadtwerke']], acts: [['move', 'Archiv'], ['tag', 'Budget']], hits: 12 },
+  { id: 2, name: 'Newsletter kennzeichnen', acc: 'work', on: true, mode: 'any', conds: [['from', 'contains', 'newsletter'], ['subject', 'contains', 'Weekly']], acts: [['tag', 'Newsletter'], ['read', '']], hits: 48 },
+  { id: 3, name: 'Paketmeldungen löschen', acc: 'home', on: false, mode: 'all', conds: [['from', 'is', 'noreply@paketdienst.test']], acts: [['trash', '']], hits: 0 }
+]
+const CONTACTS = ['Dana Ortiz', 'Sam Fischer', 'Lena Brandt', 'Jonas Weber', 'Maren Schulz']
+const KEYS = [['Alex Muster <work@demo.test>', 'A3F2 91C0 7B4E 5D18 0C2A', 'privat'], ['Dana Ortiz <dana@example.test>', '5E8B 22F1 90AD 4C37 E6B1', 'öffentlich'], ['Sam Fischer <sam@example.test>', 'B07D 1E44 6A92 F3C8 2D05', 'öffentlich']]
+
+const sw = (key) => `<span class="switch${ST[key] ? ' on' : ''}" role="switch" aria-checked="${!!ST[key]}"></span>`
+const swline = (key, label, hint) => `<div class="line pick" data-tog="${key}" tabindex="0"><div class="tx"><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</div>${sw(key)}</div>`
+const segm = (key, opts) => `<div class="seg fit" role="radiogroup">${opts.map(([v, l]) => `<button role="radio" data-set="${key}:${v}" class="${String(ST[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`
+const lead = (t, p) => `<h1>${t}</h1><p class="lead">${p}</p>`
+const DATES = [['relative', 'Heute die Uhrzeit', '23:27'], ['short', 'Kurz', '30.11.26'], ['long', 'Lang', '30. Nov. 2026, 23:27'], ['iso', 'ISO', '2026-11-30 23:27']]
+
+function pageAppearance() {
+  const cur = document.documentElement.dataset.style
+  return lead('Aussehen und Sprache', 'Wie Waxy aussieht. Alles gilt sofort und nur auf diesem Rechner.') +
+    `<h2>Erscheinungsbild</h2>${segm('mode', [['system', 'Wie das System'], ['light', 'Hell'], ['dark', 'Dunkel']])}
+    <h2>Farbwelt</h2><div class="grid3 six" style="grid-template-columns:repeat(3,1fr);max-width:560px">${WORLDS.map(([k, n, c]) => `<button class="world${cur === k ? ' on' : ''}" data-swld="${k}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>
+    <h2>Datum in den Listen</h2><div class="card">${DATES.map(([v, l, ex]) => `<div class="line pick${ST.date === v ? ' on' : ''}" data-set="date:${v}"><div class="tx"><b>${l}</b></div><span class="val">${ex}</span><span class="tickcol">${ST.date === v ? ic('check', 18) : ''}</span></div>`).join('')}</div>
+    <h2>Abstand in den Listen</h2>${segm('density', [['loose', 'Locker'], ['normal', 'Normal'], ['tight', 'Eng']])}
+    <h2>Schriftgröße</h2>${segm('font', [['small', 'Klein'], ['normal', 'Normal'], ['large', 'Groß'], ['xl', 'Sehr groß']])}
+    <h2>Sprache</h2>${segm('lang', [['system', 'Wie das System'], ['de', 'Deutsch'], ['en', 'English']])}`
+}
+function pageLists() {
+  return lead('Listen und Senden', 'Wie die Liste aussieht und was beim Senden passiert.') +
+    `<div class="card">${swline('conv', 'Antworten zu Konversationen zusammenfassen', 'Eine Zeile für alles, was zusammengehört, mit der Zahl der Nachrichten.')}${swline('preview', 'Text unter dem Betreff zeigen')}${swline('group', 'Nach Zeit gruppieren', 'Heute, Gestern, Diese Woche, Dieser Monat')}</div>
+    <h2>Senden, Rückgängig möglich für</h2>${segm('undo', [[0, 'Aus'], [5, '5 s'], [10, '10 s'], [20, '20 s'], [30, '30 s']])}
+    <h2>Tags</h2><div class="card">${TAGS.map(([t, h]) => `<div class="line"><i class="dot" style="background:hsl(${h} 55% 45%)"></i><div class="tx"><b>${t}</b></div><span class="val">${MESSAGES.filter((m) => m.tags.includes(t)).length} Nachrichten</span><button class="tb ico" aria-label="Bearbeiten" data-act="x">${ic('pencil', 16)}</button></div>`).join('')}</div>
+    <div style="margin-top:10px"><button class="btn" data-act="x">${ic('plus', 16)}Neuer Tag</button></div>`
+}
+function pageAddresses() {
+  return lead('Adressen', 'Kontakte und die Vorschläge beim Schreiben.') +
+    `<div class="card">${swline('sysContacts', 'Kontakte des Systems vorschlagen', 'Sie werden nur zum Vorschlagen gelesen und nirgends gespeichert.')}</div>
+    <h2>Kontakte</h2><div class="card">${CONTACTS.map((n) => `<div class="line">${face(n)}<div class="tx"><b>${n}</b><small>${n.toLowerCase().replace(/[^a-z]+/g, '.')}@example.test</small></div><button class="tb ico" aria-label="Entfernen" data-act="x">${ic('trash', 16)}</button></div>`).join('')}</div>
+    <div style="margin-top:10px"><button class="btn" data-act="x">${ic('plus', 16)}Kontakt hinzufügen</button></div>`
+}
+function pageSecurity() {
+  return lead('Sicherheit', 'Sperre, Links, Anhänge und die Schlüssel für OpenPGP.') +
+    `<div class="card">${swline('lock', 'Waxy sperren', 'Beim Start und nach einer Pause fragt die Anmeldung des Systems.')}${swline('links', 'Links vor dem Öffnen prüfen', 'Täuschende Adressen werden gemeldet.')}${swline('attach', 'Vor gefährlichen Anhängen warnen', 'Programme und doppelte Endungen wie .pdf.exe.')}${swline('images', 'Bilder aus dem Netz nachladen', 'Aus: Absender erfahren nicht, dass du die Nachricht gelesen hast.')}</div>
+    <h2>Schlüssel</h2><div class="card">${KEYS.map(([n, f, k]) => `<div class="line"><span class="tl" style="width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center">${ic('lock', 17)}</span><div class="tx"><b>${n}</b><small class="keybox">${f}</small></div><span class="badge">${k}</span></div>`).join('')}</div>
+    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" data-act="x">${ic('plus', 16)}Schlüssel erzeugen</button><button class="btn" data-act="x">${ic('save', 16)}Importieren</button></div>`
+}
+function pageNotifications() {
+  return lead('Benachrichtigungen', 'Wann Waxy dich auf neue Post hinweist.') +
+    `<div class="card">${swline('notif', 'Neue Nachrichten melden')}${swline('quiet', 'Ruhezeiten', 'Von 22:00 bis 07:00 bleibt es still.')}</div>
+    <h2>Abruf</h2>${segm('interval', [['5', '5 Min.'], ['15', '15 Min.'], ['30', '30 Min.'], ['60', '1 Std.']])}`
+}
+function pageBackup() {
+  return lead('Sicherung', 'Eine verschlüsselte Datei mit Konten, Schlüsseln, Regeln und Einstellungen.') +
+    `<div class="card">${swline('pwd', 'Passwörter der Konten mitnehmen')}${swline('privkeys', 'Private Schlüssel mitnehmen', 'Nur mit einem Kennwort geschützt in der Datei.')}</div>
+    <div class="note">${ic('lock', 16)}<span>Die Datei ist mit einem Kennwort verschlüsselt, das du beim Erstellen wählst. Ohne das Kennwort lässt sie sich nicht öffnen.</span></div>
+    <div style="display:flex;gap:8px"><button class="btn pri" data-act="x">${ic('save', 16)}Sicherung erstellen</button><button class="btn" data-act="x">${ic('undo', 16)}Wiederherstellen</button></div>`
+}
+function pageAccounts() {
+  return `<div class="head2"><h1 style="margin:0">Konten</h1><span class="grow"></span><button class="btn pri" data-accadd>${ic('plus', 16)}Konto hinzufügen</button></div><p class="lead">Die Postfächer, die Waxy abruft, und die Absender, mit denen du schreibst.</p>` +
+    ACCS.map((a) => `<div class="card"><div class="acc"><span class="tile" style="background:hsl(${a.hue} 55% 38%)">${a.name[0]}</span>
+      <div class="nmx"><b>${esc(a.name)}</b> <span class="badge ${a.status}">${a.status === 'ok' ? 'Verbunden' : 'Anmeldung fehlgeschlagen'}</span><small style="display:block">${esc(a.addr)}</small></div>
+      <div class="ops"><button class="btn" data-accedit="${a.id}">${ic('pencil', 15)}Bearbeiten</button><button class="btn danger" data-accdel="${a.id}">${ic('trash', 15)}Entfernen</button></div>
+      <div class="srv">IMAP ${a.imap}:${a.imapPort} ${a.imapSec}, SMTP ${a.smtp}:${a.smtpPort} ${a.smtpSec}</div></div>
+      <div class="ids"><div class="label" style="padding:12px 16px 4px">Absender</div>${a.ids.map((i, n) => `<div class="line"><div class="tx"><b>${esc(i.name)}</b> &lt;${esc(i.addr)}&gt; ${i.def ? '<span class="badge">Standard</span>' : ''}<small>${i.sig ? 'Signatur: ' + esc(i.sig) : 'Keine Signatur'}</small></div>${i.def ? '' : `<button class="btn ghost" data-iddef="${a.id}:${n}">Als Standard</button>`}<button class="tb ico" aria-label="Entfernen" data-iddel="${a.id}:${n}">${ic('x', 16)}</button></div>`).join('')}
+      <div class="line"><button class="btn ghost" data-idadd="${a.id}">${ic('plus', 15)}Absender hinzufügen</button></div></div></div>`).join('')
+}
+function ruleSummary(r) {
+  const w = r.conds.map(([f, o, v]) => `<span class="pill plain">${FIELDS[f]} ${OPS[o]}${v ? ` „${esc(v)}“` : ''}</span>`).join(`<span>${r.mode === 'all' ? 'und' : 'oder'}</span>`)
+  const t = r.acts.map(([a, p]) => `<span class="pill">${ACTS[a]}${p ? ` „${esc(p)}“` : ''}</span>`).join('')
+  return `<div class="when"><span>Wenn</span>${w}</div><div class="then"><span>Dann</span>${t}</div>`
+}
+function pageRules() {
+  const list = RULES.filter((r) => ST.ruleAcc === 'all' || r.acc === ST.ruleAcc || r.acc === 'all')
+  return `<div class="head2"><h1 style="margin:0">Filterregeln</h1><span class="grow"></span><button class="btn pri" data-ruleedit="new">${ic('plus', 16)}Neue Regel</button></div>
+    <p class="lead">Sortiere, was im Posteingang ankommt. Die Regeln laufen von oben nach unten für jede neue Nachricht.</p>
+    ${segm('ruleAcc', [['all', 'Alle Konten'], ['work', 'Arbeit'], ['home', 'Privat']])}
+    <h2>${list.length} Regel${list.length === 1 ? '' : 'n'}</h2>
+    <div class="card">${list.map((r, i) => `<div class="rule${r.on ? '' : ' off'}"><span class="grip" title="Zum Sortieren ziehen">${ic('grip', 18)}</span><span class="switch${r.on ? ' on' : ''}" role="switch" aria-checked="${r.on}" data-ruleon="${r.id}" tabindex="0"></span>
+      <div class="rtx"><b>${esc(r.name)}</b> <span class="badge">${r.acc === 'all' ? 'Alle Konten' : ACCOUNTS[r.acc].short}</span>${ruleSummary(r)}<small style="color:var(--muted);display:block;margin-top:6px">${r.hits ? `Zuletzt auf ${r.hits} Nachrichten angewendet` : 'Noch nie angewendet'}</small></div>
+      <div style="display:flex;gap:2px"><button class="tb ico" aria-label="Nach oben" data-rulemove="${r.id}:-1" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>${ic('up', 16)}</button><button class="tb ico" aria-label="Nach unten" data-rulemove="${r.id}:1" ${i === list.length - 1 ? 'disabled style="opacity:.3"' : ''}>${ic('down', 16)}</button><button class="tb ico" aria-label="Bearbeiten" data-ruleedit="${r.id}">${ic('pencil', 16)}</button><button class="tb ico" aria-label="Löschen" data-ruledel="${r.id}">${ic('trash', 16)}</button></div></div>`).join('') || '<div class="empty"><b>Keine Regeln</b>Lege mit „Neue Regel“ die erste an.</div>'}</div>`
+}
+function renderSettingsView() {
+  $('app').classList.add('setmode')
+  $('side').innerHTML = `<button class="back" data-sback>${ic('left', 18)}Zurück zur Post</button><div class="label" style="padding-top:8px">Einstellungen</div>` +
+    PAGES.map(([k, n, i]) => `<button class="nav${ST.page === k ? ' on' : ''}" data-page="${k}">${ic(i, 18)}<span class="nm">${n}</span></button>`).join('')
+  const pages = { appearance: pageAppearance, lists: pageLists, addresses: pageAddresses, security: pageSecurity, notifications: pageNotifications, accounts: pageAccounts, rules: pageRules, backup: pageBackup }
+  $('reader').innerHTML = `<div class="setpage" id="setpage"><div class="page" key="${ST.page}">${pages[ST.page]()}</div></div>`
+}
+
+/* ---------- applying what is set ---------- */
+function applySettings() {
+  const dark = ST.mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : ST.mode === 'dark'
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  document.body.style.setProperty('--rowpad', { loose: '14px', normal: '10px', tight: '6px' }[ST.density])
+  document.body.style.fontSize = { small: '13px', normal: '14px', large: '16px', xl: '18px' }[ST.font]
+}
+
+/* ---------- the forms of an account and of a rule ---------- */
+const SWATCH = [215, 160, 270, 25, 340, 45, 190, 100]
+let FORM = null
+function accFormHtml(a, title) {
+  const sec = (key, v) => `<div class="seg fit" style="margin:0"><button data-fsec="${key}:TLS" class="${v === 'TLS' ? 'on' : ''}">TLS</button><button data-fsec="${key}:STARTTLS" class="${v === 'STARTTLS' ? 'on' : ''}">STARTTLS</button></div>`
+  return `<h3>${title}</h3><div class="form">
+    <label>Anzeigename</label><input class="in" id="f-name" value="${esc(a.name)}">
+    <label>E-Mail-Adresse</label><div style="display:flex;gap:8px"><input class="in" id="f-addr" value="${esc(a.addr)}" placeholder="alex@example.org"><button class="btn" data-fsearch style="flex:none">Serverdaten suchen</button></div>
+    <label>Farbe</label><div class="swatches">${SWATCH.map((h) => `<button data-fhue="${h}" class="${a.hue === h ? 'on' : ''}" style="background:hsl(${h} 55% 38%)" aria-label="Farbe"></button>`).join('')}</div>
+    <label>IMAP-Server</label><div style="display:flex;gap:8px;align-items:center"><input class="in" id="f-imap" value="${esc(a.imap)}" placeholder="imap.example.org"><input class="in" id="f-iport" value="${a.imapPort}" style="width:84px">${sec('imap', a.imapSec)}</div>
+    <label>SMTP-Server</label><div style="display:flex;gap:8px;align-items:center"><input class="in" id="f-smtp" value="${esc(a.smtp)}" placeholder="smtp.example.org"><input class="in" id="f-sport" value="${a.smtpPort}" style="width:84px">${sec('smtp', a.smtpSec)}</div>
+    <label>Benutzername</label><input class="in" id="f-user" value="${esc(a.user)}">
+    <label>Passwort</label><input class="in" id="f-pass" type="password" value="${a.id ? '••••••••' : ''}"></div>
+    <div class="note">${ic('lock', 16)}<span>Das Passwort wird verschlüsselt auf diesem Rechner gespeichert. „Serverdaten suchen“ fragt nur die Domain der Adresse an.</span></div>
+    <div class="foot"><button class="btn ghost" data-ftest style="margin-right:auto">Verbindung testen</button><button class="btn" data-fcancel>Abbrechen</button><button class="btn pri" data-fsave>Speichern</button></div>`
+}
+function collectAcc() {
+  const g = (id) => ($(id) ? $(id).value : '')
+  Object.assign(FORM, { name: g('f-name') || FORM.name, addr: g('f-addr'), imap: g('f-imap'), imapPort: +g('f-iport') || 993, smtp: g('f-smtp'), smtpPort: +g('f-sport') || 587, user: g('f-user') })
+}
+function showAccForm(a, title) { FORM = { ...a }; veil(`<div class="sheetbox wide" role="dialog" aria-label="${title}">${accFormHtml(FORM, title)}</div>`) }
+
+let E = null
+const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')
+function editorHtml() {
+  return `<h3>${E.id ? 'Regel bearbeiten' : 'Neue Regel'}</h3>
+  <div class="form"><label>Name</label><input class="in" id="e-name" value="${esc(E.name)}" placeholder="Zum Beispiel: Rechnungen archivieren"><label>Konto</label><select class="sel" id="e-acc"><option value="all"${E.acc === 'all' ? ' selected' : ''}>Alle Konten</option><option value="work"${E.acc === 'work' ? ' selected' : ''}>Arbeit</option><option value="home"${E.acc === 'home' ? ' selected' : ''}>Privat</option></select></div>
+  <h2 style="margin-top:20px">Wenn</h2><div class="seg fit" style="margin:0 0 10px"><button data-emode="all" class="${E.mode === 'all' ? 'on' : ''}">alle Bedingungen zutreffen</button><button data-emode="any" class="${E.mode === 'any' ? 'on' : ''}">eine Bedingung zutrifft</button></div>
+  ${E.conds.map((c, i) => `<div class="crow" data-ci="${i}"><select class="sel" data-f>${opt(FIELDS, c[0])}</select><select class="sel" data-o>${opt(OPS, c[1])}</select><input class="in" data-v value="${esc(c[2])}" placeholder="Wert"><button class="tb ico" aria-label="Bedingung entfernen" data-erc="${i}">${ic('x', 16)}</button></div>`).join('')}
+  <button class="btn ghost" data-eadd="c">${ic('plus', 15)}Bedingung</button>
+  <h2>Dann</h2>
+  ${E.acts.map((a, i) => `<div class="crow act" data-ai="${i}"><select class="sel" data-a>${opt(ACTS, a[0])}</select>${NEEDS.includes(a[0]) ? `<input class="in" data-p value="${esc(a[1])}" placeholder="${a[0] === 'move' ? 'Ordner' : a[0] === 'tag' ? 'Tag' : 'Adresse'}">` : '<span></span>'}<button class="tb ico" aria-label="Aktion entfernen" data-era="${i}">${ic('x', 16)}</button></div>`).join('')}
+  <button class="btn ghost" data-eadd="a">${ic('plus', 15)}Aktion</button>
+  <div class="note">${ic('eye', 16)}<span>Die Regel gilt für neue Nachrichten. „Testen“ zeigt, auf wie viele der vorhandenen sie passen würde.</span></div>
+  <div class="foot"><button class="btn ghost" data-etest style="margin-right:auto">Testen</button><button class="btn" data-ecancel>Abbrechen</button><button class="btn pri" data-esave>Speichern</button></div>`
+}
+function collectRule() {
+  if (!$('e-name')) return
+  E.name = $('e-name').value; E.acc = $('e-acc').value
+  E.conds = [...document.querySelectorAll('#veilbox .crow[data-ci]')].map((r) => [r.querySelector('[data-f]').value, r.querySelector('[data-o]').value, r.querySelector('[data-v]').value])
+  E.acts = [...document.querySelectorAll('#veilbox .crow[data-ai]')].map((r) => [r.querySelector('[data-a]').value, r.querySelector('[data-p]') ? r.querySelector('[data-p]').value : ''])
+}
+function showEditor() { veil(`<div class="sheetbox wide" role="dialog" aria-label="Regel">${editorHtml()}</div>`) }
+function confirmBox(title, text, ok, fn) {
+  veil(`<div class="sheetbox" role="alertdialog"><h3>${title}</h3><p style="color:var(--muted);line-height:1.5">${text}</p><div class="foot"><button class="btn" data-fcancel>Abbrechen</button><button class="btn danger" data-fok>${ok}</button></div></div>`)
+  confirmBox.fn = fn
+}
+
+/* ---------- every click of the settings ---------- */
+function settingsClick(e) {
+  const t = e.target, q = (s) => t.closest(s)
+  let m
+  if ((m = q('[data-sback]'))) { S.view = 'mail'; render(); return true }
+  if ((m = q('[data-page]'))) { ST.page = m.dataset.page; renderSettingsView(); return true }
+  if ((m = q('[data-tog]'))) { ST[m.dataset.tog] = !ST[m.dataset.tog]; applySettings(); renderSettingsView(); return true }
+  if ((m = q('[data-set]'))) { const [k, v] = m.dataset.set.split(':'); ST[k] = /^\d+$/.test(v) && k === 'undo' ? +v : v; applySettings(); renderSettingsView(); return true }
+  if ((m = q('[data-swld]'))) { document.documentElement.dataset.style = m.dataset.swld; renderSettingsView(); return true }
+  // accounts
+  if ((m = q('[data-accedit]'))) { const a = ACCS.find((x) => x.id === m.dataset.accedit); showAccForm(a, 'Konto bearbeiten'); return true }
+  if ((m = q('[data-accadd]'))) { showAccForm({ id: '', name: '', addr: '', hue: 270, imap: '', imapPort: 993, imapSec: 'TLS', smtp: '', smtpPort: 587, smtpSec: 'STARTTLS', user: '', status: 'ok', ids: [] }, 'Konto hinzufügen'); return true }
+  if ((m = q('[data-accdel]'))) { const a = ACCS.find((x) => x.id === m.dataset.accdel); confirmBox('Konto entfernen?', `„${esc(a.name)}“ (${esc(a.addr)}) wird aus Waxy entfernt, samt der Nachrichten auf diesem Rechner. Auf dem Server bleibt alles, wie es ist.`, 'Entfernen', () => { ACCS.splice(ACCS.indexOf(a), 1); closeVeil(); renderSettingsView(); toast('Konto entfernt.') }); return true }
+  if ((m = q('[data-fhue]'))) { collectAcc(); FORM.hue = +m.dataset.fhue; veil(`<div class="sheetbox wide">${accFormHtml(FORM, FORM.id ? 'Konto bearbeiten' : 'Konto hinzufügen')}</div>`); return true }
+  if ((m = q('[data-fsec]'))) { collectAcc(); const [k, v] = m.dataset.fsec.split(':'); FORM[k + 'Sec'] = v; veil(`<div class="sheetbox wide">${accFormHtml(FORM, FORM.id ? 'Konto bearbeiten' : 'Konto hinzufügen')}</div>`); return true }
+  if (q('[data-fsearch]')) { collectAcc(); const d = (FORM.addr.split('@')[1] || 'example.org'); FORM.imap = 'imap.' + d; FORM.smtp = 'smtp.' + d; FORM.imapPort = 993; FORM.smtpPort = 587; FORM.imapSec = 'TLS'; FORM.smtpSec = 'STARTTLS'; FORM.user = FORM.addr; veil(`<div class="sheetbox wide">${accFormHtml(FORM, FORM.id ? 'Konto bearbeiten' : 'Konto hinzufügen')}</div>`); toast('Gefunden: ' + d + ' (nur die Domain wurde angefragt).'); return true }
+  if (q('[data-ftest]')) { toast('Verbindung steht: Anmeldung am IMAP- und SMTP-Server gelungen.'); return true }
+  if (q('[data-fcancel]')) { closeVeil(); return true }
+  if (q('[data-fok]')) { confirmBox.fn && confirmBox.fn(); return true }
+  if (q('[data-fsave]')) {
+    collectAcc()
+    if (!FORM.addr.includes('@')) { toast('Bitte eine gültige Adresse angeben.'); return true }
+    const { ids, ...rest } = FORM
+    if (FORM.id) Object.assign(ACCS.find((x) => x.id === FORM.id), rest)
+    else ACCS.push({ ...rest, id: 'n' + Date.now(), ids: [{ name: FORM.name, addr: FORM.addr, def: true, sig: '' }] })
+    closeVeil(); renderSettingsView(); toast('Konto gespeichert.'); return true
+  }
+  if ((m = q('[data-idadd]'))) { const a = ACCS.find((x) => x.id === m.dataset.idadd); veil(`<div class="sheetbox"><h3>Absender hinzufügen</h3><div class="form"><label>Name</label><input class="in" id="i-name"><label>Adresse</label><input class="in" id="i-addr" placeholder="alias@example.org"><label>Signatur</label><input class="in" id="i-sig"></div><div class="foot"><button class="btn" data-fcancel>Abbrechen</button><button class="btn pri" data-isave="${a.id}">Hinzufügen</button></div></div>`); return true }
+  if ((m = q('[data-isave]'))) { const a = ACCS.find((x) => x.id === m.dataset.isave); if (!$('i-addr').value.includes('@')) { toast('Bitte eine gültige Adresse angeben.'); return true } a.ids.push({ name: $('i-name').value || a.name, addr: $('i-addr').value, def: false, sig: $('i-sig').value }); closeVeil(); renderSettingsView(); toast('Absender hinzugefügt.'); return true }
+  if ((m = q('[data-iddef]'))) { const [id, n] = m.dataset.iddef.split(':'); const a = ACCS.find((x) => x.id === id); a.ids.forEach((i, k) => (i.def = k === +n)); renderSettingsView(); return true }
+  if ((m = q('[data-iddel]'))) { const [id, n] = m.dataset.iddel.split(':'); const a = ACCS.find((x) => x.id === id); if (a.ids.length < 2) { toast('Ein Konto braucht mindestens einen Absender.'); return true } const was = a.ids[+n].def; a.ids.splice(+n, 1); if (was) a.ids[0].def = true; renderSettingsView(); return true }
+  // rules
+  if ((m = q('[data-ruleon]'))) { const r = RULES.find((x) => x.id === +m.dataset.ruleon); r.on = !r.on; renderSettingsView(); return true }
+  if ((m = q('[data-rulemove]'))) { const [id, d] = m.dataset.rulemove.split(':'); const i = RULES.findIndex((x) => x.id === +id), j = i + +d; if (RULES[j]) { [RULES[i], RULES[j]] = [RULES[j], RULES[i]]; renderSettingsView() } return true }
+  if ((m = q('[data-ruledel]'))) { const r = RULES.find((x) => x.id === +m.dataset.ruledel); confirmBox('Regel löschen?', `„${esc(r.name)}“ wird gelöscht. Nachrichten, auf die sie schon angewendet wurde, bleiben, wie sie sind.`, 'Löschen', () => { RULES = RULES.filter((x) => x !== r); closeVeil(); renderSettingsView(); toast('Regel gelöscht.') }); return true }
+  if ((m = q('[data-ruleedit]'))) { const id = m.dataset.ruleedit; E = id === 'new' ? { id: 0, name: '', acc: ST.ruleAcc === 'all' ? 'all' : ST.ruleAcc, on: true, mode: 'all', conds: [['subject', 'contains', '']], acts: [['move', '']], hits: 0 } : JSON.parse(JSON.stringify(RULES.find((x) => x.id === +id))); showEditor(); return true }
+  if ((m = q('[data-emode]'))) { collectRule(); E.mode = m.dataset.emode; showEditor(); return true }
+  if ((m = q('[data-eadd]'))) { collectRule(); m.dataset.eadd === 'c' ? E.conds.push(['subject', 'contains', '']) : E.acts.push(['tag', '']); showEditor(); return true }
+  if ((m = q('[data-erc]'))) { collectRule(); if (E.conds.length > 1) E.conds.splice(+m.dataset.erc, 1); showEditor(); return true }
+  if ((m = q('[data-era]'))) { collectRule(); if (E.acts.length > 1) E.acts.splice(+m.dataset.era, 1); showEditor(); return true }
+  if (q('[data-etest]')) { collectRule(); toast(`Die Regel würde auf ${E.conds.some((c) => c[2]) ? 3 : 0} der vorhandenen Nachrichten passen.`); return true }
+  if (q('[data-ecancel]')) { closeVeil(); return true }
+  if (q('[data-esave]')) {
+    collectRule()
+    if (!E.name.trim()) { toast('Bitte der Regel einen Namen geben.'); return true }
+    if (E.conds.every((c) => !c[2] && !['attach'].includes(c[0]))) { toast('Mindestens eine Bedingung braucht einen Wert.'); return true }
+    if (E.id) RULES[RULES.findIndex((x) => x.id === E.id)] = E; else RULES.push({ ...E, id: Date.now() })
+    closeVeil(); renderSettingsView(); toast('Regel gespeichert.'); return true
+  }
+  return false
+}
+document.addEventListener('change', (e) => { if (e.target.matches('#veilbox [data-a]')) { collectRule(); showEditor() } })
+
+/* ---------- one handler for everything ---------- */
+document.addEventListener('click', (e) => {
+  const t = e.target
+  if (t === $('veil')) return closeVeil()
+  if (settingsClick(e)) return
+  const th = t.closest('[data-th]'); if (th) { document.documentElement.dataset.theme = th.dataset.th; renderList(); return showSettings() }
+  const w = t.closest('[data-world]'); if (w) { document.documentElement.dataset.style = w.dataset.world; render(); return showSettings() }
+  const d = t.closest('[data-dense]'); if (d) { S.dense = d.dataset.dense === '1'; document.body.style.setProperty('--rowpad', S.dense ? '6px' : '10px'); document.querySelectorAll('.row').forEach((r) => (r.style.paddingBlock = S.dense ? '6px' : '10px')); return showSettings() }
+  const a = t.closest('[data-acc]'); if (a) { S.acc = a.dataset.acc; return render() }
+  const f = t.closest('[data-folder]'); if (f) return go(f.dataset.folder)
+  const tg = t.closest('[data-tag]'); if (tg) { S.tag = S.tag === tg.dataset.tag ? null : tg.dataset.tag; S.folder = 'inbox'; S.cur = null; return render() }
+  const fl = t.closest('[data-fil]'); if (fl) { S.fil.has(fl.dataset.fil) ? S.fil.delete(fl.dataset.fil) : S.fil.add(fl.dataset.fil); return renderList() }
+  const g = t.closest('[data-grp]'); if (g) { S.folded.has(g.dataset.grp) ? S.folded.delete(g.dataset.grp) : S.folded.add(g.dataset.grp); return renderList() }
+  const rr = t.closest('[data-row]'); if (rr) { e.stopPropagation(); const id = +rr.closest('.row').dataset.id; if (rr.dataset.row === 'star') return act('star', id); S.cur = id; return act(rr.dataset.row === 'read' ? 'unreadcur' : rr.dataset.row) }
+  const av = t.closest('[data-avatar]'); if (av) { const id = +av.closest('.row').dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); return renderList() }
+  const row = t.closest('.row'); if (row) { if (S.sel.size) { const id = +row.dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); return renderList() } return open(+row.dataset.id) }
+  const ac = t.closest('[data-act]'); if (ac) return act(ac.dataset.act)
+})
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; renderList() } })
+document.addEventListener('keydown', (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return showPalette() }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && S.compose) return act('csend')
+  if (e.key === 'Escape') { if ($('veil').classList.contains('on')) return closeVeil(); if (S.view === 'settings' && !typing) { S.view = 'mail'; return render() } if (typing) return document.activeElement.blur(); if (S.sel.size) { S.sel.clear(); return render() } if (S.compose) return act('cclose'); return }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || S.view === 'settings') return
+  const k = e.key
+  if (k === '/') { e.preventDefault(); return $('q')?.focus() }
+  if (k === '?') return showKeys()
+  if (k === 'c') return act('compose')
+  if (k === 'j') return step(1)
+  if (k === 'k') return step(-1)
+  if (k === 'e') return act('archive')
+  if (k === '#') return act('trash')
+  if (k === 'r') return act('reply')
+  if (k === 's') return act('star')
+  if (k === 'u') return act('unreadcur')
+  if (k === 'x' && S.cur) { S.sel.has(S.cur) ? S.sel.delete(S.cur) : S.sel.add(S.cur); return renderList() }
+  if (k === 'Enter' && S.cur) return $('quick')?.focus()
+})
+$('i-s').innerHTML = ic('search', 15)
+applyTheme(); addEventListener('hashchange', () => { applyTheme(); render() })
+S.cur = 1; MESSAGES.find((m) => m.id === 1).unread = false
+render()
+// ?open=compose, reply, palette, keys, settings or select: a view of the prototype that is open at once, for looking at it and for screenshots.
+const first = new URLSearchParams(location.search).get('open')
+if (first === 'compose') openCompose()
+else if (first === 'reply') act('reply')
+else if (first === 'palette') showPalette()
+else if (first === 'keys') showKeys()
+else if (first === 'settings') showSettings()
+else if (first === 'select') { S.sel.add(1); S.sel.add(2); renderList() }
+else if (['appearance', 'lists', 'addresses', 'security', 'notifications', 'accounts', 'rules', 'backup'].includes(first)) { S.view = 'settings'; ST.page = first; render() }
+else if (first === 'editrule') { S.view = 'settings'; ST.page = 'rules'; render(); settingsClick({ target: document.querySelector('[data-ruleedit]') }) }
+else if (first === 'editaccount') { S.view = 'settings'; ST.page = 'accounts'; render(); settingsClick({ target: document.querySelector('[data-accedit]') }) }
+</script>
+</body>
+</html>

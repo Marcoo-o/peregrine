@@ -1,0 +1,61 @@
+# Builds the installers of the desktop application, for Windows, Linux and macOS, on every pull request.
+#
+# The release workflow builds the same three for a tag; this builds them before that, so that a change that breaks
+# one of the installers is seen on its pull request and not on the day of a release. What is built is left as
+# artifacts of the run (and published nowhere), unsigned, as the release has it. The runners are free for a public
+# repository, macOS ones too.
+#
+# Not run for a change that only touches the phone application or the notes: nothing in them reaches the desktop.
+# The type check and the tests are ci.yml's, so they are not made twice here.
+name: Desktop
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'apps/mobile/**'
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      # One platform failing should not hide whether the others built.
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifacts: dist/*.exe
+          - os: macos-latest
+            script: dist:mac
+            artifacts: dist/*.dmg
+          - os: ubuntu-latest
+            script: dist:linux
+            artifacts: |
+              dist/*.AppImage
+              dist/*.deb
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # See the note in ci.yml: the lockfile needs npm 11 to be read as written.
+      - run: npm install -g npm@11
+
+      - run: npm ci
+
+      # `--publish never`: electron-builder starts publishing on its own when it sees a git tag.
+      - run: npm run ${{ matrix.script }} -- --publish never
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: waxy-desktop-${{ runner.os }}
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error
