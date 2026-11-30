@@ -158,6 +158,9 @@
       "account": "Cuenta",
       "folder": "Carpeta"
     },
+    "sortBy": "Ordenar por",
+    "sortAscending": "Ascendente",
+    "sortDescending": "Descendente",
     "specialUse": {
       "inbox": "Bandeja de entrada",
       "drafts": "Borradores",

@@ -158,6 +158,9 @@
       "account": "Compte",
       "folder": "Dossier"
     },
+    "sortBy": "Trier par",
+    "sortAscending": "Croissant",
+    "sortDescending": "Décroissant",
     "specialUse": {
       "inbox": "Boîte de réception",
       "drafts": "Brouillons",

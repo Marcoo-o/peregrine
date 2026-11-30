@@ -158,6 +158,9 @@
       "account": "Account",
       "folder": "Folder"
     },
+    "sortBy": "Sort by",
+    "sortAscending": "Ascending",
+    "sortDescending": "Descending",
     "specialUse": {
       "inbox": "Inbox",
       "drafts": "Drafts",

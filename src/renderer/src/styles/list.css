@@ -52,33 +52,217 @@
   border-color: transparent;
 }
 
-/* The table: a header that is a label and not a bar, and rows that are fields. */
-.message-table-header {
-  background: none;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
+/* The bar to sort by, above the cards. */
+.message-sortbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem 0;
+}
+
+.message-sort-field select {
+  padding: 0.15rem 1.4rem 0.15rem 0.6rem;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.message-sort-field select:hover {
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.message-sortbar .icon-button {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  color: var(--text-muted);
 }
 
 .message-table-body {
-  padding: 0.35rem 0.5rem 0.5rem;
+  padding: 0.2rem 0.4rem 0.5rem;
 }
 
+/* ---- the card: the picture of the sender, and beside it who and when, the subject and the beginning of the text. */
 .message-row {
-  border-bottom: none;
-  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 0 14px;
+  border: none;
+  border-radius: 16px;
+  font-size: var(--list-font);
+  box-shadow: none;
 }
 
 .message-row:hover {
-  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .message-row.selected {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
-/* The active row is told by its field and a bar on the left that follows the rounding. */
 .message-row.active {
   background: var(--accent-soft);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: none;
+}
+
+.message-row-account {
+  position: absolute;
+  left: 3px;
+  top: 22%;
+  width: 4px;
+  height: 56%;
+  border-radius: 2px;
+}
+
+.card-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.card-tick {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.message-row.selected .card-tick {
+  display: grid;
+}
+
+.card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.card-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.card-who b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.message-row-date {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.message-row.unread .card-who b,
+.message-row.unread .message-row-subject {
+  font-weight: 800;
+}
+
+.message-row.unread .message-row-date {
+  margin-right: 14px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-subject .message-row-subject {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.card-subject .message-row-attachment,
+.card-subject .message-row-flag {
+  flex: none;
+  display: flex;
+  color: var(--text-muted);
+}
+
+.card-subject .message-row-flag {
+  color: var(--warning);
+}
+
+.card-preview {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  display: block;
+  text-overflow: ellipsis;
+  flex: none;
+}
+
+.card-unread-dot {
+  position: absolute;
+  right: 12px;
+  top: 17px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* What the pointer finds on a card, over the date: flag and delete, in a small raised field. */
+.card-hover {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  display: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.35);
+}
+
+.message-row:hover .card-hover {
+  display: flex;
+}
+
+.message-row:hover .message-row-date,
+.message-row:hover .card-unread-dot {
+  visibility: hidden;
+}
+
+.card-hover .flag-button,
+.card-hover .row-delete-button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+.card-hover .flag-button.flagged {
+  color: var(--warning);
+}
+
+.card-hover .flag-button:hover:not(:disabled),
+.card-hover .row-delete-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
 }

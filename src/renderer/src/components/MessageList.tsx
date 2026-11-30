@@ -4,26 +4,21 @@ import { List, useListRef, type RowComponentProps } from 'react-window'
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   ChevronRight,
   Clock,
   FolderInput,
   Paperclip,
-  Star
+  Star,
+  Trash2
 } from 'lucide-react'
-import type { AccountSummary, Density, MessageSummary } from '@waxy/core/types'
-import {
-  COLUMN_MAX_WIDTH,
-  COLUMN_MIN_WIDTH,
-  MESSAGE_COLUMNS,
-  parseColumns,
-  parseColumnWidths,
-  widthOf,
-  type MessageColumnId
-} from '@waxy/core/messageColumns'
+import type { AccountSummary, Density, MessageSortField, MessageSummary } from '@waxy/core/types'
+import { avatarColor, initialsOf } from '@waxy/core/avatarColor'
+import { DEFAULT_STYLE, STYLES } from '@waxy/core/colourWorlds'
 import { useMailboxStore } from '@renderer/state/mailboxStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { useElementSize } from '@renderer/hooks/useElementSize'
-import { formatBytes, formatListDate } from '@renderer/util/format'
+import { formatListDate } from '@renderer/util/format'
 import { threadRows } from '@renderer/util/threading'
 import { folderLabel } from '@renderer/util/folderLabel'
 import { useTagsStore } from '@renderer/state/tagsStore'
@@ -43,31 +38,24 @@ interface MessageListProps {
 }
 
 // react-window needs concrete pixel heights, so the density tokens are mirrored here rather
-// than read back from CSS.
+// than read back from CSS, and they are multiplied by the font scale: a card is made of lines
+// of text, which grow with it.
 //
-// One value per density now. The preview used to sit as a second line under the subject and
-// grew the row from 34 to 56 pixels. It now stands behind the subject on the same line, so it
-// costs no height at all and the two line case is gone.
-const ROW_HEIGHTS: Record<Density, number> = {
-  comfortable: 34,
-  cozy: 30,
-  compact: 26
+// A card is the picture of the sender with three lines beside it: who and when, the subject and
+// what the message begins with. Without the preview (or with "only the subject") it is two.
+const CARD_HEIGHTS: Record<Density, { full: number; short: number }> = {
+  comfortable: { full: 84, short: 62 },
+  cozy: { full: 76, short: 56 },
+  compact: { full: 66, short: 48 }
 }
 
-/**
- * Row height for the subject only view.
- *
- * Without sender, date and size a row is one line of text, and that needs barely more height
- * than its own type. Still graded by density, because someone who sets the list roomy wants it
- * roomy here too. At the base font size 22 pixels is the line height plus three pixels of
- * padding on each side. Below that the letters of two rows start to touch.
- */
-const SUBJECT_ONLY_HEIGHTS: Record<Density, number> = {
-  comfortable: 26,
-  cozy: 24,
-  compact: 22
-}
-
+/** The fields the list can be sorted by, and the column text that names each. */
+const SORT_FIELDS: Array<{ field: MessageSortField; label: string }> = [
+  { field: 'date', label: 'date' },
+  { field: 'from', label: 'participants' },
+  { field: 'subject', label: 'subject' },
+  { field: 'size', label: 'size' }
+]
 
 /** Weekday and time. The two things one wants from a reminder, in the width of a badge. */
 function formatSnooze(until: number): string {
@@ -100,8 +88,6 @@ function MessageList({
 }: MessageListProps): JSX.Element {
   const { t, i18n } = useTranslation()
   const settings = useSettingsStore((s) => s.settings)
-  const setLocalSettings = useSettingsStore((s) => s.setLocal)
-  const updateSettings = useSettingsStore((s) => s.update)
   const { density, showPreviewText, subjectOnly, threadView } = settings
   const { sort, toggleSort, selectedIds, activeId, setSelection, folders } = useMailboxStore()
   const [containerRef, { height }] = useElementSize<HTMLDivElement>()
@@ -110,8 +96,11 @@ function MessageList({
   const lastClickedIndex = useRef<number>(0)
   const [collapsedThreads, setCollapsedThreads] = useState<Set<string>>(new Set())
 
-  // The preview no longer takes part here. It sits on the same line and costs no height.
-  const rowHeight = subjectOnly ? SUBJECT_ONLY_HEIGHTS[density] : ROW_HEIGHTS[density]
+  const showPreviewLine = showPreviewText && !subjectOnly
+  const rowHeight = Math.round(
+    CARD_HEIGHTS[density][showPreviewLine ? 'full' : 'short'] * settings.fontScale
+  )
+  const world = STYLES.includes(settings.style) ? settings.style : DEFAULT_STYLE
   const ownAddresses = new Set(accounts.map((account) => account.emailAddress.toLowerCase()))
   const accountColors = new Map(accounts.map((account) => [account.id, account.color]))
   const accountNames = new Map(
@@ -149,112 +138,6 @@ function MessageList({
       row.threadSize > 1 ? t('mailbox.threadSize', { count: row.threadSize }) : ''
     ]
     return parts.filter((part) => part).join(', ')
-  }
-
-  const visibleColumns = useMemo(
-    // The chosen columns stay stored, so switching back brings them straight back.
-    () => (subjectOnly ? ['subject' as const] : parseColumns(settings.messageColumns)),
-    [settings.messageColumns, subjectOnly]
-  )
-  const columnWidths = useMemo(() => parseColumnWidths(settings.columnWidths), [settings.columnWidths])
-
-  /**
-   * Column template shared by the header and every row.
-   *
-   * Built here rather than in CSS because both the set of columns and their widths are the
-   * user's choice. The subject gets `1fr` with a floor, so widening another column eats into
-   * the subject instead of pushing the table wider than its container.
-   */
-  const gridTemplate = [
-    'var(--account-column)',
-    '22px',
-    '20px',
-    // minmax rather than a bare width: a fixed track cannot shrink, so on a narrow window the
-    // row would grow past its container and the last columns would be cut off instead of the
-    // table simply getting tighter. The floor is per column and not zero. A track squeezed
-    // to nothing does not shrink its text, it lets it run over the column beside it.
-    ...visibleColumns.map((id) => {
-      const column = MESSAGE_COLUMNS[id]
-      const width = widthOf(id, columnWidths)
-      return column.flexible
-        ? `minmax(${column.minWidth}px, 1fr)`
-        : `minmax(${Math.min(column.minWidth, width)}px, ${width}px)`
-    }),
-    '22px'
-  ].join(' ')
-
-  /**
-   * Dragging the boundary between two columns.
-   *
-   * The boundary moves **both** neighbours in opposite directions. What the left one gives up,
-   * the right one takes, and the other way round. That is the only way to satisfy two things at
-   * once that both feel self evident and that otherwise contradict each other under a flexible
-   * column. The line follows the pointer, and dragging left makes the column left of it
-   * narrower.
-   *
-   * Why they otherwise contradict each other: the subject column is `1fr` and absorbs every
-   * change. Change only the left column and the subject compensates, so the boundary stays put.
-   * Change only the right one and the boundary moves, but the wrong column shrinks. Moving both
-   * in opposite directions keeps the sum of the fixed columns the same, the subject does not
-   * budge, and the boundary shifts by exactly the distance the pointer travelled.
-   *
-   * When the left neighbour is the flexible column there is nothing to set there. Only the
-   * right one moves, the subject compensates on its own, and the boundary follows all the same.
-   *
-   * The width is written to local state while dragging and only persisted on release. Otherwise
-   * every pixel of movement would be a database write.
-   */
-  function startColumnResize(
-    left: MessageColumnId | null,
-    right: MessageColumnId,
-    event: React.PointerEvent
-  ): void {
-    event.preventDefault()
-    const startX = event.clientX
-    const startLeft = left ? widthOf(left, columnWidths) : 0
-    const startRight = widthOf(right, columnWidths)
-    const handle = event.currentTarget as HTMLElement
-    handle.setPointerCapture(event.pointerId)
-
-    /**
-     * How far both sides can travel together.
-     *
-     * Without this shared limit one column would hit its bound while the other kept growing.
-     * The sum would no longer add up, the subject would jump, and the line would run away from
-     * the pointer. So the travel itself is clamped rather than each width on its own.
-     */
-    const clamp = (raw: number): number => {
-      const range = (start: number, min: number, max: number): [number, number] => [
-        min - start,
-        max - start
-      ]
-      const [minR, maxR] = range(startRight, COLUMN_MIN_WIDTH, COLUMN_MAX_WIDTH)
-      // The right column moves the other way, so its bounds are mirrored.
-      let lower = -maxR
-      let upper = -minR
-      if (left) {
-        const [minL, maxL] = range(startLeft, COLUMN_MIN_WIDTH, COLUMN_MAX_WIDTH)
-        lower = Math.max(lower, minL)
-        upper = Math.min(upper, maxL)
-      }
-      return Math.min(upper, Math.max(lower, raw))
-    }
-
-    let widths: Record<string, number> = columnWidths
-    const onMove = (move: PointerEvent): void => {
-      const delta = clamp(move.clientX - startX)
-      widths = { ...columnWidths, [right]: startRight - delta }
-      if (left) widths[left] = startLeft + delta
-      setLocalSettings({ columnWidths: JSON.stringify(widths) })
-    }
-    const onUp = (): void => {
-      handle.releasePointerCapture(event.pointerId)
-      handle.removeEventListener('pointermove', onMove)
-      handle.removeEventListener('pointerup', onUp)
-      void updateSettings({ columnWidths: JSON.stringify(widths) })
-    }
-    handle.addEventListener('pointermove', onMove)
-    handle.addEventListener('pointerup', onUp)
   }
 
   function toggleThread(threadId: string): void {
@@ -311,6 +194,7 @@ function MessageList({
   function Row({ ariaAttributes, index, style }: RowComponentProps): JSX.Element {
     const row = rows[index]
     const message = row.message
+    const who = message.fromName || message.fromAddress
     const classNames = ['message-row']
     if (selected.has(message.id)) classNames.push('selected')
     if (message.id === activeId) classNames.push('active')
@@ -347,8 +231,7 @@ function MessageList({
           onContextMenu(message, event.clientX, event.clientY)
         }}
       >
-        {/* Always rendered, even at zero width: the header carries the same placeholder, and
-            dropping it here would shift every following cell out of its column. */}
+        {/* The stripe of the account, where a unified view mixes several. */}
         <span
           className="message-row-account"
           style={{
@@ -357,139 +240,126 @@ function MessageList({
               : 'transparent'
           }}
         />
-        <button
-          className={message.isFlagged ? 'flag-button flagged' : 'flag-button'}
-          aria-label={t('mailbox.toggleFlag')}
-          title={t('mailbox.toggleFlag')}
-          onClick={(event) => {
-            event.stopPropagation()
-            onToggleFlag(message)
-          }}
+        <span
+          className="card-avatar"
+          style={{ background: avatarColor(who, world) }}
+          aria-hidden="true"
         >
-          <Star size={13} strokeWidth={1.75} fill={message.isFlagged ? 'currentColor' : 'none'} />
-        </button>
-        <span className="message-row-attachment">
-          {message.hasAttachments && <Paperclip size={12} strokeWidth={1.75} />}
+          <span className="card-initials">{initialsOf(who)}</span>
+          <span className="card-tick">
+            <Check size={18} strokeWidth={2.5} />
+          </span>
         </span>
-        {/* Cells follow the configured column order, so header and row can never drift. */}
-        {visibleColumns.map((id) => {
-          switch (id) {
-            case 'subject':
+        <div className="card-body">
+          <div className="card-line card-who">
+            <b className="message-row-participants">{participantsOf(message, ownAddresses)}</b>
+            <span className="message-row-date">
+              {formatListDate(message.date, i18n.language, settings.dateFormat)}
+            </span>
+          </div>
+          <div className="card-line card-subject" style={{ paddingLeft: `${row.depth * 0.9}rem` }}>
+            {/* Still listed here because it is still here: the move was decided without a
+                connection and has not reached the server yet. Saying where it is headed beats
+                letting it vanish into no folder at all. */}
+            {message.pendingMoveTo !== null && (
+              <span
+                className="message-row-pending-move"
+                title={t('mailbox.pendingMoveTo', {
+                  folder: folderNames.get(message.pendingMoveTo) ?? ''
+                })}
+              >
+                <FolderInput size={10} strokeWidth={2} />
+                {folderNames.get(message.pendingMoveTo) ?? ''}
+              </span>
+            )}
+            {/* A message put aside is only visible in the reminder list and in a search, and
+                in both the time is the reason it is there. */}
+            {message.snoozedUntil !== null && (
+              <span
+                className="message-row-snooze"
+                title={t('snooze.until', { when: formatSnooze(message.snoozedUntil) })}
+              >
+                <Clock size={10} strokeWidth={2} />
+                {formatSnooze(message.snoozedUntil)}
+              </span>
+            )}
+            {/* Dots rather than chips: the colour is what carries the information, and full
+                labels would crowd out the subject itself. */}
+            {message.tagKeywords.map((keyword) => {
+              const tag = tagsByKeyword.get(keyword)
+              if (!tag) return null
               return (
-                <div
-                  key={id}
-                  className="message-row-main"
-                  style={{ paddingLeft: `${row.depth * 0.9}rem` }}
-                >
-                  <span className="message-row-subject">
-                    {/* Still listed here because it is still here: the move was decided
-                        without a connection and has not reached the server yet. Saying where
-                        it is headed beats letting it vanish into no folder at all. */}
-                    {message.pendingMoveTo !== null && (
-                      <span
-                        className="message-row-pending-move"
-                        title={t('mailbox.pendingMoveTo', {
-                          folder: folderNames.get(message.pendingMoveTo) ?? ''
-                        })}
-                      >
-                        <FolderInput size={10} strokeWidth={2} />
-                        {folderNames.get(message.pendingMoveTo) ?? ''}
-                      </span>
-                    )}
-                    {/* A message put aside is only visible in the reminder list and in a
-                        search, and in both the time is the reason it is there. */}
-                    {message.snoozedUntil !== null && (
-                      <span
-                        className="message-row-snooze"
-                        title={t('snooze.until', { when: formatSnooze(message.snoozedUntil) })}
-                      >
-                        <Clock size={10} strokeWidth={2} />
-                        {formatSnooze(message.snoozedUntil)}
-                      </span>
-                    )}
-                    {/* Dots rather than chips: in a dense list the colour is what carries the
-                        information, and full labels would crowd out the subject itself. */}
-                    {message.tagKeywords.map((keyword) => {
-                      const tag = tagsByKeyword.get(keyword)
-                      if (!tag) return null
-                      return (
-                        <span
-                          key={keyword}
-                          className="message-row-tag"
-                          style={{ background: tag.color }}
-                          title={tag.name}
-                        />
-                      )
-                    })}
-                    {row.threadSize > 1 && (
-                      <button
-                        className="thread-toggle"
-                        title={t('mailbox.toggleThread')}
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          toggleThread(row.threadId)
-                        }}
-                      >
-                        <ChevronRight
-                          size={12}
-                          strokeWidth={2}
-                          className={
-                            collapsedThreads.has(row.threadId) ? 'chevron-toggle' : 'chevron-toggle expanded'
-                          }
-                        />
-                        {row.threadSize}
-                      </button>
-                    )}
-                    {message.subject || t('mailbox.noSubject')}
-                  </span>
-                  {showPreviewText && message.previewText && (
-                    <span className="message-row-preview">{message.previewText}</span>
-                  )}
-                </div>
+                <span
+                  key={keyword}
+                  className="message-row-tag"
+                  style={{ background: tag.color }}
+                  title={tag.name}
+                />
               )
-            case 'participants':
-              return (
-                <span key={id} className="message-row-participants">
-                  {participantsOf(message, ownAddresses)}
-                </span>
-              )
-            case 'date':
-              return (
-                <span key={id} className="message-row-date">
-                  {formatListDate(message.date, i18n.language, settings.dateFormat)}
-                </span>
-              )
-            case 'size':
-              return (
-                <span key={id} className="message-row-size">
-                  {formatBytes(message.sizeBytes, i18n.language)}
-                </span>
-              )
-            case 'account':
-              return (
-                <span key={id} className="message-row-meta">
-                  {accountNames.get(message.accountId) ?? ''}
-                </span>
-              )
-            case 'folder':
-              return (
-                <span key={id} className="message-row-meta">
-                  {folderNames.get(message.folderId) ?? ''}
-                </span>
-              )
-          }
-        })}
-        <button
-          className="row-delete-button"
-          aria-label={t('mailbox.delete')}
-          title={t('mailbox.delete')}
-          onClick={(event) => {
-            event.stopPropagation()
-            onDeleteRow(message)
-          }}
-        >
-          ×
-        </button>
+            })}
+            {row.threadSize > 1 && (
+              <button
+                className="thread-toggle"
+                title={t('mailbox.toggleThread')}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  toggleThread(row.threadId)
+                }}
+              >
+                <ChevronRight
+                  size={12}
+                  strokeWidth={2}
+                  className={
+                    collapsedThreads.has(row.threadId) ? 'chevron-toggle' : 'chevron-toggle expanded'
+                  }
+                />
+                {row.threadSize}
+              </button>
+            )}
+            <span className="message-row-subject">{message.subject || t('mailbox.noSubject')}</span>
+            {message.hasAttachments && (
+              <span className="message-row-attachment">
+                <Paperclip size={13} strokeWidth={1.75} />
+              </span>
+            )}
+            {message.isFlagged && (
+              <span className="message-row-flag">
+                <Star size={13} strokeWidth={1.75} fill="currentColor" />
+              </span>
+            )}
+          </div>
+          {showPreviewLine && (
+            <div className="card-line card-preview message-row-preview">
+              {message.previewText || '\u00a0'}
+            </div>
+          )}
+        </div>
+        {!message.isRead && <span className="card-unread-dot" aria-hidden="true" />}
+        {/* What the pointer finds on a card: flag and delete, over the date. */}
+        <span className="card-hover">
+          <button
+            className={message.isFlagged ? 'flag-button flagged' : 'flag-button'}
+            aria-label={t('mailbox.toggleFlag')}
+            title={t('mailbox.toggleFlag')}
+            onClick={(event) => {
+              event.stopPropagation()
+              onToggleFlag(message)
+            }}
+          >
+            <Star size={14} strokeWidth={1.75} fill={message.isFlagged ? 'currentColor' : 'none'} />
+          </button>
+          <button
+            className="row-delete-button"
+            aria-label={t('mailbox.delete')}
+            title={t('mailbox.delete')}
+            onClick={(event) => {
+              event.stopPropagation()
+              onDeleteRow(message)
+            }}
+          >
+            <Trash2 size={14} strokeWidth={1.75} />
+          </button>
+        </span>
       </div>
     )
   }
@@ -498,72 +368,33 @@ function MessageList({
     <div
       className="message-table"
       data-account-colors={showAccountColors ? 'on' : 'off'}
-      style={{ ['--message-columns' as string]: gridTemplate }}
     >
-      <div className="message-table-header">
-        <span className="message-header-account" />
-        <span className="message-header-flag">
-          <Star size={12} strokeWidth={1.75} />
-        </span>
-        <span className="message-header-attachment">
-          <Paperclip size={12} strokeWidth={1.75} />
-        </span>
-        {visibleColumns.map((id, index) => {
-          const spec = MESSAGE_COLUMNS[id]
-          const label = t(`mailbox.columns.${id}`)
-          const active = spec.sortField != null && sort.field === spec.sortField
-          /**
-           * The grip sits on the boundary to the column before it and moves both.
-           *
-           * That is why it belongs to the *right* of the two columns, because there the boundary
-           * lies on that column's left edge. The first column has no neighbour to its left and
-           * gets no grip.
-           *
-           * A flexible left neighbour has no width to set, so only the right one changes and the
-           * subject column compensates on its own.
-           */
-          const previous = visibleColumns[index - 1]
-          const grip =
-            index === 0
-              ? null
-              : { left: previous && MESSAGE_COLUMNS[previous].flexible ? null : previous, right: id }
-          return (
-            <button
-              key={id}
-              className={active ? 'column-header active' : 'column-header'}
-              onClick={() => spec.sortField && toggleSort(spec.sortField)}
-            >
-              {/* Eigenes Element, damit das Abschneiden hier sitzt und nicht am Knopf: Der
-                  Knopf muss den Griff über seinen Rand hinausragen lassen, ein `overflow:
-                  hidden` dort würde ihn abschneiden. */}
-              <span className="column-label">{label}</span>
-              {active &&
-                (sort.direction === 'asc' ? (
-                  <ArrowUp size={11} strokeWidth={2} />
-                ) : (
-                  <ArrowDown size={11} strokeWidth={2} />
-                ))}
-              {grip && (
-                // Inside the button, but swallowing the click: dragging the edge must not
-                // also re-sort the table.
-                <span
-                  className="column-resizer"
-                  role="separator"
-                  aria-orientation="vertical"
-                  aria-label={t('mailbox.resizeColumn', {
-                    column: t(`mailbox.columns.${grip.right}`)
-                  })}
-                  onClick={(e) => e.stopPropagation()}
-                  onPointerDown={(e) => {
-                    e.stopPropagation()
-                    startColumnResize(grip.left ?? null, grip.right, e)
-                  }}
-                />
-              )}
-            </button>
-          )
-        })}
-        <span className="message-header-actions" />
+      <div className="message-sortbar">
+        <label className="message-sort-field">
+          <select
+            value={sort.field}
+            aria-label={t('mailbox.sortBy')}
+            onChange={(event) => toggleSort(event.target.value as MessageSortField)}
+          >
+            {SORT_FIELDS.map(({ field, label }) => (
+              <option key={field} value={field}>
+                {t(`mailbox.columns.${label}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          className="icon-button"
+          onClick={() => toggleSort(sort.field)}
+          title={t(sort.direction === 'asc' ? 'mailbox.sortAscending' : 'mailbox.sortDescending')}
+          aria-label={t(sort.direction === 'asc' ? 'mailbox.sortAscending' : 'mailbox.sortDescending')}
+        >
+          {sort.direction === 'asc' ? (
+            <ArrowUp size={14} strokeWidth={1.75} />
+          ) : (
+            <ArrowDown size={14} strokeWidth={1.75} />
+          )}
+        </button>
       </div>
       <div className="message-table-body" ref={containerRef}>
         {height > 0 && (

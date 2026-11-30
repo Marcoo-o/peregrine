@@ -3,7 +3,6 @@ import type { DateFormat, Density, ThemeMode } from '@waxy/core/types'
 import { STYLES, STYLE_PALETTES } from '@waxy/core/colourWorlds'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import Segmented from '@renderer/components/Segmented'
-import ColumnSettings from './ColumnSettings'
 
 const themes: ThemeMode[] = ['system', 'light', 'dark']
 const densities: Density[] = ['comfortable', 'cozy', 'compact']
@@ -116,7 +115,6 @@ function AppearanceSection(): JSX.Element {
         </span>
       </label>
 
-      <ColumnSettings />
     </section>
   )
 }

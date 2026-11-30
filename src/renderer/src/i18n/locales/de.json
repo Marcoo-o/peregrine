@@ -158,6 +158,9 @@
       "account": "Konto",
       "folder": "Ordner"
     },
+    "sortBy": "Sortieren nach",
+    "sortAscending": "Aufsteigend",
+    "sortDescending": "Absteigend",
     "specialUse": {
       "inbox": "Posteingang",
       "drafts": "Entwürfe",

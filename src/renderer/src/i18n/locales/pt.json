@@ -158,6 +158,9 @@
       "account": "Conta",
       "folder": "Pasta"
     },
+    "sortBy": "Ordenar por",
+    "sortAscending": "Ascendente",
+    "sortDescending": "Descendente",
     "specialUse": {
       "inbox": "Caixa de entrada",
       "drafts": "Rascunhos",
