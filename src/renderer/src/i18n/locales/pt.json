@@ -210,7 +210,9 @@
       "month": "Este mês",
       "older": "Mais antigas"
     },
-    "shortcutsButton": "Atalhos ?"
+    "shortcutsButton": "Atalhos ?",
+    "sectionTags": "Etiquetas",
+    "quickReplyOpen": "Abrir na janela de escrita"
   },
   "compose": {
     "from": "De",
@@ -921,35 +923,6 @@
     "quietHint": "Nada aparece durante esse intervalo. Atravessar a meia-noite é permitido (22:00 às 07:00). As notificações retidas não são entregues depois: um e-mail das 3 da madrugada já não é novo às 7.",
     "perAccount": "Contas",
     "perAccountHint": "As contas desmarcadas ficam em silêncio. Uma conta adicionada depois volta a notificar."
-  },
-  "daily": {
-    "title": "Hoje",
-    "openCount_one": "1 em aberto",
-    "openCount_other": "{{count}} em aberto",
-    "newTask": "Adicionar uma tarefa…",
-    "addItem": "Adicionar um item…",
-    "empty": "Nada para hoje. Digite um item aqui, ou adicione uma mensagem pelo menu de contexto dela.",
-    "addToToday": "Adicionar a hoje",
-    "added": "Adicionado a hoje",
-    "addFailed": "Não foi possível adicionar",
-    "openMail": "Abrir a mensagem",
-    "deferTomorrow": "Passar para amanhã",
-    "deferred": "Passado para amanhã",
-    "dragHint": "Arraste a alça para reordenar",
-    "deleteTask": "Excluir a tarefa",
-    "deleteItem": "Remover o item",
-    "recurrenceTitle": "Repetir",
-    "fromMail": "Da caixa de correio",
-    "fromMailHint": "Mensagens que levam a etiqueta configurada. Elas saem desta lista quando a etiqueta sai, não ao serem marcadas aqui.",
-    "recurrence": {
-      "once": "Uma vez",
-      "daily": "Diariamente",
-      "weekdays": "Dias úteis",
-      "weekly": "Toda {{day}}",
-      "monthly": "Mensalmente no dia {{day}}"
-    },
-    "mailGone": "A mensagem a que isto se refere não é mais encontrada",
-    "notesPlaceholder": "Nota…"
   },
   "dailySettings": {
     "tag": "Etiqueta para a lista de hoje",

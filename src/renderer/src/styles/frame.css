@@ -260,3 +260,11 @@
 .nav-button svg {
   color: var(--text-muted);
 }
+
+/* The colour of a tag in the side bar: a small rounded square, as in the prototype. */
+.tag-square {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 4px;
+}

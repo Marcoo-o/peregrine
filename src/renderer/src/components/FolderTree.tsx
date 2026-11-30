@@ -6,6 +6,7 @@ import type { SavedSearch } from '@waxy/core/savedSearches'
 import ConnectionIndicator from '@renderer/components/ConnectionIndicator'
 import { UNIFIED_SPECIAL_USES, viewKey, type MailboxView, type UnifiedSpecialUse } from '@renderer/state/mailboxStore'
 import { accountLabel, accountTitle, folderLabel } from '@renderer/util/folderLabel'
+import { useTagsStore } from '@renderer/state/tagsStore'
 
 interface FolderTreeProps {
   accounts: AccountSummary[]
@@ -194,6 +195,7 @@ function FolderTree({
   // What the folders below belong to: every account, united, or one account. It follows what is open (a folder of an account is that account's, the united folders
   // are all of them) and keeps the last one while a search or the reminders are shown.
   const [scope, setScope] = useState<string>('all')
+  const tags = useTagsStore((s) => s.tags)
 
   function toggle(key: string): void {
     setCollapsed((prev) => {
@@ -456,6 +458,25 @@ function FolderTree({
           unreadCount={snoozedCount}
           onClick={() => onSelect({ kind: 'snoozed' })}
         />
+      )}
+
+      {tags.length > 0 && (
+        <>
+          <div className="side-label" role="none">
+            {t('mailbox.sectionTags')}
+          </div>
+          {tags.map((tag) => (
+            <div className="folder-row" key={tag.id} role="treeitem" aria-level={1} aria-selected={activeKey === `tag:${tag.keyword}`} aria-label={tag.name}>
+              <button
+                className={activeKey === `tag:${tag.keyword}` ? 'folder-item selected' : 'folder-item'}
+                onClick={() => onSelect({ kind: 'tag', keyword: tag.keyword })}
+              >
+                <span className="tag-square" style={{ background: tag.color }} />
+                <span className="folder-label">{tag.name}</span>
+              </button>
+            </div>
+          ))}
+        </>
       )}
 
       {savedSearches.length > 0 && (

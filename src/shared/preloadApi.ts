@@ -1,8 +1,6 @@
 import type { IpcEventMap, IpcChannels, IpcInvokeMap } from './ipcContracts'
 
-type Invoke<K extends keyof IpcInvokeMap> = (
-  args: IpcInvokeMap[K]['args']
-) => Promise<IpcInvokeMap[K]['result']>
+type Invoke<K extends keyof IpcInvokeMap> = (args: IpcInvokeMap[K]['args']) => Promise<IpcInvokeMap[K]['result']>
 
 type On<K extends keyof IpcEventMap> = (listener: (payload: IpcEventMap[K]) => void) => () => void
 
@@ -80,9 +78,6 @@ export interface WaxyApi {
     cancelSend: Invoke<typeof IpcChannels.composeCancelSend>
     saveDraft: Invoke<typeof IpcChannels.composeSaveDraft>
     deleteDraft: Invoke<typeof IpcChannels.composeDeleteDraft>
-    openWindow: Invoke<typeof IpcChannels.composeOpenWindow>
-    getSeed: Invoke<typeof IpcChannels.composeGetSeed>
-    closeWindow: Invoke<typeof IpcChannels.composeCloseWindow>
   }
   attachments: {
     pickFiles: Invoke<typeof IpcChannels.attachmentsPickFiles>
@@ -112,9 +107,7 @@ export interface WaxyApi {
     setEnabled: Invoke<typeof IpcChannels.filterRulesSetEnabled>
     reorder: Invoke<typeof IpcChannels.filterRulesReorder>
     applyToFolder: Invoke<typeof IpcChannels.filterRulesApplyToFolder>
-    importThunderbird: (
-      accountId: string
-    ) => ReturnType<Invoke<typeof IpcChannels.filterRulesImportThunderbird>>
+    importThunderbird: (accountId: string) => ReturnType<Invoke<typeof IpcChannels.filterRulesImportThunderbird>>
   }
   tags: {
     list: () => ReturnType<Invoke<typeof IpcChannels.tagsList>>

@@ -10,12 +10,14 @@ import {
   ImageOff,
   Mail,
   MailOpen,
+  Maximize2,
   MoreHorizontal,
   Printer,
   FileDown,
   Paperclip,
   Reply,
   ReplyAll,
+  Send,
   ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
@@ -44,6 +46,8 @@ import { folderLabel } from '@renderer/util/folderLabel'
 export interface ReaderActions {
   /** `text` is what was typed into the quick reply, which goes above the quoted message. */
   onReply: (text?: string) => void
+  /** Sends the quick reply as it stands, without opening the writing window. */
+  onQuickSend: (text: string) => void
   onReplyAll: () => void
   onForward: () => void
   onArchive: () => void
@@ -678,7 +682,8 @@ function MessageReader({ message, loading, moveTargets, flagged, actions }: Mess
             className="quick-reply"
             onSubmit={(event) => {
               event.preventDefault()
-              actions.onReply(quickText.trim() || undefined)
+              if (!quickText.trim()) return
+              actions.onQuickSend(quickText)
               setQuickText('')
             }}
           >
@@ -689,8 +694,22 @@ function MessageReader({ message, loading, moveTargets, flagged, actions }: Mess
               placeholder={t('mailbox.quickReply')}
               aria-label={t('mailbox.quickReply')}
             />
-            <button type="submit" className="send-pill">
-              {t('mailbox.reply')}
+            {/* To write more than a line: the same words, in the writing window. */}
+            <button
+              type="button"
+              className="chipbtn-plain"
+              title={t('mailbox.quickReplyOpen')}
+              aria-label={t('mailbox.quickReplyOpen')}
+              onClick={() => {
+                actions.onReply(quickText.trim() || undefined)
+                setQuickText('')
+              }}
+            >
+              <Maximize2 size={15} strokeWidth={1.75} />
+            </button>
+            <button type="submit" className="send-pill" disabled={!quickText.trim()}>
+              <Send size={15} strokeWidth={2} />
+              {t('compose.send')}
             </button>
           </form>
         </div>

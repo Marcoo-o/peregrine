@@ -5,7 +5,6 @@ import {
   Check,
   CheckCheck,
   Clock,
-  ListChecks,
   CloudOff,
   Forward,
   FolderPlus,
@@ -39,7 +38,6 @@ import MessageReader from '@renderer/components/MessageReader'
 import SearchResults from '@renderer/components/SearchResults'
 import SavedSearchDialog from '@renderer/components/SavedSearchDialog'
 import SnoozeDialog from '@renderer/components/SnoozeDialog'
-import DailyList from '@renderer/components/DailyList'
 import Splitter from '@renderer/components/Splitter'
 import { type ComposeInitialValues } from '@renderer/components/ComposeEditor'
 import type { ComposeSeed } from '@waxy/core/types'
@@ -47,7 +45,6 @@ import { folderLabel } from '@renderer/util/folderLabel'
 import { useElementSize } from '@renderer/hooks/useElementSize'
 import { useTagsStore } from '@renderer/state/tagsStore'
 import { usePendingStore } from '@renderer/state/pendingStore'
-import { useTasksStore } from '@renderer/state/tasksStore'
 import CommandPalette, { type Command } from '@renderer/components/CommandPalette'
 import Seal from '@renderer/components/Seal'
 import DockedCompose from '@renderer/components/DockedCompose'
@@ -112,8 +109,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   const savedSearches = useMemo(() => parseSavedSearches(settings.savedSearches), [settings.savedSearches])
   const tags = useTagsStore((s) => s.tags)
   const pending = usePendingStore((s) => s.summary)
-  const dailyList = useTasksStore((s) => s.list)
-  const loadTasks = useTasksStore((s) => s.load)
   const discardFailed = usePendingStore((s) => s.discardFailed)
   const {
     folders,
@@ -136,8 +131,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     loadingMessages
   } = useMailboxStore()
 
-  const openTaskCount = dailyList.tasks.filter((task) => !task.done).length
-
   const [openMessageDetail, setOpenMessageDetail] = useState<MessageDetail | null>(null)
   const [loadingMessage, setLoadingMessage] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -159,7 +152,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     void loadFolders()
     void useTagsStore.getState().load()
     // Read once for the sidebar count; the view itself reloads when it opens.
-    void loadTasks()
   }, [])
 
   useEffect(() => {
@@ -421,48 +413,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       setOpenMessageDetail((shown) => (shown && shown.id === detail.id ? detail : shown))
     } catch (err) {
       toastError(err, t('mailbox.openFailed'))
-    }
-  }
-
-  /**
-   * Opens a message the daily list points at.
-   *
-   * The list only carries account, folder and uid. It has no summary to hand over, and a
-   * task may well outlive the row it was made from.
-   */
-  async function openMessageByRef(ref: { accountId: string; folderId: string; uid: number }): Promise<void> {
-    setLoadingMessage(true)
-    try {
-      setOpenMessageDetail(await window.waxy.messages.get(ref))
-    } catch (err) {
-      toastError(err, t('mailbox.openFailed'))
-    } finally {
-      setLoadingMessage(false)
-    }
-  }
-
-  /**
-   * Puts a message on today's list, keeping the way back to it.
-   *
-   * Takes the message the menu was opened on rather than reading the selection: the two are
-   * not the same at the moment of the right-click, because the click that selects and the
-   * menu that opens happen in the same breath and React has not re-rendered in between.
-   */
-  async function addMessageToToday(message: MessageSummary | MessageDetail): Promise<void> {
-    const subject = message.subject || t('mailbox.noSubject')
-    try {
-      await useTasksStore.getState().create({
-        title: subject,
-        link: {
-          accountId: message.accountId,
-          folderId: message.folderId,
-          uid: message.uid,
-          messageIdHeader: message.messageIdHeader
-        }
-      })
-      toastInfo(t('daily.added'))
-    } catch (err) {
-      toastError(err, t('daily.addFailed'))
     }
   }
 
@@ -866,6 +816,35 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     ])
   }
 
+  /**
+   * The quick reply under a message: it goes out at once, to whom the message came from, with the text above the quoted message. The same sending as the
+   * writing window has (so the undo hint and a failed send are the same), without the window.
+   */
+  async function sendQuickReply(typed: string): Promise<void> {
+    if (!openMessageDetail || !typed.trim()) return
+    const seed = buildReply(openMessageDetail)
+    const identities = await window.waxy.identities.list(openMessageDetail.accountId).catch(() => [])
+    const signature = (identities.find((identity) => identity.isDefault) ?? identities[0])?.signature?.trim()
+    const textBody = [typed.trim(), signature ? `-- \n${signature}` : '', seed.textBody ?? ''].filter((part) => part).join('\n\n')
+    const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    try {
+      await window.waxy.compose.send({
+        accountId: openMessageDetail.accountId,
+        to: openMessageDetail.from,
+        cc: [],
+        bcc: [],
+        subject: seed.subject ?? '',
+        textBody,
+        htmlBody: `<div>${escape(textBody).replace(/\n/g, '<br>')}</div>`,
+        attachments: [],
+        inReplyTo: seed.inReplyTo,
+        references: seed.references
+      })
+    } catch (err) {
+      toastError(err, t('compose.sendFailed'))
+    }
+  }
+
   function composeReply(kind: 'reply' | 'replyAll' | 'forward', typed?: string): void {
     if (!openMessageDetail) return
     const ownAddress = accounts.find((a) => a.id === openMessageDetail.accountId)?.emailAddress
@@ -913,13 +892,6 @@ ${seed.textBody ?? ''}`
         separatorBefore: index === 0,
         run: () => void handleSetTag(tag.id, !message.tagKeywords.includes(tag.keyword))
       })),
-      {
-        id: 'today',
-        label: t('daily.addToToday'),
-        icon: ListChecks,
-        separatorBefore: true,
-        run: () => void addMessageToToday(message)
-      },
       message.snoozedUntil
         ? {
             id: 'unsnooze',
@@ -1169,13 +1141,15 @@ ${seed.textBody ?? ''}`
   const viewTitle =
     view?.kind === 'unified'
       ? `${t('mailbox.unified')} · ${t(`mailbox.specialUse.${view.specialUse}`)}`
-      : view?.kind === 'snoozed'
-        ? t('snooze.folder')
-        : currentSearch
-          ? currentSearch.name
-          : currentFolder
-            ? folderLabel(currentFolder, t)
-            : t('mailbox.noFolders')
+      : view?.kind === 'tag'
+        ? (tags.find((tag) => tag.keyword === view.keyword)?.name ?? view.keyword)
+        : view?.kind === 'snoozed'
+          ? t('snooze.folder')
+          : currentSearch
+            ? currentSearch.name
+            : currentFolder
+              ? folderLabel(currentFolder, t)
+              : t('mailbox.noFolders')
   // The inbox says good morning; every other place says what it is.
   const isInboxView = (view?.kind === 'unified' && view.specialUse === 'inbox') || currentFolder?.specialUse === 'inbox'
   const hour = new Date().getHours()
@@ -1206,6 +1180,7 @@ ${seed.textBody ?? ''}`
         flagged={readerFlagged}
         actions={{
           onReply: (text) => composeReply('reply', text),
+          onQuickSend: (text) => void sendQuickReply(text),
           onReplyAll: () => composeReply('replyAll'),
           onForward: () => composeReply('forward'),
           onArchive: () => void handleArchive(),
@@ -1497,64 +1472,51 @@ ${seed.textBody ?? ''}`
           onResizeEnd={(size) => void updateSettings({ sidebarWidth: size })}
         />
 
-        {/* The daily list takes the whole pane. It holds tasks, not mail, so neither the
-            message list nor the reading pane has anything to show beside it. */}
-        {view?.kind === 'daily' ? (
-          <main className="mailbox-main reader-hidden">
-            <DailyList
-              onOpenMail={(ref) => {
-                setView({ kind: 'folder', folderId: ref.folderId })
-                void openMessageByRef(ref)
-              }}
-            />
-          </main>
-        ) : (
-          <main
-            className={`mailbox-main reader-${settings.readerPosition}`}
-            // minmax keeps the list from collapsing to nothing in a small window: the list
-            // holds a floor, and the reading pane gives up its stored size when space runs out.
-            style={
-              settings.readerPosition === 'right'
+        <main
+          className={`mailbox-main reader-${settings.readerPosition}`}
+          // minmax keeps the list from collapsing to nothing in a small window: the list
+          // holds a floor, and the reading pane gives up its stored size when space runs out.
+          style={
+            settings.readerPosition === 'right'
+              ? {
+                  gridTemplateColumns: `${listPaneWidth}px 5px minmax(0, 1fr)`
+                }
+              : settings.readerPosition === 'bottom'
                 ? {
-                    gridTemplateColumns: `${listPaneWidth}px 5px minmax(0, 1fr)`
+                    gridTemplateRows: `minmax(${LIST_MIN_HEIGHT}px, 1fr) 5px minmax(0, ${readerPaneHeight}px)`
                   }
-                : settings.readerPosition === 'bottom'
-                  ? {
-                      gridTemplateRows: `minmax(${LIST_MIN_HEIGHT}px, 1fr) 5px minmax(0, ${readerPaneHeight}px)`
-                    }
-                  : undefined
-            }
-          >
-            {readerFullPane ? readerPane : listPane}
-            {settings.readerPosition === 'right' && (
-              <>
-                <Splitter
-                  axis="x"
-                  size={listPaneWidth}
-                  min={LIST_MIN}
-                  max={listWidthMax}
-                  onResize={(size) => setLocalSettings({ listPaneWidth: size })}
-                  onResizeEnd={(size) => void updateSettings({ listPaneWidth: size })}
-                />
-                {readerPane}
-              </>
-            )}
-            {settings.readerPosition === 'bottom' && (
-              <>
-                <Splitter
-                  axis="y"
-                  size={readerPaneHeight}
-                  min={READER_MIN}
-                  max={readerHeightMax}
-                  invert
-                  onResize={(size) => setLocalSettings({ readerPaneHeight: size })}
-                  onResizeEnd={(size) => void updateSettings({ readerPaneHeight: size })}
-                />
-                {readerPane}
-              </>
-            )}
-          </main>
-        )}
+                : undefined
+          }
+        >
+          {readerFullPane ? readerPane : listPane}
+          {settings.readerPosition === 'right' && (
+            <>
+              <Splitter
+                axis="x"
+                size={listPaneWidth}
+                min={LIST_MIN}
+                max={listWidthMax}
+                onResize={(size) => setLocalSettings({ listPaneWidth: size })}
+                onResizeEnd={(size) => void updateSettings({ listPaneWidth: size })}
+              />
+              {readerPane}
+            </>
+          )}
+          {settings.readerPosition === 'bottom' && (
+            <>
+              <Splitter
+                axis="y"
+                size={readerPaneHeight}
+                min={READER_MIN}
+                max={readerHeightMax}
+                invert
+                onResize={(size) => setLocalSettings({ readerPaneHeight: size })}
+                onResizeEnd={(size) => void updateSettings({ readerPaneHeight: size })}
+              />
+              {readerPane}
+            </>
+          )}
+        </main>
       </div>
 
       {composes.map((compose) => (

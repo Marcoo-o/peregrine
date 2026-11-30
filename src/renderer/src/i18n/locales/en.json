@@ -210,7 +210,9 @@
       "month": "This month",
       "older": "Older"
     },
-    "shortcutsButton": "Shortcuts ?"
+    "shortcutsButton": "Shortcuts ?",
+    "sectionTags": "Tags",
+    "quickReplyOpen": "Open in the writing window"
   },
   "compose": {
     "from": "From",
@@ -921,35 +923,6 @@
     "quietHint": "Nothing appears during this window. Across midnight is allowed (22:00 to 07:00). Held-back notifications are not delivered later, mail from 3 a.m. is no longer new at 7.",
     "perAccount": "Accounts",
     "perAccountHint": "Unticked accounts stay silent. An account added later notifies again."
-  },
-  "daily": {
-    "title": "Today",
-    "openCount_one": "1 open",
-    "openCount_other": "{{count}} open",
-    "newTask": "Add a task …",
-    "addItem": "Add an item …",
-    "empty": "Nothing for today. Type an item here, or add a message from its context menu.",
-    "addToToday": "Add to today",
-    "added": "Added to today",
-    "addFailed": "Could not add it",
-    "openMail": "Open the message",
-    "deferTomorrow": "Move to tomorrow",
-    "deferred": "Moved to tomorrow",
-    "dragHint": "Drag the handle to reorder",
-    "deleteTask": "Delete task",
-    "deleteItem": "Remove item",
-    "recurrenceTitle": "Repeat",
-    "fromMail": "From the mailbox",
-    "fromMailHint": "Messages carrying the configured tag. They leave this list when the tag goes, not by being ticked here.",
-    "recurrence": {
-      "once": "Once",
-      "daily": "Daily",
-      "weekdays": "Weekdays",
-      "weekly": "Every {{day}}",
-      "monthly": "Monthly on the {{day}}"
-    },
-    "mailGone": "The message this refers to can no longer be found",
-    "notesPlaceholder": "Note …"
   },
   "dailySettings": {
     "tag": "Tag for the daily list",

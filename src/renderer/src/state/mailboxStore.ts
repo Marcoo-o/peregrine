@@ -15,14 +15,7 @@ import { parseSavedSearches, type SavedSearch } from '@waxy/core/savedSearches'
 import { currentSettings, useSettingsStore } from './settingsStore'
 
 /** Special-use folders that get a combined node spanning every account. */
-export const UNIFIED_SPECIAL_USES = [
-  'inbox',
-  'drafts',
-  'sent',
-  'archive',
-  'junk',
-  'trash'
-] as const
+export const UNIFIED_SPECIAL_USES = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'] as const
 export type UnifiedSpecialUse = (typeof UNIFIED_SPECIAL_USES)[number]
 
 export type MailboxView =
@@ -30,15 +23,15 @@ export type MailboxView =
   | { kind: 'folder'; folderId: string }
   | { kind: 'search'; searchId: string }
   | { kind: 'snoozed' }
-  /** The daily list; it holds no mail of its own, so it has no targets. */
-  | { kind: 'daily' }
+  /** Every message that carries a tag, wherever it is (the trash and the junk folder aside). */
+  | { kind: 'tag'; keyword: string }
 
 export function viewKey(view: MailboxView | null): string {
   if (!view) return ''
   if (view.kind === 'unified') return `unified:${view.specialUse}`
   if (view.kind === 'search') return `search:${view.searchId}`
   if (view.kind === 'snoozed') return 'snoozed'
-  if (view.kind === 'daily') return 'daily'
+  if (view.kind === 'tag') return `tag:${view.keyword}`
   return `folder:${view.folderId}`
 }
 
@@ -78,9 +71,7 @@ const PAGE_SIZE = 60
 function searchTargets(folders: FolderNode[], search: SavedSearch): MessageListTarget[] {
   return folders
     .filter((folder) => search.accountIds.length === 0 || search.accountIds.includes(folder.accountId))
-    .filter(
-      (folder) => search.includeTrash || (folder.specialUse !== 'trash' && folder.specialUse !== 'junk')
-    )
+    .filter((folder) => search.includeTrash || (folder.specialUse !== 'trash' && folder.specialUse !== 'junk'))
     .map((folder) => ({ accountId: folder.accountId, folderId: folder.id }))
 }
 
@@ -94,8 +85,12 @@ function targetsForView(folders: FolderNode[], view: MailboxView | null): Messag
     const search = savedSearchById(view.searchId)
     return search ? searchTargets(folders, search) : []
   }
-  // The daily list holds tasks, not mail; it reads its own tables.
-  if (view.kind === 'daily') return []
+  // A tag is looked for where the mail is, as a search is, and not in the trash.
+  if (view.kind === 'tag') {
+    return folders
+      .filter((folder) => folder.specialUse !== 'trash' && folder.specialUse !== 'junk')
+      .map((folder) => ({ accountId: folder.accountId, folderId: folder.id }))
+  }
   // A message put aside stays in the folder it was in, so the reminder list has to look
   // everywhere. Including trash and junk, where one may well have put something aside
   // before deciding.
@@ -108,9 +103,7 @@ function targetsForView(folders: FolderNode[], view: MailboxView | null): Messag
 }
 
 export function savedSearchById(searchId: string): SavedSearch | undefined {
-  return parseSavedSearches(currentSettings().savedSearches).find(
-    (search) => search.id === searchId
-  )
+  return parseSavedSearches(currentSettings().savedSearches).find((search) => search.id === searchId)
 }
 
 /** Picks the view to show on first load: the unified inbox, or the first inbox found. */
@@ -203,14 +196,15 @@ export const useMailboxStore = create<MailboxState>((set, get) => ({
      * current; a saved search reads what is there.
      */
     const snoozedView = view?.kind === 'snoozed'
-    const syncAllowed = !search && !snoozedView
+    const tagView = view?.kind === 'tag'
+    const syncAllowed = !search && !snoozedView && !tagView
 
     const request = (sync: boolean | undefined): Promise<MessageListPage> =>
       window.waxy.messages.list({
         targets,
         cursor: append ? (get().nextCursor ?? undefined) : undefined,
         pageSize: PAGE_SIZE,
-        filter: get().filter,
+        filter: tagView ? { ...get().filter, tagKeyword: view.keyword } : get().filter,
         sort: get().sort,
         sync,
         query: search?.query,
@@ -268,8 +262,7 @@ export const useMailboxStore = create<MailboxState>((set, get) => ({
 
   toggleSort: (field) => {
     const current = get().sort
-    const direction =
-      current.field === field ? (current.direction === 'asc' ? 'desc' : 'asc') : 'desc'
+    const direction = current.field === field ? (current.direction === 'asc' ? 'desc' : 'asc') : 'desc'
     set({ sort: { field, direction }, nextCursor: null })
     void useSettingsStore.getState().update({ sortField: field, sortDirection: direction })
     void get().loadMessages(false, { sync: false })

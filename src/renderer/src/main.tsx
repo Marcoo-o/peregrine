@@ -19,7 +19,6 @@ import './styles/savedSearch.css'
 import './styles/notifications.css'
 import './styles/snooze.css'
 import './styles/pending.css'
-import './styles/daily.css'
 import './styles/about.css'
 import { applyScrollbarSize } from './util/scrollbarSize'
 

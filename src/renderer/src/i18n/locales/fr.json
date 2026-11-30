@@ -210,7 +210,9 @@
       "month": "Ce mois-ci",
       "older": "Plus ancien"
     },
-    "shortcutsButton": "Raccourcis ?"
+    "shortcutsButton": "Raccourcis ?",
+    "sectionTags": "Étiquettes",
+    "quickReplyOpen": "Ouvrir dans la fenêtre d'écriture"
   },
   "compose": {
     "from": "De",
@@ -921,35 +923,6 @@
     "quietHint": "Rien n'apparaît pendant cette plage. Passer minuit est permis (22:00 à 07:00). Les notifications retenues ne sont pas délivrées ensuite : un courrier de 3 heures du matin n'est plus nouveau à 7 heures.",
     "perAccount": "Comptes",
     "perAccountHint": "Les comptes décochés restent silencieux. Un compte ajouté par la suite notifie de nouveau."
-  },
-  "daily": {
-    "title": "Aujourd'hui",
-    "openCount_one": "1 en cours",
-    "openCount_other": "{{count}} en cours",
-    "newTask": "Ajouter une tâche…",
-    "addItem": "Ajouter un élément…",
-    "empty": "Rien pour aujourd'hui. Saisissez un élément ici, ou ajoutez un message depuis son menu contextuel.",
-    "addToToday": "Ajouter à aujourd'hui",
-    "added": "Ajouté à aujourd'hui",
-    "addFailed": "L'ajout a échoué",
-    "openMail": "Ouvrir le message",
-    "deferTomorrow": "Reporter à demain",
-    "deferred": "Reporté à demain",
-    "dragHint": "Tirez la poignée pour réorganiser",
-    "deleteTask": "Supprimer la tâche",
-    "deleteItem": "Retirer l'élément",
-    "recurrenceTitle": "Répéter",
-    "fromMail": "Depuis la boîte",
-    "fromMailHint": "Messages portant l'étiquette configurée. Ils quittent cette liste quand l'étiquette part, pas en étant cochés ici.",
-    "recurrence": {
-      "once": "Une fois",
-      "daily": "Quotidiennement",
-      "weekdays": "En semaine",
-      "weekly": "Chaque {{day}}",
-      "monthly": "Mensuellement le {{day}}"
-    },
-    "mailGone": "Le message auquel ceci renvoie est introuvable",
-    "notesPlaceholder": "Note…"
   },
   "dailySettings": {
     "tag": "Étiquette pour la liste du jour",

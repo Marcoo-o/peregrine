@@ -210,7 +210,9 @@
       "month": "Dieser Monat",
       "older": "Älter"
     },
-    "shortcutsButton": "Tastenkürzel ?"
+    "shortcutsButton": "Tastenkürzel ?",
+    "sectionTags": "Tags",
+    "quickReplyOpen": "Im Fenster öffnen"
   },
   "compose": {
     "from": "Von",
@@ -921,35 +923,6 @@
     "quietHint": "In dieser Zeit erscheint nichts. Über Mitternacht hinweg ist erlaubt (22:00 bis 07:00). Zurückgehaltene Hinweise werden nicht nachgeholt, eine Nachricht von 3 Uhr ist um 7 Uhr nicht mehr neu.",
     "perAccount": "Konten",
     "perAccountHint": "Abgewählte Konten bleiben still. Ein später angelegtes Konto meldet sich wieder."
-  },
-  "daily": {
-    "title": "Heute",
-    "openCount_one": "1 offen",
-    "openCount_other": "{{count}} offen",
-    "newTask": "Aufgabe hinzufügen …",
-    "addItem": "Punkt hinzufügen …",
-    "empty": "Nichts für heute. Punkte hier eintragen, oder eine Mail über das Kontextmenü hinzufügen.",
-    "addToToday": "Auf die Tagesliste",
-    "added": "Auf die Tagesliste gesetzt",
-    "addFailed": "Konnte nicht hinzugefügt werden",
-    "openMail": "Zugehörige Nachricht öffnen",
-    "deferTomorrow": "Auf morgen schieben",
-    "deferred": "Auf morgen verschoben",
-    "dragHint": "Zum Umsortieren am Griff ziehen",
-    "deleteTask": "Aufgabe löschen",
-    "deleteItem": "Punkt entfernen",
-    "recurrenceTitle": "Wiederholung",
-    "fromMail": "Aus dem Postfach",
-    "fromMailHint": "Nachrichten mit dem eingestellten Schlagwort. Sie verschwinden hier, sobald das Schlagwort weg ist, nicht durch ein Häkchen.",
-    "recurrence": {
-      "once": "Einmalig",
-      "daily": "Täglich",
-      "weekdays": "Werktags",
-      "weekly": "Jeden {{day}}",
-      "monthly": "Monatlich am {{day}}."
-    },
-    "mailGone": "Die zugehörige Nachricht ist nicht mehr auffindbar",
-    "notesPlaceholder": "Notiz …"
   },
   "dailySettings": {
     "tag": "Schlagwort für die Tagesliste",

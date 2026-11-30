@@ -313,3 +313,31 @@
   filter: brightness(1.07);
   border: none;
 }
+
+.chipbtn-plain {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+}
+
+.chipbtn-plain:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: none;
+}
+
+.send-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.send-pill:disabled {
+  opacity: 0.45;
+}

@@ -16,13 +16,7 @@ import {
   upsertEnvelope,
   type UpsertEnvelopeInput
 } from './messagesRepo'
-import {
-  cancelPendingAction,
-  dropQueuedMoves,
-  enqueueAction,
-  listPendingActions,
-  pendingSummary
-} from './pendingActionsRepo'
+import { cancelPendingAction, dropQueuedMoves, enqueueAction, listPendingActions, pendingSummary } from './pendingActionsRepo'
 import { getAccountPgpKey, saveAccountPgpKey, setActiveAccountKey } from './pgpKeysRepo'
 import { createTag, listTags } from './tagsRepo'
 import { createTask, deferTask, getTask, listTasksForDay, setTaskDone } from './tasksRepo'
@@ -69,12 +63,7 @@ async function newFolder(accountId: string, path = 'INBOX'): Promise<string> {
   })
 }
 
-function envelope(
-  accountId: string,
-  folderId: string,
-  uid: number,
-  overrides: Partial<UpsertEnvelopeInput> = {}
-): UpsertEnvelopeInput {
+function envelope(accountId: string, folderId: string, uid: number, overrides: Partial<UpsertEnvelopeInput> = {}): UpsertEnvelopeInput {
   return {
     accountId,
     folderId,
@@ -110,10 +99,7 @@ describe('read then write, started together', () => {
   })
 
   it('a sender seen twice at once is one contact with the count of both', async () => {
-    await Promise.all([
-      upsertContactFromMail(db, 'New Sender', 'new@example.com'),
-      upsertContactFromMail(db, 'New Sender', 'new@example.com')
-    ])
+    await Promise.all([upsertContactFromMail(db, 'New Sender', 'new@example.com'), upsertContactFromMail(db, 'New Sender', 'new@example.com')])
 
     const contacts = await listContacts(db, 'new@example.com')
     expect(contacts).toHaveLength(1)
@@ -133,10 +119,7 @@ describe('read then write, started together', () => {
     const account = await newAccount()
     const folder = await newFolder(account)
 
-    const results = await Promise.all([
-      upsertEnvelope(db, envelope(account, folder, 1)),
-      upsertEnvelope(db, envelope(account, folder, 1))
-    ])
+    const results = await Promise.all([upsertEnvelope(db, envelope(account, folder, 1)), upsertEnvelope(db, envelope(account, folder, 1))])
 
     expect(results.filter((result) => result.isNew)).toHaveLength(1)
     expect(results[0].id).toBe(results[1].id)
@@ -175,15 +158,29 @@ describe('read then write, started together', () => {
     const folder = await newFolder(account)
     await upsertEnvelope(db, envelope(account, folder, 1))
 
-    await Promise.all([
-      setMessageKeyword(db, folder, 1, 'alpha', true),
-      setMessageKeyword(db, folder, 1, 'beta', true)
-    ])
+    await Promise.all([setMessageKeyword(db, folder, 1, 'alpha', true), setMessageKeyword(db, folder, 1, 'beta', true)])
 
     const stored = await getMessageByUid(db, folder, 1)
     expect(stored).toBeDefined()
     const page = await listMessagesPage(db, [folder], undefined, 10)
     expect(page.items[0].tagKeywords.sort()).toEqual(['alpha', 'beta'])
+  })
+
+  it('lists only the messages that carry the tag asked for, in every folder given', async () => {
+    const account = await newAccount()
+    const inbox = await newFolder(account)
+    const other = await newFolder(account)
+    await upsertEnvelope(db, envelope(account, inbox, 1))
+    await upsertEnvelope(db, envelope(account, inbox, 2))
+    await upsertEnvelope(db, envelope(account, other, 1))
+    await setMessageKeyword(db, inbox, 2, 'budget', true)
+    await setMessageKeyword(db, other, 1, 'budget', true)
+    await setMessageKeyword(db, inbox, 1, 'budgetary', true)
+
+    const page = await listMessagesPage(db, [inbox, other], undefined, 10, { tagKeyword: 'budget' })
+
+    // The keyword is matched whole: a message with "budgetary" is not one with "budget".
+    expect(page.items.map((item) => `${item.folderId}:${item.uid}`).sort()).toEqual([`${inbox}:2`, `${other}:1`].sort())
   })
 })
 
