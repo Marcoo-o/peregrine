@@ -21,7 +21,7 @@
   .sunken { background: color-mix(in srgb, var(--bg) 90%, #000); }
 
   /* ---- the frame ---- */
-  .app { display: grid; grid-template-columns: 248px 408px minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr); height: 100vh; }
+  .app { display: grid; grid-template-columns: 248px var(--listw, 408px) minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr); height: 100vh; }
   .titlebar { grid-column: 1 / -1; display: grid; grid-template-columns: 248px 1fr 248px; align-items: center; border-bottom: 1px solid var(--line); background: var(--surface); -webkit-app-region: drag; }
   .brand { display: flex; align-items: center; gap: 10px; padding: 0 16px; font-weight: 800; font-size: 15px; letter-spacing: -.2px; }
   .seal { width: 24px; height: 24px; }
@@ -34,8 +34,8 @@
 
   /* ---- the sidebar ---- */
   .side { display: flex; flex-direction: column; border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 10px; gap: 2px; }
-  .write { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; margin: 0 6px 12px; border-radius: var(--r-btn, 14px); background: var(--accent); color: var(--on-accent); font-weight: 800; box-shadow: 0 6px 16px -8px var(--accent); transition: transform .12s, filter .12s; }
-  .write:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .write { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; margin: 0 6px 12px; border-radius: var(--r-btn, 14px); background: var(--accent); color: var(--on-accent); font-weight: 800; box-shadow: none; transition: filter .12s; }
+  .write:hover { filter: brightness(1.06); }
   .write .kbd { background: color-mix(in srgb, var(--on-accent) 18%, transparent); border-color: transparent; color: var(--on-accent); }
   .label { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); padding: 14px 12px 6px; }
   .scope { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: 12px; text-align: left; width: 100%; }
@@ -109,7 +109,9 @@
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
   /* ---- the reading pane ---- */
-  .reader { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+  .reader { display: flex; flex-direction: column; min-width: 0; background: var(--surface); container-type: inline-size; }
+  .tb { white-space: nowrap; }
+  @container (max-width: 720px) { .tb:not(.pri) .lbl { display: none; } .tb:not(.pri):not(.ico) { width: 34px; padding: 0; justify-content: center; } }
   .toolbar { display: flex; align-items: center; gap: 2px; padding: 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
   .tb { height: 34px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; gap: 7px; color: var(--text); font-weight: 600; font-size: 13px; transition: background .12s; }
   .tb:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
@@ -187,10 +189,10 @@
   .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 14px 10px 18px; border-radius: 14px; display: flex; gap: 14px; align-items: center; opacity: 0; pointer-events: none; transition: .22s; z-index: 50; }
   .toast.on { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
   .toast button { color: var(--toast-accent, var(--accent)); font-weight: 800; }
-  .protohint { position: fixed; right: 152px; top: 8px; z-index: 30; display: flex; gap: 6px; }
+  .protohint { position: fixed; right: 152px; top: 13px; z-index: 30; display: flex; gap: 6px; }
   .protohint button { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; height: 30px; padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--muted); box-shadow: 0 4px 14px -8px rgba(0, 0, 0, .3); }
   .protohint button:hover { color: var(--accent-text); border-color: var(--accent); }
-  @media (max-width: 1180px) { .app { grid-template-columns: 220px 340px minmax(0, 1fr); } .titlebar { grid-template-columns: 220px 1fr 140px; } }
+  @media (max-width: 1180px) { .app { grid-template-columns: 220px var(--listw, 340px) minmax(0, 1fr); } .titlebar { grid-template-columns: 220px 1fr 140px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   /* ---- the logo, the writing button, the writing window that is moved and resized ---- */
@@ -221,7 +223,8 @@
   .back { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; margin: 0 4px 6px; border-radius: 12px; font-weight: 700; color: var(--accent-text); }
   .back:hover { background: var(--accent-soft); }
   .setpage { overflow-y: auto; flex: 1; min-height: 0; background: var(--bg); }
-  .page { max-width: 820px; margin: 0 auto; padding: 34px 44px 60px; animation: rise .22s both; }
+  .page { max-width: 820px; margin: 0 auto; padding: 34px 44px 60px; }
+  .page.enter { animation: rise .22s both; }
   .page h1 { margin: 0 0 4px; font-family: 'F-Bricolage'; font-weight: var(--hw, 800); letter-spacing: var(--hls, -.5px); font-size: 30px; }
   .page .lead { color: var(--muted); margin: 0 0 22px; max-width: 62ch; line-height: 1.5; }
   .page h2 { margin: 26px 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
@@ -258,7 +261,14 @@
   .acc .nmx b { font-size: 16px; }
   .acc .nmx small, .acc .srv { color: var(--muted); font-size: 12.5px; }
   .acc .ops { display: flex; gap: 6px; grid-row: span 2; }
-  .acc .srv { grid-column: 2; }
+  .acc { position: relative; }
+  .ibtn { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--muted); color: var(--muted); font: 800 12px/1 'F-Bricolage'; display: inline-grid; place-items: center; vertical-align: middle; margin-left: 8px; cursor: pointer; }
+  .ibtn:hover, .ibtn[aria-expanded=true] { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
+  .srvbox { position: absolute; left: 74px; top: 62px; z-index: 8; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px 14px; box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .45); min-width: 320px; animation: rise .16s both; }
+  .srvbox b { font-size: 13px; }
+  .srvbox dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 8px 0 0; font-size: 13px; }
+  .srvbox dt { color: var(--muted); }
+  .srvbox dd { margin: 0; }
   .ids { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
   .rule { display: grid; grid-template-columns: 22px 46px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); }
   .rule:first-child { border-top: 0; }
@@ -287,6 +297,20 @@
   .seg.fit { display: inline-flex; margin: 0; }
   .seg.fit button { padding: 0 14px; flex: none; }
   .grid3.six { grid-template-columns: repeat(6, 1fr); }
+
+  /* ---- the width of the list: a handle between the list and the reading pane; a wide list shows two lines of each message ---- */
+  .side { grid-column: 1; grid-row: 2; }
+  .listpane { grid-column: 2; grid-row: 2; }
+  .reader { grid-column: 3; grid-row: 2; }
+  .app.setmode .reader { grid-column: 2 / -1; }
+  .splitter { grid-column: 2; grid-row: 2; justify-self: end; width: 9px; margin-right: -5px; position: relative; z-index: 6; cursor: col-resize; touch-action: none; }
+  .splitter::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: transparent; transition: background .12s; }
+  .splitter:hover::after, .splitter.drag::after, .splitter:focus-visible::after { background: var(--accent); }
+  .app.setmode .splitter { display: none; }
+  body.resizing { cursor: col-resize; user-select: none; }
+  .listpane.wide .t3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .listpane.wide .row { grid-template-columns: 44px minmax(0, 1fr); }
+  .ids .hint { padding: 0 16px 8px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -298,13 +322,14 @@
   </header>
   <aside class="side sunken" id="side" aria-label="Konten und Ordner"></aside>
   <section class="listpane" id="listpane" aria-label="Nachrichten"></section>
+  <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Breite der Liste ändern" tabindex="0" title="Ziehen, um die Liste breiter zu machen (Doppelklick: zurücksetzen)"></div>
   <main class="reader" id="reader" aria-label="Lesebereich"></main>
 </div>
 
 <div class="compose" id="compose" role="dialog" aria-label="Neue Nachricht"></div>
 <div class="veil" id="veil"><div id="veilbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="protohint"><button data-act="look">Aussehen</button><button data-act="keys">Tastenkürzel ?</button></div>
+<div class="protohint"><button data-act="keys">Tastenkürzel ?</button></div>
 
 <script src="shared.js"></script><script src="d-data.js"></script><script src="icons.js"></script><script src="avatars.js"></script>
 <script>
@@ -355,7 +380,7 @@ function renderSide() {
     return `<button class="scope${S.acc === k ? ' on' : ''}" data-acc="${k}">${mark}<span class="nm">${label}${k === 'all' ? '' : `<span class="sub">${ACCOUNTS[k].name}</span>`}</span>${n ? `<span class="count">${n}</span>` : ''}</button>`
   }
   $('side').innerHTML = `
-    <button class="write" data-act="compose">${ic('pencil', 18)}Schreiben<span class="kbd">C</span></button>
+    <button class="write" data-act="compose">${ic('pencil', 18)}Schreiben</button>
     <div class="label" style="padding-top:2px">Konto</div>
     ${acc('all', 'Alle Konten')}${acc('work', 'Arbeit', ACCOUNTS.work.hue)}${acc('home', 'Privat', ACCOUNTS.home.hue)}
     <div class="label">Ordner</div>
@@ -412,7 +437,7 @@ function renderReader() {
     $('reader').innerHTML = `<div class="toolbar"></div><div class="nothing"><svg class="big" viewBox="0 0 32 32"><path d="M16 2.500c2 0 3 1.600 4.600 2.200 1.700.6 3.700-.2 5 1 1.200 1.300.5 3.300 1.100 5 .6 1.600 2.400 2.500 2.400 4.500s-1.800 2.900-2.400 4.500c-.6 1.700.1 3.700-1.100 5-1.300 1.200-3.300.4-5 1-1.600.6-2.600 2.200-4.600 2.200s-3-1.600-4.600-2.200c-1.700-.6-3.700.2-5-1-1.200-1.300-.5-3.300-1.100-5C4.700 18.900 2.900 18 2.900 16s1.800-2.900 2.400-4.500c.6-1.700-.1-3.700 1.100-5 1.300-1.200 3.300-.4 5-1C13 4.100 14 2.500 16 2.500z" fill="var(--accent)" opacity=".85"/><rect x="11" y="12.500" width="10" height="7" rx="1.200" fill="none" stroke="var(--on-accent)" stroke-width="1.400"/><path d="M11.300 13l4.700 3.600 4.700-3.600" fill="none" stroke="var(--on-accent)" stroke-width="1.400"/></svg><b style="color:var(--text);font-size:17px">Wähle eine Nachricht</b><p>Mit J und K geht es durch die Liste, mit E wird archiviert.</p></div>`
     return
   }
-  const tb = (a, i, l, cls = '') => `<button class="tb ${cls}" data-act="${a}" title="${l}" aria-label="${l}">${ic(i, 17)}${cls.includes('ico') ? '' : l}</button>`
+  const tb = (a, i, l, cls = '') => `<button class="tb ${cls}" data-act="${a}" title="${l}" aria-label="${l}">${ic(i, 17)}${cls.includes('ico') ? '' : `<span class="lbl">${l}</span>`}</button>`
   const att = ATTACH[m.id]
   $('reader').innerHTML = `
     <div class="toolbar">${tb('reply', 'reply', 'Antworten', 'pri')}${tb('replyall', 'replyall', 'Allen antworten')}${tb('forward', 'forward', 'Weiterleiten')}<span class="sep"></span>
@@ -628,13 +653,13 @@ function pageBackup() {
     <div style="display:flex;gap:8px"><button class="btn pri" data-act="x">${ic('save', 16)}Sicherung erstellen</button><button class="btn" data-act="x">${ic('undo', 16)}Wiederherstellen</button></div>`
 }
 function pageAccounts() {
-  return `<div class="head2"><h1 style="margin:0">Konten</h1><span class="grow"></span><button class="btn pri" data-accadd>${ic('plus', 16)}Konto hinzufügen</button></div><p class="lead">Die Postfächer, die Waxy abruft, und die Absender, mit denen du schreibst.</p>` +
+  return `<div class="head2"><h1 style="margin:0">Konten</h1><span class="grow"></span><button class="btn pri" data-accadd>${ic('plus', 16)}Konto hinzufügen</button></div><p class="lead">Die Postfächer, die Waxy abruft, und die Adressen, von denen aus du schreibst.</p>` +
     ACCS.map((a) => `<div class="card"><div class="acc"><span class="tile" style="background:hsl(${a.hue} 55% 38%)">${a.name[0]}</span>
-      <div class="nmx"><b>${esc(a.name)}</b> <span class="badge ${a.status}">${a.status === 'ok' ? 'Verbunden' : 'Anmeldung fehlgeschlagen'}</span><small style="display:block">${esc(a.addr)}</small></div>
+      <div class="nmx"><b>${esc(a.name)}</b> <span class="badge ${a.status}">${a.status === 'ok' ? 'Verbunden' : 'Anmeldung fehlgeschlagen'}</span><button class="ibtn" data-accinfo="${a.id}" aria-label="Serverdaten anzeigen" aria-expanded="${ST.accInfo === a.id}" title="Serverdaten">i</button><small style="display:block">${esc(a.addr)}</small></div>
       <div class="ops"><button class="btn" data-accedit="${a.id}">${ic('pencil', 15)}Bearbeiten</button><button class="btn danger" data-accdel="${a.id}">${ic('trash', 15)}Entfernen</button></div>
-      <div class="srv">IMAP ${a.imap}:${a.imapPort} ${a.imapSec}, SMTP ${a.smtp}:${a.smtpPort} ${a.smtpSec}</div></div>
-      <div class="ids"><div class="label" style="padding:12px 16px 4px">Absender</div>${a.ids.map((i, n) => `<div class="line"><div class="tx"><b>${esc(i.name)}</b> &lt;${esc(i.addr)}&gt; ${i.def ? '<span class="badge">Standard</span>' : ''}<small>${i.sig ? 'Signatur: ' + esc(i.sig) : 'Keine Signatur'}</small></div>${i.def ? '' : `<button class="btn ghost" data-iddef="${a.id}:${n}">Als Standard</button>`}<button class="tb ico" aria-label="Entfernen" data-iddel="${a.id}:${n}">${ic('x', 16)}</button></div>`).join('')}
-      <div class="line"><button class="btn ghost" data-idadd="${a.id}">${ic('plus', 15)}Absender hinzufügen</button></div></div></div>`).join('')
+      ${ST.accInfo === a.id ? `<div class="srvbox" role="dialog" aria-label="Serverdaten"><b>Serverdaten</b><dl><dt>Lesen (IMAP)</dt><dd>${esc(a.imap)}:${a.imapPort}, ${a.imapSec}</dd><dt>Senden (SMTP)</dt><dd>${esc(a.smtp)}:${a.smtpPort}, ${a.smtpSec}</dd><dt>Benutzername</dt><dd>${esc(a.user)}</dd><dt>Passwort</dt><dd>verschlüsselt auf diesem Rechner</dd></dl></div>` : ''}</div>
+      <div class="ids"><div class="label" style="padding:12px 16px 4px">Absenderadressen</div><div class="hint">Von diesen Adressen kannst du mit diesem Konto schreiben. Die Standard-Adresse steht beim Schreiben vorn, und zu jeder gehört eine eigene Signatur.</div>${a.ids.map((i, n) => `<div class="line"><div class="tx"><b>${esc(i.name)}</b> &lt;${esc(i.addr)}&gt; ${i.def ? '<span class="badge">Standard</span>' : ''}<small>${i.sig ? 'Signatur: ' + esc(i.sig) : 'Keine Signatur'}</small></div>${i.def ? '' : `<button class="btn ghost" data-iddef="${a.id}:${n}">Als Standard</button>`}<button class="tb ico" aria-label="Entfernen" data-iddel="${a.id}:${n}">${ic('x', 16)}</button></div>`).join('')}
+      <div class="line"><button class="btn ghost" data-idadd="${a.id}">${ic('plus', 15)}Absenderadresse hinzufügen</button></div></div></div>`).join('')
 }
 function ruleSummary(r) {
   const w = r.conds.map(([f, o, v]) => `<span class="pill plain">${FIELDS[f]} ${OPS[o]}${v ? ` „${esc(v)}“` : ''}</span>`).join(`<span>${r.mode === 'all' ? 'und' : 'oder'}</span>`)
@@ -656,7 +681,11 @@ function renderSettingsView() {
   $('side').innerHTML = `<button class="back" data-sback>${ic('left', 18)}Zurück zur Post</button><div class="label" style="padding-top:8px">Einstellungen</div>` +
     PAGES.map(([k, n, i]) => `<button class="nav${ST.page === k ? ' on' : ''}" data-page="${k}">${ic(i, 18)}<span class="nm">${n}</span></button>`).join('')
   const pages = { appearance: pageAppearance, lists: pageLists, addresses: pageAddresses, security: pageSecurity, notifications: pageNotifications, accounts: pageAccounts, rules: pageRules, backup: pageBackup }
-  $('reader').innerHTML = `<div class="setpage" id="setpage"><div class="page" key="${ST.page}">${pages[ST.page]()}</div></div>`
+  // The page comes in softly when it is another page, and stays still when only something on it changed: it is not loaded again, and it stays where it was scrolled to.
+  const keep = $('setpage') ? $('setpage').scrollTop : 0, changed = renderSettingsView.shown !== ST.page
+  renderSettingsView.shown = ST.page
+  $('reader').innerHTML = `<div class="setpage" id="setpage"><div class="page${changed ? ' enter' : ''}">${pages[ST.page]()}</div></div>`
+  $('setpage').scrollTop = changed ? 0 : keep
 }
 
 /* ---------- applying what is set ---------- */
@@ -719,6 +748,8 @@ function confirmBox(title, text, ok, fn) {
 function settingsClick(e) {
   const t = e.target, q = (s) => t.closest(s)
   let m
+  if ((m = q('[data-accinfo]'))) { ST.accInfo = ST.accInfo === m.dataset.accinfo ? null : m.dataset.accinfo; renderSettingsView(); return true }
+  if (ST.accInfo && !q('.srvbox')) { ST.accInfo = null; renderSettingsView() }
   if ((m = q('[data-sback]'))) { S.view = 'mail'; render(); return true }
   if ((m = q('[data-page]'))) { ST.page = m.dataset.page; renderSettingsView(); return true }
   if ((m = q('[data-tog]'))) { ST[m.dataset.tog] = !ST[m.dataset.tog]; applySettings(); renderSettingsView(); return true }
@@ -742,10 +773,10 @@ function settingsClick(e) {
     else ACCS.push({ ...rest, id: 'n' + Date.now(), ids: [{ name: FORM.name, addr: FORM.addr, def: true, sig: '' }] })
     closeVeil(); renderSettingsView(); toast('Konto gespeichert.'); return true
   }
-  if ((m = q('[data-idadd]'))) { const a = ACCS.find((x) => x.id === m.dataset.idadd); veil(`<div class="sheetbox"><h3>Absender hinzufügen</h3><div class="form"><label>Name</label><input class="in" id="i-name"><label>Adresse</label><input class="in" id="i-addr" placeholder="alias@example.org"><label>Signatur</label><input class="in" id="i-sig"></div><div class="foot"><button class="btn" data-fcancel>Abbrechen</button><button class="btn pri" data-isave="${a.id}">Hinzufügen</button></div></div>`); return true }
-  if ((m = q('[data-isave]'))) { const a = ACCS.find((x) => x.id === m.dataset.isave); if (!$('i-addr').value.includes('@')) { toast('Bitte eine gültige Adresse angeben.'); return true } a.ids.push({ name: $('i-name').value || a.name, addr: $('i-addr').value, def: false, sig: $('i-sig').value }); closeVeil(); renderSettingsView(); toast('Absender hinzugefügt.'); return true }
+  if ((m = q('[data-idadd]'))) { const a = ACCS.find((x) => x.id === m.dataset.idadd); veil(`<div class="sheetbox"><h3>Absenderadresse hinzufügen</h3><div class="form"><label>Name</label><input class="in" id="i-name"><label>Adresse</label><input class="in" id="i-addr" placeholder="alias@example.org"><label>Signatur</label><input class="in" id="i-sig"></div><div class="foot"><button class="btn" data-fcancel>Abbrechen</button><button class="btn pri" data-isave="${a.id}">Hinzufügen</button></div></div>`); return true }
+  if ((m = q('[data-isave]'))) { const a = ACCS.find((x) => x.id === m.dataset.isave); if (!$('i-addr').value.includes('@')) { toast('Bitte eine gültige Adresse angeben.'); return true } a.ids.push({ name: $('i-name').value || a.name, addr: $('i-addr').value, def: false, sig: $('i-sig').value }); closeVeil(); renderSettingsView(); toast('Absenderadresse hinzugefügt.'); return true }
   if ((m = q('[data-iddef]'))) { const [id, n] = m.dataset.iddef.split(':'); const a = ACCS.find((x) => x.id === id); a.ids.forEach((i, k) => (i.def = k === +n)); renderSettingsView(); return true }
-  if ((m = q('[data-iddel]'))) { const [id, n] = m.dataset.iddel.split(':'); const a = ACCS.find((x) => x.id === id); if (a.ids.length < 2) { toast('Ein Konto braucht mindestens einen Absender.'); return true } const was = a.ids[+n].def; a.ids.splice(+n, 1); if (was) a.ids[0].def = true; renderSettingsView(); return true }
+  if ((m = q('[data-iddel]'))) { const [id, n] = m.dataset.iddel.split(':'); const a = ACCS.find((x) => x.id === id); if (a.ids.length < 2) { toast('Ein Konto braucht mindestens eine Absenderadresse.'); return true } const was = a.ids[+n].def; a.ids.splice(+n, 1); if (was) a.ids[0].def = true; renderSettingsView(); return true }
   // rules
   if ((m = q('[data-ruleon]'))) { const r = RULES.find((x) => x.id === +m.dataset.ruleon); r.on = !r.on; renderSettingsView(); return true }
   if ((m = q('[data-rulemove]'))) { const [id, d] = m.dataset.rulemove.split(':'); const i = RULES.findIndex((x) => x.id === +id), j = i + +d; if (RULES[j]) { [RULES[i], RULES[j]] = [RULES[j], RULES[i]]; renderSettingsView() } return true }
@@ -767,6 +798,26 @@ function settingsClick(e) {
   return false
 }
 document.addEventListener('change', (e) => { if (e.target.matches('#veilbox [data-a]')) { collectRule(); showEditor() } })
+
+
+/* ---------- the width of the list ---------- */
+const LIST_MIN = 300, LIST_DEFAULT = 408, WIDE_FROM = 520
+function listMax() { return Math.max(LIST_MIN, innerWidth - 248 - 360) }
+function setListWidth(w, keep) {
+  w = Math.round(Math.min(Math.max(w, LIST_MIN), listMax()))
+  document.documentElement.style.setProperty('--listw', w + 'px')
+  $('listpane').classList.toggle('wide', w >= WIDE_FROM)
+  if (keep !== false) try { localStorage.setItem('waxy-listw', String(w)) } catch (e) {}
+  return w
+}
+let split = null
+$('splitter').addEventListener('pointerdown', (e) => { split = { x: e.clientX, w: $('listpane').getBoundingClientRect().width }; $('splitter').classList.add('drag'); document.body.classList.add('resizing'); e.preventDefault() })
+addEventListener('pointermove', (e) => { if (split) setListWidth(split.w + (e.clientX - split.x)) })
+addEventListener('pointerup', () => { if (!split) return; split = null; $('splitter').classList.remove('drag'); document.body.classList.remove('resizing') })
+$('splitter').addEventListener('dblclick', () => setListWidth(LIST_DEFAULT))
+$('splitter').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setListWidth($('listpane').getBoundingClientRect().width + (e.key === 'ArrowRight' ? 24 : -24)); e.preventDefault() } })
+addEventListener('resize', () => setListWidth($('listpane').getBoundingClientRect().width, false))
+try { const saved = +localStorage.getItem('waxy-listw'); if (saved) setListWidth(saved, false) } catch (e) {}
 
 /* ---------- one handler for everything ---------- */
 document.addEventListener('click', (e) => {
@@ -821,6 +872,7 @@ else if (first === 'settings') showSettings()
 else if (first === 'select') { S.sel.add(1); S.sel.add(2); renderList() }
 else if (['appearance', 'lists', 'addresses', 'security', 'notifications', 'accounts', 'rules', 'backup'].includes(first)) { S.view = 'settings'; ST.page = first; render() }
 else if (first === 'editrule') { S.view = 'settings'; ST.page = 'rules'; render(); settingsClick({ target: document.querySelector('[data-ruleedit]') }) }
+else if (first === 'accountinfo') { S.view = 'settings'; ST.page = 'accounts'; ST.accInfo = 'work'; render() }
 else if (first === 'editaccount') { S.view = 'settings'; ST.page = 'accounts'; render(); settingsClick({ target: document.querySelector('[data-accedit]') }) }
 </script>
 </body>
