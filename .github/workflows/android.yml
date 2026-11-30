@@ -11,7 +11,7 @@
 # A pull request builds the release without the maintainer's key: the APK is signed with the debug
 # key, so that it can be installed to look at but is not what is given out (it is called
 # `waxy-android-release-unsigned` for that). A push to main builds it again with the key, in
-# android-build.yml, once the key is in the secrets of the environment `release` and the variable
+# the action .github/actions/android-release, once the key is in the secrets of the environment `release` and the variable
 # ANDROID_SIGNING is `true` (docs/mobile.md says how). A tag builds the version it names
 # (android-release.yml). A pull request never gets the key.
 name: Android
@@ -93,6 +93,21 @@ jobs:
   release:
     needs: build
     if: github.event_name != 'pull_request' && vars.ANDROID_SIGNING == 'true'
-    uses: ./.github/workflows/android-build.yml
-    with:
-      version: 0.0.0-main.${{ github.run_number }}
+    runs-on: ubuntu-latest
+    # The key is in the secrets of this environment, which only main and the tags android-v* may use.
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version code of the APK is the number of commits, which is only that with the whole history.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/android-release
+        with:
+          version: 0.0.0-main.${{ github.run_number }}
+          keystore-b64: ${{ secrets.WAXY_KEYSTORE_B64 }}
+          store-password: ${{ secrets.WAXY_RELEASE_STORE_PASSWORD }}
+          key-password: ${{ secrets.WAXY_RELEASE_KEY_PASSWORD }}
+          key-alias: ${{ secrets.WAXY_RELEASE_KEY_ALIAS }}
