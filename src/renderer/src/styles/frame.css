@@ -1,0 +1,85 @@
+/*
+ * The frame of the application as the prototype draws it (docs/design/prototypes/desktop.html): the shapes the colour worlds share, the title bar with the logo
+ * and the command bar, and the side bar with the button to write. Read after styles.css and set over it.
+ */
+
+:root {
+  /* The shapes of the six worlds: they share them (the prototypes' other worlds each had their own). */
+  --r-av: 14px;
+  --r-field: 16px;
+  --r-ctl: 12px;
+  --r-btn: 14px;
+  --r-tag: 8px;
+  --r-sheet: 24px;
+  --hw: 800;
+  --hls: -0.5px;
+  --radius: var(--r-ctl);
+  --radius-sm: 8px;
+  --radius-lg: var(--r-field);
+}
+
+/* ---- the title bar */
+.app-topbar {
+  height: 44px;
+  gap: 0.6rem;
+  padding: 0 146px 0 0;
+  background: var(--bg-elevated);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* As wide as the side bar below it, so that the command bar is centred over the list and the reader. */
+  width: var(--sidebar-width, 248px);
+  flex: none;
+  padding: 0 16px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+}
+
+.global-search {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  max-width: 520px;
+}
+
+.global-search kbd {
+  margin-left: auto;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---- the side bar */
+.mailbox-sidebar {
+  padding: 14px 10px;
+  gap: 2px;
+  background: var(--bg-elevated);
+}
+
+.mailbox-sidebar .compose-new-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 12px);
+  height: 42px;
+  margin: 0 6px 12px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-btn);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.mailbox-sidebar .compose-new-button:hover {
+  filter: brightness(1.06);
+}

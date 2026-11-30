@@ -57,6 +57,7 @@ import { useTagsStore } from '@renderer/state/tagsStore'
 import { usePendingStore } from '@renderer/state/pendingStore'
 import { useTasksStore } from '@renderer/state/tasksStore'
 import CommandPalette, { type Command } from '@renderer/components/CommandPalette'
+import Seal from '@renderer/components/Seal'
 import {
   matchesShortcut,
   parseShortcuts,
@@ -1360,10 +1361,10 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   return (
     <div className="mailbox-shell">
       <header className="app-topbar">
-        <button className="compose-new-button" onClick={() => openCompose({})}>
-          <PenSquare size={15} strokeWidth={1.75} />
-          {t('mailbox.newMessage')}
-        </button>
+        <div className="brand">
+          <Seal />
+          <span>Waxy</span>
+        </div>
         <div className="global-search">
           <Search size={14} strokeWidth={1.75} />
           <input
@@ -1466,6 +1467,10 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         style={{ gridTemplateColumns: `${sidebarWidth}px 5px minmax(0, 1fr)` }}
       >
         <aside className="mailbox-sidebar">
+          <button className="compose-new-button" onClick={() => openCompose({})}>
+            <PenSquare size={16} strokeWidth={1.75} />
+            {t('mailbox.newMessage')}
+          </button>
           {foldersError && <p className="wizard-error">{foldersError}</p>}
           <FolderTree
             accounts={accounts}
