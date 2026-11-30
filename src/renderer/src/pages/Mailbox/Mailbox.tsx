@@ -77,7 +77,8 @@ import {
 import { buildForward, buildReply, buildReplyAll } from './replyHelpers'
 
 interface MailboxProps {
-  onOpenSettings: () => void
+  /** Opens the settings, on the page that is named (the first one without a name). */
+  onOpenSettings: (section?: string) => void
 }
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -324,7 +325,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     { id: 'compose', label: t('mailbox.newMessage'), icon: PenSquare, run: () => openCompose({}) },
     { id: 'sync', label: t('mailbox.syncAll'), icon: RefreshCw, run: () => void handleSyncAll() },
     { id: 'search', label: t('settings.shortcutAction.search'), icon: Search, run: () => searchInputRef.current?.focus() },
-    { id: 'settings', label: t('settings.title'), icon: SettingsIcon, run: onOpenSettings },
+    { id: 'settings', label: t('settings.title'), icon: SettingsIcon, run: () => onOpenSettings() },
     { id: 'reply', label: t('mailbox.reply'), icon: Reply, hint: shortcuts.reply, run: () => composeReply('reply') },
     { id: 'replyAll', label: t('mailbox.replyAll'), icon: Reply, hint: shortcuts.replyAll, run: () => composeReply('replyAll') },
     { id: 'forward', label: t('mailbox.forward'), icon: Forward, hint: shortcuts.forward, run: () => composeReply('forward') },
@@ -1473,7 +1474,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             {t('pending.failed', { count: pending.failed })}
           </button>
         )}
-        <button className="keys-button" onClick={onOpenSettings} title={t('settings.title')}>
+        <button className="keys-button" onClick={() => onOpenSettings('shortcuts')} title={t('settings.sections.shortcuts')}>
           {t('mailbox.shortcutsButton')}
         </button>
       </header>
@@ -1536,7 +1537,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
                     label: t('settings.editAccount'),
                     icon: SettingsIcon,
                     separatorBefore: true,
-                    run: onOpenSettings
+                    run: () => onOpenSettings('accounts')
                   }
                 ]
               })
@@ -1544,7 +1545,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             onDropMessages={(folder) => void handleDropOnFolder(folder)}
           />
           <div className="side-foot">
-            <button className="nav-button" onClick={onOpenSettings}>
+            <button className="nav-button" onClick={() => onOpenSettings()}>
               <SettingsIcon size={18} strokeWidth={1.75} />
               {t('settings.title')}
             </button>

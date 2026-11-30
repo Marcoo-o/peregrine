@@ -34,6 +34,7 @@ function App(): JSX.Element {
   const { accounts, loading, load } = useAccountsStore()
   const [showWizard, setShowWizard] = useState(false)
   const [view, setView] = useState<View>('mailbox')
+  const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined)
   const seedId = composeSeedId()
   const isUnlockWindow = window.location.hash === '#unlock'
   const [profileEncrypted, setProfileEncrypted] = useState(false)
@@ -98,7 +99,11 @@ function App(): JSX.Element {
   if (view === 'settings') {
     return (
       <div className="app-shell">
-        <Settings onBack={() => setView('mailbox')} onAddAccount={() => setShowWizard(true)} />
+        <Settings
+          initialSection={settingsSection}
+          onBack={() => setView('mailbox')}
+          onAddAccount={() => setShowWizard(true)}
+        />
         <ToastHost />
         <PromptDialog />
       </div>
@@ -107,7 +112,12 @@ function App(): JSX.Element {
 
   return (
     <div className="app-shell">
-      <Mailbox onOpenSettings={() => setView('settings')} />
+      <Mailbox
+        onOpenSettings={(section) => {
+          setSettingsSection(section)
+          setView('settings')
+        }}
+      />
       <ToastHost />
       <ExternalLinkGuard />
       <PromptDialog />
