@@ -1,6 +1,6 @@
 # Builds the Android application: the unit tests of its native code, the type check of its
-# JavaScript, and a debug APK that carries its own JavaScript, so it starts without a development
-# server.
+# JavaScript, and a release APK that carries its own JavaScript, so it starts without a development
+# server. No APK is built as a debug variant here any more: what is checked is what is given out.
 #
 # It runs on changes to the application and to the two packages it shares with the desktop, because
 # a change in @waxy/imap can break the phone without touching a file under apps/mobile.
@@ -8,9 +8,12 @@
 # ci.yml with the rest. What cannot run here is the application itself: that needs an emulator and a
 # server, and was checked by hand for stage 4, as docs/mobile.md says.
 #
-# A debug APK only. It installs on a phone that allows apps from outside the store, which is all a
-# pull request or a development build needs. A release is signed by hand with the maintainer's own
-# key, which is never in a pipeline (see "What releasing found" in docs/mobile.md).
+# A pull request builds the release without the maintainer's key: the APK is signed with the debug
+# key, so that it can be installed to look at but is not what is given out (it is called
+# `waxy-android-release-unsigned` for that). A push to main builds it again with the key, in
+# android-build.yml, once the key is in the secrets of the environment `release` and the variable
+# ANDROID_SIGNING is `true` (docs/mobile.md says how). A tag builds the version it names
+# (android-release.yml). A pull request never gets the key.
 name: Android
 
 on:
@@ -62,37 +65,34 @@ jobs:
 
       # The certificate check of the native transport, against a test server on the JVM. It is the
       # reason the phone has a transport of its own, so it runs on every change.
+      # Only the debug variant of the project has unit tests, and they run on the JVM: nothing is packaged, so no debug APK comes of it.
       - name: Test the native code
         working-directory: apps/mobile/android
         run: ./gradlew testDebugUnitTest
 
-      # The native code is compiled once for each architecture, which is most of the time of this job. A pull request
-      # is built for one (x86_64, which is also the emulator), and what lands on main for the two that matter: arm64
-      # is the phones. The other two the project defaults to would triple the time for devices nobody has.
-      - name: Build the debug APK
+      # The native code is compiled once for each architecture, which is most of the time of this job: one here
+      # (x86_64, which is also the emulator). The key is not used, so the APK is signed with the debug key.
+      - name: Build the release APK, without the key
+        if: github.event_name == 'pull_request'
         working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug -PbundleJs -PreactNativeArchitectures=${{ github.event_name == 'pull_request' && 'x86_64' || 'arm64-v8a,x86_64' }}
+        run: ./gradlew :app:assembleRelease -PbundleJs -PreactNativeArchitectures=x86_64
 
-      # The variant that is installed next to the real app (.dev behind the application id), which is the one for a phone or an
-      # emulator that has the real one. The native code is built already, so this is the packaging and not the compiling. Both
-      # files are called app-debug.apk, so the first is kept aside before the second is built.
-      - name: Keep the debug APK aside
-        run: |
-          mkdir -p "$RUNNER_TEMP/plain"
-          cp apps/mobile/android/app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/plain/"
-
-      - name: Build the debug APK of the .dev variant
-        working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug -PdevSuffix=.dev -PbundleJs -PreactNativeArchitectures=${{ github.event_name == 'pull_request' && 'x86_64' || 'arm64-v8a,x86_64' }}
+      # The trackers and the hosts it names, as for a release: a change that adds one is found here and not on the day of a release.
+      - name: Look into the APK
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check-trackers.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
         with:
-          name: waxy-android-debug
-          path: ${{ runner.temp }}/plain/*.apk
+          name: waxy-android-release-unsigned
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: waxy-android-debug-dev
-          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+  # What was merged, signed with the key: from a push to main (or by hand), and only once it is set up.
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && vars.ANDROID_SIGNING == 'true'
+    uses: ./.github/workflows/android-build.yml
+    with:
+      version: 0.0.0-main.${{ github.run_number }}

@@ -1,0 +1,82 @@
+# A tag `android-v1.0.1` builds and signs the APK of version 1.0.1 and leaves it as a draft release, for somebody to write the notes of and publish. By
+# hand (Run workflow) it builds and signs a version that is typed in, and publishes nothing.
+#
+# The key itself is only used in android-build.yml, which this calls.
+name: Android release
+
+on:
+  push:
+    tags: ['android-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version name to build, for example 1.0.1'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.name.outputs.version }}
+    steps:
+      # The tag or the input is checked before it goes anywhere: a version is digits, dots and a suffix of letters, digits, dots and dashes.
+      - id: name
+        env:
+          TAG: ${{ github.ref_name }}
+          GIVEN: ${{ inputs.version }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "push" ]; then version="${TAG#android-v}"; else version="$GIVEN"; fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$version' is not a version such as 1.0.1"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/android-build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, build]
+    # A manual run leaves the APK as an artifact of the run and publishes nothing.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: waxy-android-release
+          path: dist-android
+
+      - name: Write the notes
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          {
+            echo "## Waxy $VERSION for Android"
+            echo
+            echo "Signed with the maintainer's own key, and not from an app store: Android asks you to allow installing from this source."
+            echo
+            echo "### Check what you downloaded"
+            echo
+            grep -E "SHA-256" dist-android/fingerprints.txt | sed 's/^/- /'
+            echo
+            echo "The key is the identity of the application: a later version installs over this one only when it is signed with the same key."
+          } > notes.md
+          cat notes.md
+
+      # A draft, until somebody writes what is new into the notes.
+      - name: Make the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: gh release create "$TAG" "dist-android/waxy-$VERSION.apk" "dist-android/waxy-$VERSION.apk.sha256" --draft --title "Waxy $VERSION (Android)" --notes-file notes.md --verify-tag
