@@ -193,7 +193,23 @@
     "printFailed": "A impressão falhou",
     "sectionAccounts": "Conta",
     "sectionFolders": "Pastas",
-    "allAccounts": "Todas as contas"
+    "allAccounts": "Todas as contas",
+    "greetingMorning": "Bom dia",
+    "greetingDay": "Boa tarde",
+    "greetingEvening": "Boa noite",
+    "unreadHere_one": "1 mensagem não lida",
+    "unreadHere_other": "{{count}} mensagens não lidas",
+    "nothingNew": "Nada de novo.",
+    "filters": "Filtros",
+    "commandPlaceholder": "Pesquisar ou escrever um comando …",
+    "quickReply": "Resposta rápida …",
+    "group": {
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "week": "Esta semana",
+      "month": "Este mês",
+      "older": "Mais antigas"
+    }
   },
   "compose": {
     "from": "De",

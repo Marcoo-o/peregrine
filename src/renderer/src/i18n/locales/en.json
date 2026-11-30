@@ -193,7 +193,23 @@
     "printFailed": "Printing failed",
     "sectionAccounts": "Account",
     "sectionFolders": "Folders",
-    "allAccounts": "All accounts"
+    "allAccounts": "All accounts",
+    "greetingMorning": "Good morning",
+    "greetingDay": "Good day",
+    "greetingEvening": "Good evening",
+    "unreadHere_one": "1 unread message",
+    "unreadHere_other": "{{count}} unread messages",
+    "nothingNew": "Nothing new.",
+    "filters": "Filters",
+    "commandPlaceholder": "Search or type a command …",
+    "quickReply": "Quick reply …",
+    "group": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "This week",
+      "month": "This month",
+      "older": "Older"
+    }
   },
   "compose": {
     "from": "From",

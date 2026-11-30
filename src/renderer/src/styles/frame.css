@@ -193,3 +193,15 @@
 .folder-item.scope.selected .scope-title {
   font-weight: 800;
 }
+
+/* The command bar: it opens the palette, the search is in the head of the list. */
+.cmdbar {
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+}
+
+.cmdbar span {
+  flex: 1;
+}

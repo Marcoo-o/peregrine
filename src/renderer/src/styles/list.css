@@ -4,49 +4,159 @@
  * It is read after styles.css and sets over it what the head and the rows had; nothing here moves a button or changes what the list can do.
  */
 
-.list-header {
+/* The head of the list: the greeting (or the name of the place) and what is new, the search, the three filters. Its foot is cut by the page, rounded. */
+.mailbox-list {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+
+.list-hero {
   position: relative;
-  gap: 0.6rem;
-  padding: 1rem 1rem 0.9rem;
-  border-bottom: none;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  flex: none;
+  padding: 16px 16px 26px;
   background: var(--hero);
   color: var(--hero-text);
 }
 
-.list-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.list-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  background: var(--bg);
+  border-radius: 22px 22px 0 0;
 }
 
-.list-count {
-  color: inherit;
-  opacity: 0.75;
+.hero-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* The buttons on the head are fields that let it show through, as on the phone (`--hero-chip`). */
-.list-header .quick-filter,
-.list-header .icon-button {
-  color: inherit;
+.hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-hero h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: var(--hw);
+  letter-spacing: var(--hls);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-hero.selecting h1 {
+  font-size: 22px;
+}
+
+.list-hero p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.chipbtn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-av);
   background: var(--hero-chip);
-  border-color: transparent;
-  border-radius: 999px;
+  color: var(--hero-text);
+  transition: background 0.12s;
 }
 
-.list-header .quick-filter:hover:not([data-active='on']),
-.list-header .icon-button:hover {
-  background: color-mix(in srgb, var(--hero-chip) 70%, var(--hero-text) 18%);
+.chipbtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hero-text) 26%, transparent);
+  border: none;
 }
 
-/* What is switched on is the accent, as everywhere else, and readable on any world's head. */
-.list-header .quick-filter[data-active='on'] {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--accent-contrast);
+.hero-search {
+  margin-top: 12px;
 }
 
-.saved-search-chip {
+.hero-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-field);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.hero-field > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.hero-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.hero-field:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--hero-text) 70%, transparent);
+}
+
+.field-button {
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+}
+
+.hero-filters {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hero-filters button {
+  flex: 1;
+  height: 32px;
+  min-width: 0;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid color-mix(in srgb, var(--hero-text) 40%, transparent);
+  border-radius: var(--r-ctl);
+  background: none;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.hero-filters button:hover {
+  background: color-mix(in srgb, var(--hero-text) 12%, transparent);
+}
+
+.hero-filters button[data-active='on'] {
+  border-color: var(--hero-text);
+  background: color-mix(in srgb, var(--hero-text) 16%, transparent);
+  font-weight: 800;
+}
+
+.list-hero .saved-search-chip {
   color: inherit;
   background: var(--hero-chip);
   border-color: transparent;
@@ -56,9 +166,15 @@
 .message-sortbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 0.35rem;
-  padding: 0.4rem 0.9rem 0;
+  flex: none;
+  padding: 0 16px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.message-sortbar .grow {
+  flex: 1;
 }
 
 .message-sort-field select {
@@ -66,8 +182,8 @@
   border: none;
   border-radius: 999px;
   background-color: transparent;
-  color: var(--text-muted);
-  font-size: 0.76rem;
+  color: var(--text);
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -143,7 +259,7 @@
   color: var(--accent-contrast);
 }
 
-.message-row.selected .card-tick {
+.message-table[data-multi='on'] .message-row.selected .card-tick {
   display: grid;
 }
 
@@ -265,4 +381,40 @@
 .card-hover .row-delete-button:hover:not(:disabled) {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+/* The line that names a group of messages (today, yesterday, ...) and folds them away. */
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 12px 6px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.group-head:hover:not(:disabled) {
+  border: none;
+  color: var(--text);
+}
+
+.group-head svg {
+  transition: transform 0.18s;
+}
+
+.group-head.folded svg {
+  transform: rotate(-90deg);
+}
+
+.group-count {
+  margin-left: auto;
+  font-weight: 600;
 }

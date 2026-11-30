@@ -193,7 +193,23 @@
     "printFailed": "L'impression a échoué",
     "sectionAccounts": "Compte",
     "sectionFolders": "Dossiers",
-    "allAccounts": "Tous les comptes"
+    "allAccounts": "Tous les comptes",
+    "greetingMorning": "Bonjour",
+    "greetingDay": "Bon après-midi",
+    "greetingEvening": "Bonsoir",
+    "unreadHere_one": "1 message non lu",
+    "unreadHere_other": "{{count}} messages non lus",
+    "nothingNew": "Rien de nouveau.",
+    "filters": "Filtres",
+    "commandPlaceholder": "Rechercher ou saisir une commande …",
+    "quickReply": "Réponse rapide …",
+    "group": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "week": "Cette semaine",
+      "month": "Ce mois-ci",
+      "older": "Plus ancien"
+    }
   },
   "compose": {
     "from": "De",

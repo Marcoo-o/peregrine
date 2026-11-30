@@ -193,7 +193,23 @@
     "printFailed": "Drucken fehlgeschlagen",
     "sectionAccounts": "Konto",
     "sectionFolders": "Ordner",
-    "allAccounts": "Alle Konten"
+    "allAccounts": "Alle Konten",
+    "greetingMorning": "Guten Morgen",
+    "greetingDay": "Guten Tag",
+    "greetingEvening": "Guten Abend",
+    "unreadHere_one": "1 ungelesene Nachricht",
+    "unreadHere_other": "{{count}} ungelesene Nachrichten",
+    "nothingNew": "Nichts Neues.",
+    "filters": "Filter",
+    "commandPlaceholder": "Suchen oder Befehl eingeben …",
+    "quickReply": "Schnell antworten …",
+    "group": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "week": "Diese Woche",
+      "month": "Dieser Monat",
+      "older": "Älter"
+    }
   },
   "compose": {
     "from": "Von",

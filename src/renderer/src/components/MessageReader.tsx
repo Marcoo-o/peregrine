@@ -20,12 +20,17 @@ import {
   ShieldCheck,
   ShieldQuestion,
   Star,
+  Tag as TagIcon,
   Trash2
 } from 'lucide-react'
 import type { AttachmentMeta, FolderNode, MessageDetail } from '@waxy/core/types'
 import { analyzeLink, analyzeSender, type LinkAnalysis } from '@waxy/core/linkSafety'
 import { analyzeAttachmentName } from '@waxy/core/attachmentSafety'
 import { failedChecks } from '@waxy/core/authResults'
+import { avatarColor, initialsOf } from '@waxy/core/avatarColor'
+import { DEFAULT_STYLE, STYLES } from '@waxy/core/colourWorlds'
+import { useTagsStore } from '@renderer/state/tagsStore'
+import { useMailboxStore } from '@renderer/state/mailboxStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 import SuspiciousBanner from './SuspiciousBanner'
@@ -67,6 +72,8 @@ interface MessageReaderProps {
   actions: ReaderActions
 }
 
+const NO_KEYWORDS: string[] = []
+
 const HEIGHT_MESSAGE_SOURCE = 'waxy-mail-reader'
 
 // Runs inside the sandboxed waxy-mail:// document to report its content height back to
@@ -91,7 +98,6 @@ function blockRemoteContent(html: string): string {
 function allowRemoteContent(html: string): string {
   return html.replace(/data-blocked-src=/gi, 'src=')
 }
-
 
 const BASE_STYLE = 'html,body{margin:0;padding:0;overflow:hidden}'
 
@@ -118,9 +124,7 @@ const EXTRA_BODY_END = `<script>${RESIZE_SCRIPT}</script>`
 // existing head/body rather than re-wrapping, so that block survives untouched. Our <style>
 // goes in last so its !important rules win over the author stylesheet in reading mode.
 function injectIntoDocument(sanitizedDoc: string, readingMode: boolean): string {
-  const extraHead = `<base target="_blank"><style>${BASE_STYLE}${
-    readingMode ? READING_MODE_STYLE : ''
-  }</style>`
+  const extraHead = `<base target="_blank"><style>${BASE_STYLE}${readingMode ? READING_MODE_STYLE : ''}</style>`
 
   let result = sanitizedDoc
   if (/<\/head>/i.test(result)) {
@@ -149,104 +153,82 @@ const MIN_FRAME_HEIGHT = 200
  */
 const MAX_FRAME_HEIGHT = 20_000
 
-function AttachmentBar({
-  message,
-  attachments
-}: {
-  message: MessageDetail
-  attachments: AttachmentMeta[]
-}): JSX.Element {
+function AttachmentBar({ message, attachments }: { message: MessageDetail; attachments: AttachmentMeta[] }): JSX.Element {
   const { t, i18n } = useTranslation()
   const warnRiskyAttachments = useSettingsStore((s) => s.settings.warnRiskyAttachments)
 
   return (
     <div className="attachment-bar">
       <Paperclip size={13} strokeWidth={1.75} />
-      <span className="attachment-bar-label">
-        {t('mailbox.attachmentCount', { count: attachments.length })}
-      </span>
+      <span className="attachment-bar-label">{t('mailbox.attachmentCount', { count: attachments.length })}</span>
       {attachments.map((attachment) => {
-        const findings = warnRiskyAttachments
-          ? analyzeAttachmentName(attachment.filename ?? '')
-          : []
+        const findings = warnRiskyAttachments ? analyzeAttachmentName(attachment.filename ?? '') : []
         return (
-        <span
-          className={findings.length > 0 ? 'attachment-chip risky' : 'attachment-chip'}
-          key={attachment.id}
-        >
-          {findings.length > 0 && (
-            <span
-              className="attachment-risk"
-              title={findings
-                .map((f) => t(`attachments.risk.${f.risk}`, { detail: f.detail }))
-                .join('\n')}
-            >
-              <ShieldAlert size={12} strokeWidth={1.75} />
-            </span>
-          )}
-          <button
-            className="attachment-open"
-            title={t('mailbox.openAttachment')}
-            onClick={() => {
-              // An executable is opened only after saying so out loud. The dialog names the
-              // extension, because that is the part the file name was built to hide.
-              if (findings.some((f) => f.risk === 'executable' || f.risk === 'doubleExtension')) {
-                const proceed = window.confirm(
-                  t('attachments.confirmOpen', {
-                    name: attachment.filename || t('mailbox.unnamedAttachment')
+          <span className={findings.length > 0 ? 'attachment-chip risky' : 'attachment-chip'} key={attachment.id}>
+            {findings.length > 0 && (
+              <span className="attachment-risk" title={findings.map((f) => t(`attachments.risk.${f.risk}`, { detail: f.detail })).join('\n')}>
+                <ShieldAlert size={12} strokeWidth={1.75} />
+              </span>
+            )}
+            <button
+              className="attachment-open"
+              title={t('mailbox.openAttachment')}
+              onClick={() => {
+                // An executable is opened only after saying so out loud. The dialog names the
+                // extension, because that is the part the file name was built to hide.
+                if (findings.some((f) => f.risk === 'executable' || f.risk === 'doubleExtension')) {
+                  const proceed = window.confirm(
+                    t('attachments.confirmOpen', {
+                      name: attachment.filename || t('mailbox.unnamedAttachment')
+                    })
+                  )
+                  if (!proceed) return
+                }
+                // The main process reads the first bytes and refuses what runs, or what is
+                // not what its name claims. Both are reported here rather than failing quietly.
+                void window.waxy.attachments
+                  .open({
+                    messageId: message.id,
+                    attachmentId: attachment.id
                   })
-                )
-                if (!proceed) return
-              }
-              // The main process reads the first bytes and refuses what runs, or what is
-              // not what its name claims. Both are reported here rather than failing quietly.
-              void window.waxy.attachments
-                .open({
+                  .then((result) => {
+                    if (result.refused) {
+                      toastError(new Error(t(`attachments.refused.${result.refused}`)), t('attachments.refusedTitle'))
+                    }
+                  })
+              }}
+            >
+              {attachment.filename || t('mailbox.unnamedAttachment')}
+            </button>
+            <span className="attachment-size">{formatBytes(attachment.sizeBytes, i18n.language)}</span>
+            <button
+              className="attachment-save"
+              title={t('mailbox.saveAttachment')}
+              onClick={() =>
+                void window.waxy.attachments.saveAs({
                   messageId: message.id,
-                  attachmentId: attachment.id
+                  attachmentId: attachment.id,
+                  suggestedName: attachment.filename || 'attachment'
                 })
-                .then((result) => {
-                  if (result.refused) {
-                    toastError(
-                      new Error(t(`attachments.refused.${result.refused}`)),
-                      t('attachments.refusedTitle')
-                    )
-                  }
-                })
-            }}
-          >
-            {attachment.filename || t('mailbox.unnamedAttachment')}
-          </button>
-          <span className="attachment-size">{formatBytes(attachment.sizeBytes, i18n.language)}</span>
-          <button
-            className="attachment-save"
-            title={t('mailbox.saveAttachment')}
-            onClick={() =>
-              void window.waxy.attachments.saveAs({
-                messageId: message.id,
-                attachmentId: attachment.id,
-                suggestedName: attachment.filename || 'attachment'
-              })
-            }
-          >
-            ↓
-          </button>
-        </span>
+              }
+            >
+              ↓
+            </button>
+          </span>
         )
       })}
     </div>
   )
 }
 
-function MessageReader({
-  message,
-  loading,
-  moveTargets,
-  flagged,
-  actions
-}: MessageReaderProps): JSX.Element {
+function MessageReader({ message, loading, moveTargets, flagged, actions }: MessageReaderProps): JSX.Element {
   const { t, i18n } = useTranslation()
   const blockRemoteImages = useSettingsStore((s) => s.settings.blockRemoteImages)
+  const settings = useSettingsStore((s) => s.settings)
+  const tagsByKeyword = useTagsStore((s) => s.byKeyword)()
+  // The tags of a message are on its line in the list, not in its detail.
+  const listedKeywords = useMailboxStore((s) => s.messages.find((m) => m.id === message?.id)?.tagKeywords)
+  const tagKeywords = listedKeywords ?? NO_KEYWORDS
   const warnSuspiciousLinks = useSettingsStore((s) => s.settings.warnSuspiciousLinks)
 
   /**
@@ -287,12 +269,16 @@ function MessageReader({
   async function handlePrint(toPdf: boolean): Promise<void> {
     if (!message) return
     try {
-      const html = buildPrintDocument(message, {
-        from: t('compose.from'),
-        to: t('compose.to'),
-        cc: t('compose.cc'),
-        date: t('mailbox.columns.date')
-      }, showRemoteContent)
+      const html = buildPrintDocument(
+        message,
+        {
+          from: t('compose.from'),
+          to: t('compose.to'),
+          cc: t('compose.cc'),
+          date: t('mailbox.columns.date')
+        },
+        showRemoteContent
+      )
       const { url } = await window.waxy.mailContent.publish({
         html,
         // No script hash: the print page has nothing to run, and the height reporting the
@@ -421,10 +407,7 @@ function MessageReader({
     return count
   }, [sanitizedHtml, warnSuspiciousLinks])
 
-  const failedAuth = useMemo(
-    () => (warnSuspiciousLinks && message ? failedChecks(message.authResults) : []),
-    [message?.id, warnSuspiciousLinks]
-  )
+  const failedAuth = useMemo(() => (warnSuspiciousLinks && message ? failedChecks(message.authResults) : []), [message?.id, warnSuspiciousLinks])
 
   /**
    * Whether this address has ever written before.
@@ -455,12 +438,7 @@ function MessageReader({
 
   const senderFindings = useMemo(() => {
     if (!warnSuspiciousLinks || !message) return []
-    return analyzeSender(
-      message.from[0]?.name ?? '',
-      message.from[0]?.address ?? '',
-      message.replyTo[0]?.address ?? null,
-      knownDomains
-    )
+    return analyzeSender(message.from[0]?.name ?? '', message.from[0]?.address ?? '', message.replyTo[0]?.address ?? null, knownDomains)
   }, [message?.id, warnSuspiciousLinks])
 
   useEffect(() => {
@@ -497,205 +475,207 @@ function MessageReader({
 
   const sender = message.from[0]
   const recipients = message.to.map((a) => a.name || a.address).join(', ')
+  const who = sender?.name || sender?.address || ''
+  const world = STYLES.includes(settings.style) ? settings.style : DEFAULT_STYLE
 
   return (
     <div className="message-reader">
-      <header className="message-reader-header">
-        <div className="reader-identity">
-          <span className="reader-avatar">
-            {initialFor(sender?.name ?? '', sender?.address ?? '')}
-          </span>
-          <div className="reader-identity-text">
-            <span className="reader-from-name">{sender?.name || sender?.address || ''}</span>
-            <span className="reader-from-address">{sender?.address}</span>
-          </div>
+      <div className="reader-toolbar">
+        <button className="tb pri" onClick={actions.onReply} title={t('mailbox.reply')}>
+          <Reply size={17} strokeWidth={1.75} />
+          <span className="lbl">{t('mailbox.reply')}</span>
+        </button>
+        <button className="tb" onClick={actions.onReplyAll} title={t('mailbox.replyAll')}>
+          <ReplyAll size={17} strokeWidth={1.75} />
+          <span className="lbl">{t('mailbox.replyAll')}</span>
+        </button>
+        <button className="tb" onClick={actions.onForward} title={t('mailbox.forward')}>
+          <Forward size={17} strokeWidth={1.75} />
+          <span className="lbl">{t('mailbox.forward')}</span>
+        </button>
+        <span className="tb-sep" />
+        <button className="tb ico" onClick={actions.onArchive} title={t('mailbox.archive')} aria-label={t('mailbox.archive')}>
+          <Archive size={17} strokeWidth={1.75} />
+        </button>
+        <button className="tb ico" onClick={actions.onDelete} title={t('mailbox.delete')} aria-label={t('mailbox.delete')}>
+          <Trash2 size={17} strokeWidth={1.75} />
+        </button>
+        <button className="tb ico" onClick={actions.onJunk} title={t('mailbox.junk')} aria-label={t('mailbox.junk')}>
+          <ShieldAlert size={17} strokeWidth={1.75} />
+        </button>
+        <button
+          className={flagged ? 'tb ico on flagged' : 'tb ico'}
+          onClick={actions.onToggleFlag}
+          title={t('mailbox.toggleFlag')}
+          aria-label={t('mailbox.toggleFlag')}
+          aria-pressed={flagged}
+        >
+          <Star size={17} strokeWidth={1.75} fill={flagged ? 'currentColor' : 'none'} />
+        </button>
+        <button className="tb ico" onClick={actions.onMarkUnread} title={t('mailbox.markUnread')} aria-label={t('mailbox.markUnread')}>
+          <Mail size={17} strokeWidth={1.75} />
+        </button>
+        <span className="tb-grow" />
+        <div className="reader-more" ref={menuRef}>
+          <button className="tb ico" onClick={() => setMenuOpen((v) => !v)} title={t('mailbox.more')} aria-label={t('mailbox.more')}>
+            <MoreHorizontal size={17} strokeWidth={1.75} />
+          </button>
+          {menuOpen && (
+            <div className="reader-more-menu">
+              {sanitizedHtml != null && (
+                <button className={readingMode ? 'active' : undefined} onClick={() => setReadingMode((v) => !v)}>
+                  <BookOpenText size={13} strokeWidth={1.75} />
+                  {t('mailbox.readingMode')}
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  void handlePrint(false)
+                }}
+              >
+                <Printer size={13} strokeWidth={1.75} />
+                {t('mailbox.print')}
+              </button>
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  void handlePrint(true)
+                }}
+              >
+                <FileDown size={13} strokeWidth={1.75} />
+                {t('mailbox.saveAsPdf')}
+              </button>
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  setShowSource(true)
+                }}
+              >
+                <FileCode2 size={13} strokeWidth={1.75} />
+                {t('source.title')}
+              </button>
+              <label className="reader-move-label">
+                {t('mailbox.moveTo')}
+                <select
+                  value=""
+                  onChange={(event) => {
+                    setMenuOpen(false)
+                    actions.onMoveTo(event.target.value)
+                  }}
+                >
+                  <option value="">…</option>
+                  {moveTargets
+                    .filter((folder) => folder.id !== message.folderId)
+                    .map((folder) => (
+                      <option key={folder.id} value={folder.id}>
+                        {folderLabel(folder, t)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </div>
+          )}
         </div>
-
-        <div className="reader-actions">
-          <button onClick={actions.onReply} title={t('mailbox.reply')}>
-            <Reply size={14} strokeWidth={1.75} />
-            <span>{t('mailbox.reply')}</span>
-          </button>
-          <button onClick={actions.onReplyAll} title={t('mailbox.replyAll')}>
-            <ReplyAll size={14} strokeWidth={1.75} />
-            <span>{t('mailbox.replyAll')}</span>
-          </button>
-          <button onClick={actions.onForward} title={t('mailbox.forward')}>
-            <Forward size={14} strokeWidth={1.75} />
-            <span>{t('mailbox.forward')}</span>
-          </button>
-          <button onClick={actions.onArchive} title={t('mailbox.archive')}>
-            <Archive size={14} strokeWidth={1.75} />
-            <span>{t('mailbox.archive')}</span>
-          </button>
-          <button onClick={actions.onJunk} title={t('mailbox.junk')}>
-            <ShieldAlert size={14} strokeWidth={1.75} />
-            <span>{t('mailbox.junk')}</span>
-          </button>
-          <button onClick={actions.onDelete} title={t('mailbox.delete')}>
-            <Trash2 size={14} strokeWidth={1.75} />
-            <span>{t('mailbox.delete')}</span>
-          </button>
-          <button
-            className={flagged ? 'icon-only flagged' : 'icon-only'}
-            onClick={actions.onToggleFlag}
-            title={t('mailbox.toggleFlag')}
-            aria-label={t('mailbox.toggleFlag')}
-            aria-pressed={flagged}
-          >
-            <Star size={14} strokeWidth={1.75} fill={flagged ? 'currentColor' : 'none'} />
-          </button>
-          <div className="reader-more" ref={menuRef}>
-            <button className="icon-only" onClick={() => setMenuOpen((v) => !v)} title={t('mailbox.more')}>
-              <MoreHorizontal size={14} strokeWidth={1.75} />
-              <ChevronDown size={11} strokeWidth={2} />
-            </button>
-            {menuOpen && (
-              <div className="reader-more-menu">
-                <button
-                  onClick={() => {
-                    setMenuOpen(false)
-                    actions.onMarkUnread()
-                  }}
-                >
-                  <Mail size={13} strokeWidth={1.75} />
-                  {t('mailbox.markUnread')}
-                </button>
-                {sanitizedHtml != null && (
-                  <button
-                    className={readingMode ? 'active' : undefined}
-                    onClick={() => setReadingMode((v) => !v)}
-                  >
-                    <BookOpenText size={13} strokeWidth={1.75} />
-                    {t('mailbox.readingMode')}
-                  </button>
-                )}
-                <button
-                  onClick={() => {
-                    setMenuOpen(false)
-                    void handlePrint(false)
-                  }}
-                >
-                  <Printer size={13} strokeWidth={1.75} />
-                  {t('mailbox.print')}
-                </button>
-                <button
-                  onClick={() => {
-                    setMenuOpen(false)
-                    void handlePrint(true)
-                  }}
-                >
-                  <FileDown size={13} strokeWidth={1.75} />
-                  {t('mailbox.saveAsPdf')}
-                </button>
-                <button
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setShowSource(true)
-                  }}
-                >
-                  <FileCode2 size={13} strokeWidth={1.75} />
-                  {t('source.title')}
-                </button>
-                <label className="reader-move-label">
-                  {t('mailbox.moveTo')}
-                  <select
-                    value=""
-                    onChange={(event) => {
-                      setMenuOpen(false)
-                      actions.onMoveTo(event.target.value)
-                    }}
-                  >
-                    <option value="">…</option>
-                    {moveTargets
-                      .filter((folder) => folder.id !== message.folderId)
-                      .map((folder) => (
-                        <option key={folder.id} value={folder.id}>
-                          {folderLabel(folder, t)}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <div className="message-reader-meta">
-        <span className="reader-recipients">
-          <span className="reader-meta-label">{t('compose.to')}</span> {recipients}
-        </span>
-        <span className="reader-date">{formatFullDate(message.date, i18n.language)}</span>
       </div>
 
-      <h2 className="message-reader-subject">{message.subject || t('mailbox.noSubject')}</h2>
+      <div className="reader-scroll">
+        <div className="reader-msg">
+          <h2 className="message-reader-subject">{message.subject || t('mailbox.noSubject')}</h2>
 
-      {message.pgpStatus !== 'none' && (
-        <p className={`pgp-badge pgp-badge-${message.pgpStatus}`}>
-          {message.pgpStatus === 'encrypted-verified' && <ShieldCheck size={14} strokeWidth={1.75} />}
-          {message.pgpStatus === 'encrypted-unverified' && <ShieldQuestion size={14} strokeWidth={1.75} />}
-          {message.pgpStatus === 'encrypted-failed' && <ShieldAlert size={14} strokeWidth={1.75} />}
-          {message.pgpStatus === 'signed-verified' && <BadgeCheck size={14} strokeWidth={1.75} />}
-          {message.pgpStatus === 'signed-unverified' && <ShieldQuestion size={14} strokeWidth={1.75} />}
-          {message.pgpStatus === 'signed-invalid' && <ShieldAlert size={14} strokeWidth={1.75} />}
-          {t(`mailbox.pgpStatus.${message.pgpStatus}`)}
-        </p>
-      )}
+          <div className="reader-who">
+            <span className="card-avatar reader-face" style={{ background: avatarColor(who, world) }} aria-hidden="true">
+              {initialsOf(who)}
+            </span>
+            <div className="reader-who-text">
+              <b>{who}</b>
+              <small>{sender?.address}</small>
+            </div>
+            <span className="reader-when">{formatFullDate(message.date, i18n.language)}</span>
+          </div>
+          <div className="reader-to">
+            <span className="reader-meta-label">{t('compose.to')}</span> {recipients}
+          </div>
+          {tagKeywords.length > 0 && (
+            <div className="reader-tags">
+              {tagKeywords.map((keyword) => {
+                const tag = tagsByKeyword.get(keyword)
+                if (!tag) return null
+                return (
+                  <span className="reader-tag" key={keyword}>
+                    <TagIcon size={12} strokeWidth={2} />
+                    {tag.name}
+                  </span>
+                )
+              })}
+            </div>
+          )}
 
-      <SenderKeyRow
-        accountId={message.accountId}
-        senderAddress={sender?.address ?? ''}
-        senderName={sender?.name ?? ''}
-        // Offered unprompted exactly where it is missed: a signature that cannot be checked
-        // because the key is absent. Encrypted mail counts too. It was decrypted with our
-        // own key, and its signature is unverified for the same reason.
-        signed={
-          message.pgpStatus === 'signed-unverified' ||
-          message.pgpStatus === 'encrypted-unverified'
-        }
-        onKeyStored={actions.onSenderKeyStored}
-      />
+          {message.pgpStatus !== 'none' && (
+            <p className={`pgp-badge pgp-badge-${message.pgpStatus}`}>
+              {message.pgpStatus === 'encrypted-verified' && <ShieldCheck size={14} strokeWidth={1.75} />}
+              {message.pgpStatus === 'encrypted-unverified' && <ShieldQuestion size={14} strokeWidth={1.75} />}
+              {message.pgpStatus === 'encrypted-failed' && <ShieldAlert size={14} strokeWidth={1.75} />}
+              {message.pgpStatus === 'signed-verified' && <BadgeCheck size={14} strokeWidth={1.75} />}
+              {message.pgpStatus === 'signed-unverified' && <ShieldQuestion size={14} strokeWidth={1.75} />}
+              {message.pgpStatus === 'signed-invalid' && <ShieldAlert size={14} strokeWidth={1.75} />}
+              {t(`mailbox.pgpStatus.${message.pgpStatus}`)}
+            </p>
+          )}
 
-      {showSource && (
-        <MessageSourceDialog message={message} onClose={() => setShowSource(false)} />
-      )}
-
-      <SuspiciousBanner
-        senderFindings={senderFindings}
-        linkAnalyses={linkAnalyses}
-        failedAuth={failedAuth}
-        trackingPixels={trackingPixels}
-        firstContact={firstContact}
-        spam={message.spam}
-      />
-
-      {hadRemoteContent && !showRemoteContent && (
-        <div className="remote-content-banner">
-          <ImageOff size={15} strokeWidth={1.75} />
-          <span>{t('mailbox.remoteContentBlocked')}</span>
-          <button onClick={() => setShowRemoteContent(true)}>{t('mailbox.showImages')}</button>
-        </div>
-      )}
-
-      {message.attachments.length > 0 && (
-        <AttachmentBar message={message} attachments={message.attachments} />
-      )}
-
-      <div className="message-reader-body" ref={bodyRef}>
-        {frameSrc ? (
-          <iframe
-            ref={frameRef}
-            className="message-reader-frame"
-            style={{ height: frameHeight }}
-            scrolling="no"
-            sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
-            src={frameSrc}
-            title={message.subject || 'message'}
+          <SenderKeyRow
+            accountId={message.accountId}
+            senderAddress={sender?.address ?? ''}
+            senderName={sender?.name ?? ''}
+            // Offered unprompted exactly where it is missed: a signature that cannot be checked
+            // because the key is absent. Encrypted mail counts too. It was decrypted with our
+            // own key, and its signature is unverified for the same reason.
+            signed={message.pgpStatus === 'signed-unverified' || message.pgpStatus === 'encrypted-unverified'}
+            onKeyStored={actions.onSenderKeyStored}
           />
-        ) : sanitizedHtml == null ? (
-          <pre className="message-reader-plaintext">{message.textBody}</pre>
-        ) : null}
+
+          {showSource && <MessageSourceDialog message={message} onClose={() => setShowSource(false)} />}
+
+          <SuspiciousBanner
+            senderFindings={senderFindings}
+            linkAnalyses={linkAnalyses}
+            failedAuth={failedAuth}
+            trackingPixels={trackingPixels}
+            firstContact={firstContact}
+            spam={message.spam}
+          />
+
+          {hadRemoteContent && !showRemoteContent && (
+            <div className="remote-content-banner">
+              <ImageOff size={15} strokeWidth={1.75} />
+              <span>{t('mailbox.remoteContentBlocked')}</span>
+              <button onClick={() => setShowRemoteContent(true)}>{t('mailbox.showImages')}</button>
+            </div>
+          )}
+
+          <div className="message-reader-body" ref={bodyRef}>
+            {frameSrc ? (
+              <iframe
+                ref={frameRef}
+                className="message-reader-frame"
+                style={{ height: frameHeight }}
+                scrolling="no"
+                sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
+                src={frameSrc}
+                title={message.subject || 'message'}
+              />
+            ) : sanitizedHtml == null ? (
+              <pre className="message-reader-plaintext">{message.textBody}</pre>
+            ) : null}
+          </div>
+
+          {message.attachments.length > 0 && <AttachmentBar message={message} attachments={message.attachments} />}
+
+          <button className="quick-reply" onClick={actions.onReply}>
+            <Reply size={16} strokeWidth={1.75} />
+            <span>{t('mailbox.quickReply')}</span>
+          </button>
+        </div>
       </div>
     </div>
   )

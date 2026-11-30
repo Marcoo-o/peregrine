@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Archive,
+  Check,
   CheckCheck,
   Clock,
   ListChecks,
@@ -94,7 +95,7 @@ const READER_MIN = 200
  * broke the title over three lines while the filter buttons slid off the edge. The header
  * now copes on its own, but the list is not worth showing that narrow either.
  */
-const LIST_MIN = 440
+const LIST_MIN = 340
 
 /**
  * Floor for the *height* of the list when the reading pane sits at the bottom.
@@ -302,6 +303,9 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   const mainWidth = Math.max(0, bodySize.width - sidebarWidth - 5)
   const readerWidthMax = Math.max(READER_MIN, mainWidth - LIST_MIN - 5)
   const readerPaneWidth = Math.min(settings.readerPaneWidth, readerWidthMax)
+  // With the reader on the right the list has the width that is set (408 at first) and the reader the rest; widening the list is how a message is read in a larger pane.
+  const listWidthMax = Math.max(LIST_MIN, mainWidth - READER_MIN - 5)
+  const listPaneWidth = Math.min(Math.max(settings.listPaneWidth, LIST_MIN), listWidthMax)
   const readerHeightMax = Math.max(READER_MIN, bodySize.height - LIST_MIN_HEIGHT - 5)
   const readerPaneHeight = Math.min(settings.readerPaneHeight, readerHeightMax)
 
@@ -1197,6 +1201,21 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         : currentFolder
           ? folderLabel(currentFolder, t)
           : t('mailbox.noFolders')
+  // The inbox says good morning; every other place says what it is.
+  const isInboxView =
+    (view?.kind === 'unified' && view.specialUse === 'inbox') || currentFolder?.specialUse === 'inbox'
+  const hour = new Date().getHours()
+  const heroTitle = isInboxView
+    ? t(hour < 11 ? 'mailbox.greetingMorning' : hour < 18 ? 'mailbox.greetingDay' : 'mailbox.greetingEvening')
+    : viewTitle
+  const unreadHere =
+    view?.kind === 'unified'
+      ? folders
+          .filter((folder) => folder.specialUse === view.specialUse)
+          .reduce((sum, folder) => sum + folder.unreadCount, 0)
+      : currentFolder
+        ? currentFolder.unreadCount
+        : messages.filter((message) => !message.isRead).length
   const showAccountColors = view?.kind === 'unified'
   const readerFlagged = activeMessages.some((message) => message.isFlagged)
   // With the preview pane switched off, opening a message takes over the whole pane instead.
@@ -1237,89 +1256,120 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
   const listPane = (
     <section className="mailbox-list">
-      <div className="list-header">
-        <h1 className="list-title">{viewTitle}</h1>
-        <span className="list-count">{t('mailbox.messageCount', { count: totalCount })}</span>
-        {currentSearch && (
-          // What a saved search actually does is otherwise invisible: the name is chosen by the
-          // user and says nothing about the query or how far it reaches. Clicking opens the
-          // editor, so the place that shows the setting is the place that changes it.
-          <button
-            className="saved-search-chip"
-            onClick={() => setSearchDraft(currentSearch)}
-            aria-label={t('savedSearch.edit')}
-            // The list pane can be narrow enough that the query is cut to a few characters,
-            // so the full one has to be readable without opening the editor.
-            title={`${currentSearch.query}\n${t('savedSearch.edit')}`}
-          >
-            <span className="saved-search-chip-query">{currentSearch.query}</span>
-            <span className="saved-search-chip-scope">
-              {currentSearch.accountIds.length === 0
-                ? t('savedSearch.scopeAll')
-                : t('savedSearch.scopeAccounts', { count: currentSearch.accountIds.length })}
-            </span>
-          </button>
-        )}
-        <div className="list-header-spacer" />
-        <button
-          className="quick-filter"
-          data-active={filter.unreadOnly ? 'on' : 'off'}
-          onClick={() => setFilter({ unreadOnly: !filter.unreadOnly })}
-          title={t('mailbox.filterUnread')}
-        >
-          <Mail size={13} strokeWidth={1.75} />
-          <span className="quick-filter-label">{t('mailbox.filterUnread')}</span>
-        </button>
-        <button
-          className="quick-filter"
-          data-active={filter.flaggedOnly ? 'on' : 'off'}
-          onClick={() => setFilter({ flaggedOnly: !filter.flaggedOnly })}
-          title={t('mailbox.filterFlagged')}
-        >
-          <Star size={13} strokeWidth={1.75} />
-          <span className="quick-filter-label">{t('mailbox.filterFlagged')}</span>
-        </button>
-        <button
-          className="quick-filter"
-          data-active={filter.attachmentsOnly ? 'on' : 'off'}
-          onClick={() => setFilter({ attachmentsOnly: !filter.attachmentsOnly })}
-          title={t('mailbox.filterAttachments')}
-        >
-          <Paperclip size={13} strokeWidth={1.75} />
-          <span className="quick-filter-label">{t('mailbox.filterAttachments')}</span>
-        </button>
-        <button
-          className="icon-button"
-          onClick={() => void refresh()}
-          title={t('mailbox.refresh')}
-          aria-label={t('mailbox.refresh')}
-        >
-          <RefreshCw size={14} strokeWidth={1.75} className={loadingMessages ? 'spinning' : ''} />
-        </button>
-      </div>
-
-      {selectedIds.length > 1 && (
-        <div className="bulk-action-bar">
-          <span>{t('mailbox.selectedCount', { count: selectedIds.length })}</span>
-          <button onClick={() => void handleMarkRead()}>
-            <CheckCheck size={13} strokeWidth={1.75} />
-            {t('mailbox.markRead')}
-          </button>
-          <button onClick={() => void handleArchive()}>
-            <Archive size={13} strokeWidth={1.75} />
-            {t('mailbox.archive')}
-          </button>
-          <button onClick={() => void handleJunk()}>
-            <ShieldAlert size={13} strokeWidth={1.75} />
-            {t('mailbox.junk')}
-          </button>
-          <button onClick={() => void handleDelete()}>
-            <Trash2 size={13} strokeWidth={1.75} />
-            {t('mailbox.delete')}
-          </button>
-          <button className="icon-button" onClick={() => setSelection([], null)}>
-            <X size={13} strokeWidth={1.75} />
-          </button>
+      {selectedIds.length > 1 ? (
+        <div className="list-hero selecting">
+          <div className="hero-row">
+            <button className="chipbtn" onClick={() => setSelection([], null)} aria-label={t('compose.cancel')}>
+              <X size={18} strokeWidth={2} />
+            </button>
+            <div className="hero-text">
+              <h1>{t('mailbox.selectedCount', { count: selectedIds.length })}</h1>
+            </div>
+            <button className="chipbtn" onClick={() => void handleArchive()} aria-label={t('mailbox.archive')} title={t('mailbox.archive')}>
+              <Archive size={18} strokeWidth={2} />
+            </button>
+            <button className="chipbtn" onClick={() => void handleJunk()} aria-label={t('mailbox.junk')} title={t('mailbox.junk')}>
+              <ShieldAlert size={18} strokeWidth={2} />
+            </button>
+            <button className="chipbtn" onClick={() => void handleDelete()} aria-label={t('mailbox.delete')} title={t('mailbox.delete')}>
+              <Trash2 size={18} strokeWidth={2} />
+            </button>
+            <button className="chipbtn" onClick={() => void handleMarkRead()} aria-label={t('mailbox.markRead')} title={t('mailbox.markRead')}>
+              <MailOpen size={18} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="list-hero">
+          <div className="hero-row">
+            <div className="hero-text">
+              <h1 className="list-title">{heroTitle}</h1>
+              <p>
+                {unreadHere > 0
+                  ? t('mailbox.unreadHere', { count: unreadHere })
+                  : t('mailbox.nothingNew')}
+              </p>
+            </div>
+            {currentSearch && (
+              // What a saved search actually does is otherwise invisible: the name is chosen by the
+              // user and says nothing about the query or how far it reaches. Clicking opens the
+              // editor, so the place that shows the setting is the place that changes it.
+              <button
+                className="saved-search-chip"
+                onClick={() => setSearchDraft(currentSearch)}
+                aria-label={t('savedSearch.edit')}
+                title={`${currentSearch.query}\n${t('savedSearch.edit')}`}
+              >
+                <span className="saved-search-chip-query">{currentSearch.query}</span>
+                <span className="saved-search-chip-scope">
+                  {currentSearch.accountIds.length === 0
+                    ? t('savedSearch.scopeAll')
+                    : t('savedSearch.scopeAccounts', { count: currentSearch.accountIds.length })}
+                </span>
+              </button>
+            )}
+            <button
+              className="chipbtn"
+              onClick={() => void handleSyncAll()}
+              disabled={syncRunning}
+              aria-label={t('mailbox.syncAll')}
+              title={syncLabel}
+            >
+              <RefreshCw size={18} strokeWidth={2} className={syncRunning || loadingMessages ? 'spinning' : ''} />
+            </button>
+          </div>
+          <div className="hero-search">
+            <label className="hero-field">
+              <Search size={18} strokeWidth={1.75} />
+              <input
+                ref={searchInputRef}
+                className="search-input"
+                type="search"
+                placeholder={t('mailbox.searchPlaceholder')}
+                aria-label={t('mailbox.searchPlaceholder')}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <>
+                  {/* Saving is offered where the search is, not in the settings: the moment you
+                      know a search is worth keeping is the moment you have just run it. */}
+                  <button className="field-button" onClick={saveCurrentSearch} aria-label={t('savedSearch.save')} title={t('savedSearch.save')}>
+                    <Star size={15} strokeWidth={1.75} />
+                  </button>
+                  <button className="field-button" onClick={() => setSearchQuery('')} aria-label={t('compose.cancel')}>
+                    <X size={15} strokeWidth={1.75} />
+                  </button>
+                </>
+              )}
+            </label>
+          </div>
+          <div className="hero-filters" role="group" aria-label={t('mailbox.filters')}>
+            <button
+              data-active={filter.unreadOnly ? 'on' : 'off'}
+              aria-pressed={filter.unreadOnly}
+              onClick={() => setFilter({ unreadOnly: !filter.unreadOnly })}
+            >
+              {filter.unreadOnly ? <Check size={15} strokeWidth={2} /> : <Mail size={15} strokeWidth={2} />}
+              {t('mailbox.filterUnread')}
+            </button>
+            <button
+              data-active={filter.flaggedOnly ? 'on' : 'off'}
+              aria-pressed={filter.flaggedOnly}
+              onClick={() => setFilter({ flaggedOnly: !filter.flaggedOnly })}
+            >
+              {filter.flaggedOnly ? <Check size={15} strokeWidth={2} /> : <Star size={15} strokeWidth={2} />}
+              {t('mailbox.filterFlagged')}
+            </button>
+            <button
+              data-active={filter.attachmentsOnly ? 'on' : 'off'}
+              aria-pressed={filter.attachmentsOnly}
+              onClick={() => setFilter({ attachmentsOnly: !filter.attachmentsOnly })}
+            >
+              {filter.attachmentsOnly ? <Check size={15} strokeWidth={2} /> : <Paperclip size={15} strokeWidth={2} />}
+              {t('mailbox.filterAttachments')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -1365,34 +1415,11 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           <Seal />
           <span>Waxy</span>
         </div>
-        <div className="global-search">
+        <button className="global-search cmdbar" onClick={() => setPaletteOpen(true)}>
           <Search size={14} strokeWidth={1.75} />
-          <input
-            ref={searchInputRef}
-            className="search-input"
-            placeholder={t('mailbox.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <>
-              {/* Saving is offered where the search is, not in the settings: the moment you
-                  know a search is worth keeping is the moment you have just run it. */}
-              <button
-                className="icon-button"
-                onClick={saveCurrentSearch}
-                aria-label={t('savedSearch.save')}
-                title={t('savedSearch.save')}
-              >
-                <Star size={14} strokeWidth={1.75} />
-              </button>
-              <button className="icon-button" onClick={() => setSearchQuery('')} aria-label={t('compose.cancel')}>
-                <X size={14} strokeWidth={1.75} />
-              </button>
-            </>
-          )}
-          <kbd>Ctrl+K</kbd>
-        </div>
+          <span>{t('mailbox.commandPlaceholder')}</span>
+          <kbd>Ctrl+Shift+P</kbd>
+        </button>
         {/* Actions taken without a connection are otherwise invisible: they look done, and
             the only sign that they have not reached the server yet is this. */}
         {/* A message that has not gone out yet is named separately. "3 Aktionen warten" is
@@ -1556,7 +1583,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           style={
             settings.readerPosition === 'right'
               ? {
-                  gridTemplateColumns: `minmax(${LIST_MIN}px, 1fr) 5px minmax(0, ${readerPaneWidth}px)`
+                  gridTemplateColumns: `${listPaneWidth}px 5px minmax(0, 1fr)`
                 }
               : settings.readerPosition === 'bottom'
                 ? {
@@ -1570,12 +1597,11 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             <>
               <Splitter
                 axis="x"
-                size={readerPaneWidth}
-                min={READER_MIN}
-                max={readerWidthMax}
-                invert
-                onResize={(size) => setLocalSettings({ readerPaneWidth: size })}
-                onResizeEnd={(size) => void updateSettings({ readerPaneWidth: size })}
+                size={listPaneWidth}
+                min={LIST_MIN}
+                max={listWidthMax}
+                onResize={(size) => setLocalSettings({ listPaneWidth: size })}
+                onResizeEnd={(size) => void updateSettings({ listPaneWidth: size })}
               />
               {readerPane}
             </>

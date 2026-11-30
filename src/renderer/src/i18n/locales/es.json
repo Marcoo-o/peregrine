@@ -193,7 +193,23 @@
     "printFailed": "La impresión ha fallado",
     "sectionAccounts": "Cuenta",
     "sectionFolders": "Carpetas",
-    "allAccounts": "Todas las cuentas"
+    "allAccounts": "Todas las cuentas",
+    "greetingMorning": "Buenos días",
+    "greetingDay": "Buenas tardes",
+    "greetingEvening": "Buenas noches",
+    "unreadHere_one": "1 mensaje sin leer",
+    "unreadHere_other": "{{count}} mensajes sin leer",
+    "nothingNew": "Nada nuevo.",
+    "filters": "Filtros",
+    "commandPlaceholder": "Buscar o escribir un comando …",
+    "quickReply": "Respuesta rápida …",
+    "group": {
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "week": "Esta semana",
+      "month": "Este mes",
+      "older": "Anteriores"
+    }
   },
   "compose": {
     "from": "De",
