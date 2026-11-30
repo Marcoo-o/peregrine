@@ -209,7 +209,8 @@
       "week": "Diese Woche",
       "month": "Dieser Monat",
       "older": "Älter"
-    }
+    },
+    "shortcutsButton": "Tastenkürzel ?"
   },
   "compose": {
     "from": "Von",

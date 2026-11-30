@@ -209,7 +209,8 @@
       "week": "Esta semana",
       "month": "Este mes",
       "older": "Anteriores"
-    }
+    },
+    "shortcutsButton": "Atajos ?"
   },
   "compose": {
     "from": "De",

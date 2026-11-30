@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { List, useListRef, type RowComponentProps } from 'react-window'
-import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Clock, FolderInput, Paperclip, Star, Trash2 } from 'lucide-react'
+import { Archive, ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Clock, FolderInput, Mail, MailOpen, Paperclip, Star, Trash2 } from 'lucide-react'
 import type { AccountSummary, Density, MessageSortField, MessageSummary } from '@waxy/core/types'
 import { avatarColor, initialsOf } from '@waxy/core/avatarColor'
 import { DEFAULT_STYLE, STYLES } from '@waxy/core/colourWorlds'
@@ -22,6 +22,8 @@ interface MessageListProps {
   onEndReached: () => void
   onToggleFlag: (message: MessageSummary) => void
   onDeleteRow: (message: MessageSummary) => void
+  onArchiveRow: (message: MessageSummary) => void
+  onToggleReadRow: (message: MessageSummary) => void
   onContextMenu: (message: MessageSummary, x: number, y: number) => void
   /** Called when rows are dropped onto a folder in the sidebar. */
   onDragMessages: (ids: string[]) => void
@@ -92,6 +94,8 @@ function MessageList({
   onEndReached,
   onToggleFlag,
   onDeleteRow,
+  onArchiveRow,
+  onToggleReadRow,
   onContextMenu,
   onDragMessages
 }: MessageListProps): JSX.Element {
@@ -353,15 +357,14 @@ function MessageList({
         {/* What the pointer finds on a card: flag and delete, over the date. */}
         <span className="card-hover">
           <button
-            className={message.isFlagged ? 'flag-button flagged' : 'flag-button'}
-            aria-label={t('mailbox.toggleFlag')}
-            title={t('mailbox.toggleFlag')}
+            aria-label={t('mailbox.archive')}
+            title={t('mailbox.archive')}
             onClick={(event) => {
               event.stopPropagation()
-              onToggleFlag(message)
+              onArchiveRow(message)
             }}
           >
-            <Star size={14} strokeWidth={1.75} fill={message.isFlagged ? 'currentColor' : 'none'} />
+            <Archive size={16} strokeWidth={1.75} />
           </button>
           <button
             className="row-delete-button"
@@ -372,7 +375,28 @@ function MessageList({
               onDeleteRow(message)
             }}
           >
-            <Trash2 size={14} strokeWidth={1.75} />
+            <Trash2 size={16} strokeWidth={1.75} />
+          </button>
+          <button
+            aria-label={message.isRead ? t('mailbox.markUnread') : t('mailbox.markRead')}
+            title={message.isRead ? t('mailbox.markUnread') : t('mailbox.markRead')}
+            onClick={(event) => {
+              event.stopPropagation()
+              onToggleReadRow(message)
+            }}
+          >
+            {message.isRead ? <Mail size={16} strokeWidth={1.75} /> : <MailOpen size={16} strokeWidth={1.75} />}
+          </button>
+          <button
+            className={message.isFlagged ? 'flag-button flagged' : 'flag-button'}
+            aria-label={t('mailbox.toggleFlag')}
+            title={t('mailbox.toggleFlag')}
+            onClick={(event) => {
+              event.stopPropagation()
+              onToggleFlag(message)
+            }}
+          >
+            <Star size={16} strokeWidth={1.75} fill={message.isFlagged ? 'currentColor' : 'none'} />
           </button>
         </span>
       </div>

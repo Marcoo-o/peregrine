@@ -1396,6 +1396,14 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             setSelection([message.id], message.id)
             void handleDelete()
           }}
+          onArchiveRow={(message) => {
+            setSelection([message.id], message.id)
+            void handleArchive()
+          }}
+          onToggleReadRow={(message) => {
+            setSelection([message.id], message.id)
+            void (message.isRead ? handleMarkUnread() : handleMarkRead())
+          }}
           onContextMenu={(message, x, y) =>
             setContextMenu({ x, y, items: messageMenuItems(message) })
           }
@@ -1465,26 +1473,8 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             {t('pending.failed', { count: pending.failed })}
           </button>
         )}
-        <button
-          className="icon-button"
-          onClick={() => void handleSyncAll()}
-          disabled={syncRunning}
-          aria-label={t('mailbox.syncAll')}
-          title={syncLabel}
-        >
-          <RefreshCw
-            size={16}
-            strokeWidth={1.75}
-            className={syncRunning ? 'spinning' : undefined}
-          />
-        </button>
-        <button
-          className="icon-button"
-          onClick={onOpenSettings}
-          aria-label={t('settings.title')}
-          title={t('settings.title')}
-        >
-          <SettingsIcon size={16} strokeWidth={1.75} />
+        <button className="keys-button" onClick={onOpenSettings} title={t('settings.title')}>
+          {t('mailbox.shortcutsButton')}
         </button>
       </header>
 
@@ -1553,6 +1543,12 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             }
             onDropMessages={(folder) => void handleDropOnFolder(folder)}
           />
+          <div className="side-foot">
+            <button className="nav-button" onClick={onOpenSettings}>
+              <SettingsIcon size={18} strokeWidth={1.75} />
+              {t('settings.title')}
+            </button>
+          </div>
         </aside>
 
         <Splitter

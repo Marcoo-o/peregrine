@@ -205,3 +205,58 @@
 .cmdbar span {
   flex: 1;
 }
+
+/* The button for the shortcuts, at the right of the title bar. */
+.keys-button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-left: auto;
+  -webkit-app-region: no-drag;
+}
+
+.keys-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--border);
+}
+
+/* The settings at the foot of the side bar. */
+.mailbox-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.nav-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: none;
+}
+
+.nav-button svg {
+  color: var(--text-muted);
+}

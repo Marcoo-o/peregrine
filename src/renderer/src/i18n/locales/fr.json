@@ -209,7 +209,8 @@
       "week": "Cette semaine",
       "month": "Ce mois-ci",
       "older": "Plus ancien"
-    }
+    },
+    "shortcutsButton": "Raccourcis ?"
   },
   "compose": {
     "from": "De",
