@@ -1,0 +1,97 @@
+# Builds the Android application as a release, signs it with the maintainer's key and checks it. Not started on its own: android.yml (a push to
+# main) and android-release.yml (a tag) call it.
+#
+# The key is the identity of the application (see "What releasing found" in docs/mobile.md): a phone installs an update only when it is signed with the key
+# of what is installed. It is in the secrets of an *environment* named `release`, and not in those of the repository, so that GitHub can be told which
+# branches and tags may use it (Settings, Environments, release, "Deployment branches and tags": main and `android-v*`). A branch that is not allowed gets
+# no secret, however its workflow file reads. Nothing here prints a secret, the key file is written with the rights of its owner only and is taken
+# away at the end whatever happened, and a pull request never gets as far as this file.
+#
+#   WAXY_KEYSTORE_B64            the keystore, as one line of base64
+#   WAXY_RELEASE_STORE_PASSWORD  its password
+#   WAXY_RELEASE_KEY_PASSWORD    the password of the key (the same as the store's when it is not set)
+#   WAXY_RELEASE_KEY_ALIAS       the alias of the key (`peregrine` when it is not set)
+name: Android release build
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'The version name of the APK, for example 1.0.1'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    environment: release
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version code of the APK is the number of commits, which is only that with the whole history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # See the note in ci.yml: the lockfile needs npm 11 to be read as written.
+      - run: npm install -g npm@11
+
+      - run: npm ci
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Put the key where the build looks for it
+        env:
+          KEYSTORE_B64: ${{ secrets.WAXY_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.WAXY_RELEASE_STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::The signing key is not in the secrets of the environment 'release'. docs/mobile.md says how it is put there."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      # The same script as by hand: it builds the release for all four architectures with the key required (without the key it stops and does not
+      # fall back to the debug key), and verifies the APK (the signature, that it is not the debug key's, the trackers).
+      - name: Build, sign and check the APK
+        env:
+          VERSION: ${{ inputs.version }}
+          WAXY_RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+          WAXY_RELEASE_STORE_PASSWORD: ${{ secrets.WAXY_RELEASE_STORE_PASSWORD }}
+          WAXY_RELEASE_KEY_PASSWORD: ${{ secrets.WAXY_RELEASE_KEY_PASSWORD }}
+          WAXY_RELEASE_KEY_ALIAS: ${{ secrets.WAXY_RELEASE_KEY_ALIAS || 'peregrine' }}
+        run: bash scripts/release/build-apk.sh "$VERSION" 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # What a release has to say about its file, from what the check printed.
+      - name: Write down the fingerprints
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          {
+            echo "File: waxy-$VERSION.apk"
+            grep -E "certificate SHA-256 digest|file SHA-256" "$RUNNER_TEMP/build.log" | sed 's/^ *//'
+          } | tee dist-android/fingerprints.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: waxy-android-release
+          path: dist-android/*
+          if-no-files-found: error
+
+      # Whatever happened before: the key does not stay on the runner.
+      - name: Take the key away
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
