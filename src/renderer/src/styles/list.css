@@ -1,0 +1,84 @@
+/*
+ * The list of messages as the prototype draws it (docs/design/prototypes/desktop.html): the head is the colour world's own (`--hero`, the colours laid over each
+ * other that the phone draws as well), with the title big on it and the filters as chips; the table below it is quieter, and a row is a rounded field and not a ruled line.
+ * It is read after styles.css and sets over it what the head and the rows had; nothing here moves a button or changes what the list can do.
+ */
+
+.list-header {
+  position: relative;
+  gap: 0.6rem;
+  padding: 1rem 1rem 0.9rem;
+  border-bottom: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--hero);
+  color: var(--hero-text);
+}
+
+.list-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.list-count {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* The buttons on the head are fields that let it show through, as on the phone (`--hero-chip`). */
+.list-header .quick-filter,
+.list-header .icon-button {
+  color: inherit;
+  background: var(--hero-chip);
+  border-color: transparent;
+  border-radius: 999px;
+}
+
+.list-header .quick-filter:hover:not([data-active='on']),
+.list-header .icon-button:hover {
+  background: color-mix(in srgb, var(--hero-chip) 70%, var(--hero-text) 18%);
+}
+
+/* What is switched on is the accent, as everywhere else, and readable on any world's head. */
+.list-header .quick-filter[data-active='on'] {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+}
+
+.saved-search-chip {
+  color: inherit;
+  background: var(--hero-chip);
+  border-color: transparent;
+}
+
+/* The table: a header that is a label and not a bar, and rows that are fields. */
+.message-table-header {
+  background: none;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.message-table-body {
+  padding: 0.35rem 0.5rem 0.5rem;
+}
+
+.message-row {
+  border-bottom: none;
+  border-radius: var(--radius);
+}
+
+.message-row:hover {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.message-row.selected {
+  background: var(--accent-soft);
+}
+
+/* The active row is told by its field and a bar on the left that follows the rounding. */
+.message-row.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
