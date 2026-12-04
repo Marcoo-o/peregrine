@@ -23,7 +23,11 @@ function ContactsPage(): JSX.Element {
   const [notice, setNotice] = useState<string | null>(null)
 
   async function reload(): Promise<void> {
-    const [contactList, fingerprints, keys] = await Promise.all([window.waxy.contacts.list(), window.waxy.pgp.contactKeyFingerprints(), window.waxy.pgp.listContactKeys()])
+    const [contactList, fingerprints, keys] = await Promise.all([
+      window.waxy.contacts.list(),
+      window.waxy.pgp.contactKeyFingerprints(),
+      window.waxy.pgp.listContactKeys()
+    ])
     setContacts(contactList)
     setKeyFingerprints(fingerprints)
     setKeyInfos(Object.fromEntries(keys.map((key) => [key.contactId, key])))
@@ -180,20 +184,45 @@ function ContactsPage(): JSX.Element {
                 </div>
                 <div className="sx-rule-ops">
                   {fingerprint ? (
-                    <button type="button" className="sx-icon-btn" onClick={() => void removeKey(contact.id)} aria-label={t('settings.pgpRemoveContactKey')} title={t('settings.pgpRemoveContactKey')}>
+                    <button
+                      type="button"
+                      className="sx-icon-btn"
+                      onClick={() => void removeKey(contact.id)}
+                      aria-label={t('settings.pgpRemoveContactKey')}
+                      title={t('settings.pgpRemoveContactKey')}
+                    >
                       <KeyRound size={16} strokeWidth={1.75} />
                     </button>
                   ) : (
                     <>
-                      <button type="button" className="sx-icon-btn" onClick={() => void discoverKey(contact)} disabled={busyContactId === contact.id} aria-label={t('settings.pgpLookupKey')} title={t('settings.pgpLookupKey')}>
+                      <button
+                        type="button"
+                        className="sx-icon-btn"
+                        onClick={() => void discoverKey(contact)}
+                        disabled={busyContactId === contact.id}
+                        aria-label={t('settings.pgpLookupKey')}
+                        title={t('settings.pgpLookupKey')}
+                      >
                         <Globe size={16} strokeWidth={1.75} />
                       </button>
-                      <button type="button" className="sx-icon-btn" onClick={() => void pasteKey(contact.id)} aria-label={t('settings.pastePgpKey')} title={t('settings.pastePgpKey')}>
+                      <button
+                        type="button"
+                        className="sx-icon-btn"
+                        onClick={() => void pasteKey(contact.id)}
+                        aria-label={t('settings.pastePgpKey')}
+                        title={t('settings.pastePgpKey')}
+                      >
                         <ClipboardPaste size={16} strokeWidth={1.75} />
                       </button>
                     </>
                   )}
-                  <button type="button" className="sx-icon-btn" onClick={() => void remove(contact.id)} aria-label={t('settings.deleteContact')} title={t('settings.deleteContact')}>
+                  <button
+                    type="button"
+                    className="sx-icon-btn"
+                    onClick={() => void remove(contact.id)}
+                    aria-label={t('settings.deleteContact')}
+                    title={t('settings.deleteContact')}
+                  >
                     <Trash2 size={16} strokeWidth={1.75} />
                   </button>
                 </div>

@@ -27,21 +27,47 @@ function NotificationsPage(): JSX.Element {
   return (
     <Page title={t('sx.pages.notifications')} lead={t('sx.leads.notifications')}>
       <Card>
-        <Toggle title={t('settings.notifications')} checked={settings.notificationsEnabled} onChange={(notificationsEnabled) => void update({ notificationsEnabled })} />
-        <Toggle title={t('notifications.preview')} hint={t('notifications.previewHint')} checked={settings.notificationPreview} disabled={off} onChange={(notificationPreview) => void update({ notificationPreview })} />
+        <Toggle
+          title={t('settings.notifications')}
+          checked={settings.notificationsEnabled}
+          onChange={(notificationsEnabled) => void update({ notificationsEnabled })}
+        />
+        <Toggle
+          title={t('notifications.preview')}
+          hint={t('notifications.previewHint')}
+          checked={settings.notificationPreview}
+          disabled={off}
+          onChange={(notificationPreview) => void update({ notificationPreview })}
+        />
         <Toggle
           title={t('notifications.quiet')}
           hint={t('notifications.quietHint')}
           checked={quietOn}
           disabled={off}
           // Switching on writes the usual night window and not an empty pair: a range that is not set would silence nothing and look broken.
-          onChange={(on) => void update(on ? { notificationQuietFrom: DEFAULT_QUIET.from, notificationQuietTo: DEFAULT_QUIET.to } : { notificationQuietFrom: '', notificationQuietTo: '' })}
+          onChange={(on) =>
+            void update(
+              on ? { notificationQuietFrom: DEFAULT_QUIET.from, notificationQuietTo: DEFAULT_QUIET.to } : { notificationQuietFrom: '', notificationQuietTo: '' }
+            )
+          }
         />
         {quietOn && (
           <Line title={t('notifications.quietFrom')}>
-            <input type="time" className="sx-time" disabled={off} value={settings.notificationQuietFrom} onChange={(event) => void update({ notificationQuietFrom: event.target.value })} />
+            <input
+              type="time"
+              className="sx-time"
+              disabled={off}
+              value={settings.notificationQuietFrom}
+              onChange={(event) => void update({ notificationQuietFrom: event.target.value })}
+            />
             <span className="sx-val">{t('notifications.quietTo')}</span>
-            <input type="time" className="sx-time" disabled={off} value={settings.notificationQuietTo} onChange={(event) => void update({ notificationQuietTo: event.target.value })} />
+            <input
+              type="time"
+              className="sx-time"
+              disabled={off}
+              value={settings.notificationQuietTo}
+              onChange={(event) => void update({ notificationQuietTo: event.target.value })}
+            />
           </Line>
         )}
       </Card>
@@ -51,7 +77,14 @@ function NotificationsPage(): JSX.Element {
           <Label>{t('notifications.perAccount')}</Label>
           <Card>
             {accounts.map((account) => (
-              <Toggle key={account.id} title={account.displayName || account.emailAddress} hint={account.emailAddress} checked={!muted.includes(account.id)} disabled={off} onChange={(on) => setMuted(account.id, !on)} />
+              <Toggle
+                key={account.id}
+                title={account.displayName || account.emailAddress}
+                hint={account.emailAddress}
+                checked={!muted.includes(account.id)}
+                disabled={off}
+                onChange={(on) => setMuted(account.id, !on)}
+              />
             ))}
           </Card>
         </>
@@ -62,7 +95,10 @@ function NotificationsPage(): JSX.Element {
         fit
         label={t('sx.labels.fetch')}
         value={String(settings.syncIntervalMinutes)}
-        options={FETCH_MINUTES.map((minutes) => ({ value: String(minutes), label: minutes === 0 ? t('sx.off') : minutes === 60 ? t('sx.hour') : t('sx.minutes', { count: minutes }) }))}
+        options={FETCH_MINUTES.map((minutes) => ({
+          value: String(minutes),
+          label: minutes === 0 ? t('sx.off') : minutes === 60 ? t('sx.hour') : t('sx.minutes', { count: minutes })
+        }))}
         onChange={(value) => void update({ syncIntervalMinutes: Number(value) })}
       />
       <p className="sx-lead">{t('settings.syncIntervalHint')}</p>

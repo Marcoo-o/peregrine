@@ -105,7 +105,14 @@ export function Choice<T extends string>({ value, options, onChange, fit, label 
   return (
     <div className={fit ? 'sx-seg fit' : 'sx-seg'} role="radiogroup" aria-label={label}>
       {options.map((option) => (
-        <button key={option.value} type="button" role="radio" aria-checked={option.value === value} className={option.value === value ? 'on' : undefined} onClick={() => onChange(option.value)}>
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={option.value === value}
+          className={option.value === value ? 'on' : undefined}
+          onClick={() => onChange(option.value)}
+        >
           {option.label}
         </button>
       ))}

@@ -55,7 +55,10 @@ function IdentityList({ accountId }: { accountId: string }): JSX.Element {
       <p>{t('sx.accounts.sendersHint')}</p>
 
       {identities.map((identity) => {
-        const firstLine = identity.signature.split('\n').find((line) => line.trim() !== '')?.trim()
+        const firstLine = identity.signature
+          .split('\n')
+          .find((line) => line.trim() !== '')
+          ?.trim()
         return (
           <div className="sx-id" key={identity.id}>
             <div className="sx-id-text">
@@ -76,7 +79,13 @@ function IdentityList({ accountId }: { accountId: string }): JSX.Element {
                 {t('sx.accounts.makeDefault')}
               </Button>
             )}
-            <button type="button" className="sx-icon-btn" aria-label={t('settings.identityRemove')} title={t('settings.identityRemove')} onClick={() => void remove(identity)}>
+            <button
+              type="button"
+              className="sx-icon-btn"
+              aria-label={t('settings.identityRemove')}
+              title={t('settings.identityRemove')}
+              onClick={() => void remove(identity)}
+            >
               <X size={16} strokeWidth={1.75} />
             </button>
           </div>

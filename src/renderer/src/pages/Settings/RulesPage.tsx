@@ -1,7 +1,16 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Download, Eye, Pencil, Play, Plus, Trash2, X } from 'lucide-react'
-import type { FilterAction, FilterActionType, FilterCondition, FilterConditionField, FilterMatchMode, FilterOperator, FilterRule, FolderNode } from '@waxy/core/types'
+import type {
+  FilterAction,
+  FilterActionType,
+  FilterCondition,
+  FilterConditionField,
+  FilterMatchMode,
+  FilterOperator,
+  FilterRule,
+  FolderNode
+} from '@waxy/core/types'
 import { useAccountsStore } from '@renderer/state/accountsStore'
 import { toastError, toastInfo } from '@renderer/state/toastStore'
 import { Button, Card, Choice, Label, Note, Page, Pill, Sheet } from './SettingsUi'
@@ -126,15 +135,19 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
   }
 
   function updateCondition(index: number, patch: Partial<FilterCondition>): void {
-    setDraft((current) => (current ? { ...current, conditions: current.conditions.map((condition, i) => (i === index ? { ...condition, ...patch } : condition)) } : current))
+    setDraft((current) =>
+      current ? { ...current, conditions: current.conditions.map((condition, i) => (i === index ? { ...condition, ...patch } : condition)) } : current
+    )
   }
 
   function updateAction(index: number, patch: Partial<FilterAction>): void {
     setDraft((current) => (current ? { ...current, actions: current.actions.map((action, i) => (i === index ? { ...action, ...patch } : action)) } : current))
   }
 
-  const conditionText = (condition: FilterCondition): string => `${t(`settings.field.${condition.field}`)} ${t(`settings.operator.${condition.operator}`)}${condition.value ? ` „${condition.value}“` : ''}`
-  const actionText = (action: FilterAction): string => `${t(`settings.action.${action.type}`)}${action.type === 'move' && action.targetFolderId ? ` „${folderName(action.targetFolderId)}“` : ''}`
+  const conditionText = (condition: FilterCondition): string =>
+    `${t(`settings.field.${condition.field}`)} ${t(`settings.operator.${condition.operator}`)}${condition.value ? ` „${condition.value}“` : ''}`
+  const actionText = (action: FilterAction): string =>
+    `${t(`settings.action.${action.type}`)}${action.type === 'move' && action.targetFolderId ? ` „${folderName(action.targetFolderId)}“` : ''}`
 
   return (
     <>
@@ -172,13 +185,33 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
                 </div>
               </div>
               <div className="sx-rule-ops">
-                <button type="button" className="sx-icon-btn" onClick={() => void move(index, -1)} disabled={index === 0} aria-label={t('sx.rules.up')} title={t('sx.rules.up')}>
+                <button
+                  type="button"
+                  className="sx-icon-btn"
+                  onClick={() => void move(index, -1)}
+                  disabled={index === 0}
+                  aria-label={t('sx.rules.up')}
+                  title={t('sx.rules.up')}
+                >
                   <ArrowUp size={16} strokeWidth={1.75} />
                 </button>
-                <button type="button" className="sx-icon-btn" onClick={() => void move(index, 1)} disabled={index === rules.length - 1} aria-label={t('sx.rules.down')} title={t('sx.rules.down')}>
+                <button
+                  type="button"
+                  className="sx-icon-btn"
+                  onClick={() => void move(index, 1)}
+                  disabled={index === rules.length - 1}
+                  aria-label={t('sx.rules.down')}
+                  title={t('sx.rules.down')}
+                >
                   <ArrowDown size={16} strokeWidth={1.75} />
                 </button>
-                <button type="button" className="sx-icon-btn" onClick={() => void applyToInbox(rule)} aria-label={t('sx.rules.apply')} title={t('sx.rules.apply')}>
+                <button
+                  type="button"
+                  className="sx-icon-btn"
+                  onClick={() => void applyToInbox(rule)}
+                  aria-label={t('sx.rules.apply')}
+                  title={t('sx.rules.apply')}
+                >
                   <Play size={16} strokeWidth={1.75} />
                 </button>
                 <button
@@ -198,7 +231,13 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
                 >
                   <Pencil size={16} strokeWidth={1.75} />
                 </button>
-                <button type="button" className="sx-icon-btn" onClick={() => void run(() => window.waxy.filterRules.delete(rule.id), 'settings.ruleSaveFailed')} aria-label={t('settings.deleteRule')} title={t('settings.deleteRule')}>
+                <button
+                  type="button"
+                  className="sx-icon-btn"
+                  onClick={() => void run(() => window.waxy.filterRules.delete(rule.id), 'settings.ruleSaveFailed')}
+                  aria-label={t('settings.deleteRule')}
+                  title={t('settings.deleteRule')}
+                >
                   <Trash2 size={16} strokeWidth={1.75} />
                 </button>
               </div>
@@ -241,7 +280,14 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
         >
           <div className="sx-form">
             <label htmlFor="sx-rule-name">{t('sx.rules.name')}</label>
-            <input id="sx-rule-name" className="sx-in" autoFocus placeholder={t('sx.rules.namePlaceholder')} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+            <input
+              id="sx-rule-name"
+              className="sx-in"
+              autoFocus
+              placeholder={t('sx.rules.namePlaceholder')}
+              value={draft.name}
+              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+            />
           </div>
 
           <h3 className="sx-sheet-part">{t('sx.rules.when')}</h3>
@@ -271,7 +317,11 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
                   </option>
                 ))}
               </select>
-              <select className="sx-in" value={condition.operator} onChange={(event) => updateCondition(index, { operator: event.target.value as FilterOperator })}>
+              <select
+                className="sx-in"
+                value={condition.operator}
+                onChange={(event) => updateCondition(index, { operator: event.target.value as FilterOperator })}
+              >
                 {operatorsFor(condition.field).map((operator) => (
                   <option key={operator} value={operator}>
                     {t(`settings.operator.${operator}`)}
@@ -279,16 +329,31 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
                 ))}
               </select>
               {condition.field !== 'hasAttachment' ? (
-                <input className="sx-in" value={condition.value} placeholder={condition.field === 'sizeBytes' ? t('settings.sizeInBytes') : t('settings.value')} onChange={(event) => updateCondition(index, { value: event.target.value })} />
+                <input
+                  className="sx-in"
+                  value={condition.value}
+                  placeholder={condition.field === 'sizeBytes' ? t('settings.sizeInBytes') : t('settings.value')}
+                  onChange={(event) => updateCondition(index, { value: event.target.value })}
+                />
               ) : (
                 <span />
               )}
-              <button type="button" className="sx-icon-btn" aria-label={t('settings.removeCondition')} disabled={draft.conditions.length === 1} onClick={() => setDraft({ ...draft, conditions: draft.conditions.filter((_, i) => i !== index) })}>
+              <button
+                type="button"
+                className="sx-icon-btn"
+                aria-label={t('settings.removeCondition')}
+                disabled={draft.conditions.length === 1}
+                onClick={() => setDraft({ ...draft, conditions: draft.conditions.filter((_, i) => i !== index) })}
+              >
                 <X size={16} strokeWidth={1.9} />
               </button>
             </div>
           ))}
-          <button type="button" className="sx-add" onClick={() => setDraft({ ...draft, conditions: [...draft.conditions, { field: 'from', operator: 'contains', value: '' }] })}>
+          <button
+            type="button"
+            className="sx-add"
+            onClick={() => setDraft({ ...draft, conditions: [...draft.conditions, { field: 'from', operator: 'contains', value: '' }] })}
+          >
             <Plus size={16} strokeWidth={1.9} />
             {t('settings.addCondition')}
           </button>
@@ -315,7 +380,13 @@ function RulesOfAccount({ accountId, newRequest }: { accountId: string; newReque
               ) : (
                 <span />
               )}
-              <button type="button" className="sx-icon-btn" aria-label={t('settings.removeAction')} disabled={draft.actions.length === 1} onClick={() => setDraft({ ...draft, actions: draft.actions.filter((_, i) => i !== index) })}>
+              <button
+                type="button"
+                className="sx-icon-btn"
+                aria-label={t('settings.removeAction')}
+                disabled={draft.actions.length === 1}
+                onClick={() => setDraft({ ...draft, actions: draft.actions.filter((_, i) => i !== index) })}
+              >
                 <X size={16} strokeWidth={1.9} />
               </button>
             </div>
@@ -356,7 +427,13 @@ function RulesPage(): JSX.Element {
       ) : (
         <>
           {accounts.length > 1 && (
-            <Choice fit label={t('settings.forAccount')} value={account.id} options={accounts.map((candidate) => ({ value: candidate.id, label: candidate.displayName || candidate.emailAddress }))} onChange={setAccountId} />
+            <Choice
+              fit
+              label={t('settings.forAccount')}
+              value={account.id}
+              options={accounts.map((candidate) => ({ value: candidate.id, label: candidate.displayName || candidate.emailAddress }))}
+              onChange={setAccountId}
+            />
           )}
           <RulesOfAccount accountId={account.id} newRequest={newRequest} />
         </>

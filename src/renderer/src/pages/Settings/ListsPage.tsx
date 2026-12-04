@@ -24,10 +24,25 @@ function ListsPage(): JSX.Element {
   return (
     <Page title={t('sx.pages.lists')} lead={t('sx.leads.lists')}>
       <Card>
-        <Toggle title={t('sx.lists.threads')} hint={t('sx.lists.threadsHint')} checked={settings.threadView} onChange={(threadView) => void update({ threadView })} />
+        <Toggle
+          title={t('sx.lists.threads')}
+          hint={t('sx.lists.threadsHint')}
+          checked={settings.threadView}
+          onChange={(threadView) => void update({ threadView })}
+        />
         <Toggle title={t('sx.lists.preview')} checked={settings.showPreviewText} onChange={(showPreviewText) => void update({ showPreviewText })} />
-        <Toggle title={t('sx.lists.group')} hint={t('sx.lists.groupHint')} checked={settings.groupByTime} onChange={(groupByTime) => void update({ groupByTime })} />
-        <Toggle title={t('sx.lists.unified')} hint={t('sx.lists.unifiedHint')} checked={settings.unifiedFolders} onChange={(unifiedFolders) => void update({ unifiedFolders })} />
+        <Toggle
+          title={t('sx.lists.group')}
+          hint={t('sx.lists.groupHint')}
+          checked={settings.groupByTime}
+          onChange={(groupByTime) => void update({ groupByTime })}
+        />
+        <Toggle
+          title={t('sx.lists.unified')}
+          hint={t('sx.lists.unifiedHint')}
+          checked={settings.unifiedFolders}
+          onChange={(unifiedFolders) => void update({ unifiedFolders })}
+        />
       </Card>
 
       <Label>{t('sx.labels.reader')}</Label>

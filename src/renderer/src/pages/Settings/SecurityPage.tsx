@@ -33,16 +33,39 @@ function SecurityPage(): JSX.Element {
   return (
     <Page title={t('sx.pages.security')} lead={t('sx.leads.security')}>
       <Card>
-        <Toggle title={t('sx.security.links')} hint={t('sx.security.linksHint')} checked={settings.warnSuspiciousLinks} onChange={(warnSuspiciousLinks) => void update({ warnSuspiciousLinks })} />
-        <Toggle title={t('settings.confirmAllLinks')} hint={t('settings.confirmAllLinksHint')} checked={settings.confirmAllLinks} onChange={(confirmAllLinks) => void update({ confirmAllLinks })} />
-        <Toggle title={t('sx.security.attachments')} hint={t('sx.security.attachmentsHint')} checked={settings.warnRiskyAttachments} onChange={(warnRiskyAttachments) => void update({ warnRiskyAttachments })} />
+        <Toggle
+          title={t('sx.security.links')}
+          hint={t('sx.security.linksHint')}
+          checked={settings.warnSuspiciousLinks}
+          onChange={(warnSuspiciousLinks) => void update({ warnSuspiciousLinks })}
+        />
+        <Toggle
+          title={t('settings.confirmAllLinks')}
+          hint={t('settings.confirmAllLinksHint')}
+          checked={settings.confirmAllLinks}
+          onChange={(confirmAllLinks) => void update({ confirmAllLinks })}
+        />
+        <Toggle
+          title={t('sx.security.attachments')}
+          hint={t('sx.security.attachmentsHint')}
+          checked={settings.warnRiskyAttachments}
+          onChange={(warnRiskyAttachments) => void update({ warnRiskyAttachments })}
+        />
         {/* The setting is the opposite way round: it blocks, and the line asks whether to load. */}
-        <Toggle title={t('sx.security.images')} hint={t('sx.security.imagesHint')} checked={!settings.blockRemoteImages} onChange={(load) => void update({ blockRemoteImages: !load })} />
+        <Toggle
+          title={t('sx.security.images')}
+          hint={t('sx.security.imagesHint')}
+          checked={!settings.blockRemoteImages}
+          onChange={(load) => void update({ blockRemoteImages: !load })}
+        />
       </Card>
 
       <Label>{t('sx.labels.cache')}</Label>
       <Card>
-        <Line title={cacheBytes == null ? '…' : cacheBytes === 0 ? t('settings.cacheEmpty') : formatBytes(cacheBytes, i18n.language)} hint={t('settings.attachmentCacheHint')}>
+        <Line
+          title={cacheBytes == null ? '…' : cacheBytes === 0 ? t('settings.cacheEmpty') : formatBytes(cacheBytes, i18n.language)}
+          hint={t('settings.attachmentCacheHint')}
+        >
           <Button icon={Trash2} onClick={() => void clearCache()} disabled={clearing || !cacheBytes}>
             {t('settings.clearCache')}
           </Button>

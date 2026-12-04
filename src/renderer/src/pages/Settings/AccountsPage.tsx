@@ -39,7 +39,15 @@ function AccountsPage({ onAddAccount }: AccountsPageProps): JSX.Element {
 
   if (editing) {
     return (
-      <Page title={editing.displayName || editing.emailAddress} lead={editing.emailAddress} action={<Button icon={ArrowLeft} onClick={() => setEditingId(null)}>{t('sx.pages.accounts')}</Button>}>
+      <Page
+        title={editing.displayName || editing.emailAddress}
+        lead={editing.emailAddress}
+        action={
+          <Button icon={ArrowLeft} onClick={() => setEditingId(null)}>
+            {t('sx.pages.accounts')}
+          </Button>
+        }
+      >
         <div className="sx-legacy">
           <AccountEditor
             account={editing}
@@ -76,7 +84,14 @@ function AccountsPage({ onAddAccount }: AccountsPageProps): JSX.Element {
                 <span>
                   <b>{name}</b>
                   <Badge kind={badge.kind}>{t(`settings.connectionState.${badge.key}`)}</Badge>
-                  <button type="button" className="sx-info" aria-expanded={infoId === account.id} aria-label={t('sx.accounts.info')} title={t('sx.accounts.info')} onClick={() => setInfoId(infoId === account.id ? null : account.id)}>
+                  <button
+                    type="button"
+                    className="sx-info"
+                    aria-expanded={infoId === account.id}
+                    aria-label={t('sx.accounts.info')}
+                    title={t('sx.accounts.info')}
+                    onClick={() => setInfoId(infoId === account.id ? null : account.id)}
+                  >
                     i
                   </button>
                 </span>
@@ -128,7 +143,13 @@ function AccountsPage({ onAddAccount }: AccountsPageProps): JSX.Element {
         </Button>
       </div>
 
-      {importing && <ThunderbirdImport existingAddresses={accounts.map((account) => account.emailAddress)} onClose={() => setImporting(false)} onImported={() => void load()} />}
+      {importing && (
+        <ThunderbirdImport
+          existingAddresses={accounts.map((account) => account.emailAddress)}
+          onClose={() => setImporting(false)}
+          onImported={() => void load()}
+        />
+      )}
     </Page>
   )
 }

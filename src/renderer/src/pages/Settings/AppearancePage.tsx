@@ -36,7 +36,13 @@ function AppearancePage(): JSX.Element {
   return (
     <Page title={t('sx.pages.appearance')} lead={t('sx.leads.appearance')}>
       <Label>{t('sx.labels.theme')}</Label>
-      <Choice fit label={t('sx.labels.theme')} value={settings.theme} options={THEMES.map((theme) => ({ value: theme, label: t(`sx.theme.${theme}`) }))} onChange={(theme) => void update({ theme })} />
+      <Choice
+        fit
+        label={t('sx.labels.theme')}
+        value={settings.theme}
+        options={THEMES.map((theme) => ({ value: theme, label: t(`sx.theme.${theme}`) }))}
+        onChange={(theme) => void update({ theme })}
+      />
 
       <Label>{t('sx.labels.style')}</Label>
       <div className="world-grid" role="radiogroup" aria-label={t('sx.labels.style')}>
@@ -59,7 +65,12 @@ function AppearancePage(): JSX.Element {
       <Card>
         <div role="radiogroup" aria-label={t('sx.labels.date')}>
           {DATE_FORMATS.map((format) => (
-            <Line key={format} title={t(`settings.dateFormatOption.${format}`)} on={settings.dateFormat === format} onPick={() => void update({ dateFormat: format })}>
+            <Line
+              key={format}
+              title={t(`settings.dateFormatOption.${format}`)}
+              on={settings.dateFormat === format}
+              onPick={() => void update({ dateFormat: format })}
+            >
               <span className="sx-val">{formatListDate(now, i18n.language, format)}</span>
             </Line>
           ))}
@@ -67,7 +78,13 @@ function AppearancePage(): JSX.Element {
       </Card>
 
       <Label>{t('sx.labels.density')}</Label>
-      <Choice fit label={t('sx.labels.density')} value={settings.density} options={DENSITIES.map(([density, name]) => ({ value: density, label: t(`sx.density.${name}`) }))} onChange={(density) => void update({ density })} />
+      <Choice
+        fit
+        label={t('sx.labels.density')}
+        value={settings.density}
+        options={DENSITIES.map(([density, name]) => ({ value: density, label: t(`sx.density.${name}`) }))}
+        onChange={(density) => void update({ density })}
+      />
 
       <Label>{t('sx.labels.font')}</Label>
       <Choice
@@ -83,7 +100,10 @@ function AppearancePage(): JSX.Element {
         fit
         label={t('sx.labels.language')}
         value={settings.language}
-        options={[{ value: 'system', label: t('settings.languageSystem') }, ...supportedLanguages.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] ?? code }))]}
+        options={[
+          { value: 'system', label: t('settings.languageSystem') },
+          ...supportedLanguages.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] ?? code }))
+        ]}
         onChange={(language) => void update({ language })}
       />
     </Page>
