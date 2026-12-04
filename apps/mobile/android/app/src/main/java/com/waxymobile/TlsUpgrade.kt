@@ -2,6 +2,7 @@ package com.waxymobile
 
 import java.net.Socket
 import javax.net.ssl.SNIHostName
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
@@ -50,6 +51,11 @@ object TlsUpgrade {
       // the ones that apply to any TLS client: subject alternative names first, a wildcard covers
       // one label, and an IP address has to appear as an IP address.
       parameters.endpointIdentificationAlgorithm = "HTTPS"
+      // Version 1.2 or 1.3 and nothing older. Before Android 10 the platform still enables 1.0 and 1.1 by default, and an encrypted connection that a server can talk
+      // down to those is encrypted only as far as the other side allows. There is no fallback: where neither is on offer the handshake does not happen.
+      val versions = secured.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }
+      if (versions.isEmpty()) throw SSLException("this phone offers no TLS version of 1.2 or more")
+      parameters.protocols = versions.toTypedArray()
       // A host name, but not an address: an address is no valid server name indication.
       if (!isIpLiteral(host)) parameters.serverNames = listOf(SNIHostName(host))
       secured.sslParameters = parameters

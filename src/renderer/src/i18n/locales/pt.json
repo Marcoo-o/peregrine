@@ -272,7 +272,8 @@
     "minimize": "Minimizar",
     "restore": "Abrir de novo",
     "larger": "Maior",
-    "smaller": "Menor"
+    "smaller": "Menor",
+    "closeUnsaved": "Não foi possível guardar o rascunho. Fechar mesmo assim? O que foi escrito será perdido."
   },
   "settings": {
     "title": "Configurações",

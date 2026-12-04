@@ -12,7 +12,6 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { createRequire } from 'node:module'
-import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 const { parse } = require('@babel/parser')
@@ -25,7 +24,27 @@ const BASELINE = join(root, 'scripts', 'mobile-strings-baseline.json')
 /** Attributes whose value is shown to the person. */
 const SHOWN = new Set(['label', 'title', 'placeholder', 'hint', 'accessibilityLabel', 'text', 'subtitle', 'note', 'description'])
 /** Attributes that are never text, whatever they hold. */
-const NEVER = new Set(['style', 'key', 'testID', 'accessibilityRole', 'keyboardType', 'autoCapitalize', 'behavior', 'returnKeyType', 'textAlignVertical', 'color', 'variant', 'icon', 'src', 'source', 'name', 'onPress', 'value', 'selectionColor', 'keyExtractor'])
+const NEVER = new Set([
+  'style',
+  'key',
+  'testID',
+  'accessibilityRole',
+  'keyboardType',
+  'autoCapitalize',
+  'behavior',
+  'returnKeyType',
+  'textAlignVertical',
+  'color',
+  'variant',
+  'icon',
+  'src',
+  'source',
+  'name',
+  'onPress',
+  'value',
+  'selectionColor',
+  'keyExtractor'
+])
 
 function files(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -63,9 +82,36 @@ function scanFile(path) {
 
   /** Whether the node is inside the call of `t(...)` or `tn(...)`, which is where a text is moved to. */
   const inT = (nodePath) =>
-    nodePath.findParent((p) => p.isCallExpression() && p.node.callee.type === 'Identifier' && (p.node.callee.name === 't' || p.node.callee.name === 'tn' || p.node.callee.name === 'msg')) !== null
+    nodePath.findParent(
+      (p) =>
+        p.isCallExpression() &&
+        p.node.callee.type === 'Identifier' &&
+        (p.node.callee.name === 't' || p.node.callee.name === 'tn' || p.node.callee.name === 'msg')
+    ) !== null
   const COMPARE = new Set(['===', '!==', '==', '!='])
-  const QUIET_CALLS = new Set(['test', 'includes', 'startsWith', 'endsWith', 'indexOf', 'localeCompare', 'toLocaleDateString', 'toLocaleString', 'toLocaleTimeString', 'get', 'set', 'has', 'run', 'all', 'exec', 'command', 'warn', 'error', 'on', 'emit', 'addEventListener'])
+  const QUIET_CALLS = new Set([
+    'test',
+    'includes',
+    'startsWith',
+    'endsWith',
+    'indexOf',
+    'localeCompare',
+    'toLocaleDateString',
+    'toLocaleString',
+    'toLocaleTimeString',
+    'get',
+    'set',
+    'has',
+    'run',
+    'all',
+    'exec',
+    'command',
+    'warn',
+    'error',
+    'on',
+    'emit',
+    'addEventListener'
+  ])
   const skip = (nodePath) => {
     const parent = nodePath.parent
     if (!parent) return false
@@ -77,8 +123,24 @@ function scanFile(path) {
     if (parent.type === 'BinaryExpression' && COMPARE.has(parent.operator)) return true
     if (parent.type === 'CallExpression' && parent.callee.type === 'Identifier' && parent.callee.name === 'require') return true
     // What is written to a log is for the developer and stays as it is.
-    if (nodePath.findParent((p) => p.isCallExpression() && p.node.callee.type === 'MemberExpression' && p.node.callee.property.type === 'Identifier' && ['warn', 'error', 'log', 'info', 'debug'].includes(p.node.callee.property.name))) return true
-    if (parent.type === 'CallExpression' && parent.callee.type === 'MemberExpression' && parent.callee.property.type === 'Identifier' && QUIET_CALLS.has(parent.callee.property.name) && parent.arguments.includes(nodePath.node)) return true
+    if (
+      nodePath.findParent(
+        (p) =>
+          p.isCallExpression() &&
+          p.node.callee.type === 'MemberExpression' &&
+          p.node.callee.property.type === 'Identifier' &&
+          ['warn', 'error', 'log', 'info', 'debug'].includes(p.node.callee.property.name)
+      )
+    )
+      return true
+    if (
+      parent.type === 'CallExpression' &&
+      parent.callee.type === 'MemberExpression' &&
+      parent.callee.property.type === 'Identifier' &&
+      QUIET_CALLS.has(parent.callee.property.name) &&
+      parent.arguments.includes(nodePath.node)
+    )
+      return true
     return false
   }
 
@@ -107,7 +169,6 @@ function scanFile(path) {
   return found
 }
 
-
 /** `'text'` written as a string literal in the code, with the quote and the backslash escaped and nothing else. */
 function quoted(text) {
   return `'${JSON.stringify(text).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")}'`
@@ -134,12 +195,35 @@ function editsFor(path) {
   const text = readFileSync(path, 'utf8')
   const ast = parse(text, { sourceType: 'module', plugins: ['typescript', 'jsx'], errorRecovery: true })
   const edits = []
-  const used = new Set()
-  const inT = (nodePath) => nodePath.findParent((p) => p.isCallExpression() && p.node.callee.type === 'Identifier' && ['t', 'tn', 'msg'].includes(p.node.callee.name)) !== null
+  const _used = new Set()
+  const inT = (nodePath) =>
+    nodePath.findParent((p) => p.isCallExpression() && p.node.callee.type === 'Identifier' && ['t', 'tn', 'msg'].includes(p.node.callee.name)) !== null
   const topLevel = (nodePath) => nodePath.findParent(isFunctionLike) === null
   const call = (nodePath) => (topLevel(nodePath) ? 'msg' : 't')
   const COMPARE = new Set(['===', '!==', '==', '!='])
-  const QUIET_CALLS = new Set(['test', 'includes', 'startsWith', 'endsWith', 'indexOf', 'localeCompare', 'toLocaleDateString', 'toLocaleString', 'toLocaleTimeString', 'get', 'set', 'has', 'run', 'all', 'exec', 'command', 'warn', 'error', 'on', 'emit', 'addEventListener'])
+  const QUIET_CALLS = new Set([
+    'test',
+    'includes',
+    'startsWith',
+    'endsWith',
+    'indexOf',
+    'localeCompare',
+    'toLocaleDateString',
+    'toLocaleString',
+    'toLocaleTimeString',
+    'get',
+    'set',
+    'has',
+    'run',
+    'all',
+    'exec',
+    'command',
+    'warn',
+    'error',
+    'on',
+    'emit',
+    'addEventListener'
+  ])
   const skip = (nodePath) => {
     const parent = nodePath.parent
     if (!parent) return false
@@ -150,8 +234,24 @@ function editsFor(path) {
     if (parent.type === 'SwitchCase') return true
     if (parent.type === 'BinaryExpression' && COMPARE.has(parent.operator)) return true
     if (parent.type === 'CallExpression' && parent.callee.type === 'Identifier' && parent.callee.name === 'require') return true
-    if (nodePath.findParent((p) => p.isCallExpression() && p.node.callee.type === 'MemberExpression' && p.node.callee.property.type === 'Identifier' && ['warn', 'error', 'log', 'info', 'debug'].includes(p.node.callee.property.name))) return true
-    if (parent.type === 'CallExpression' && parent.callee.type === 'MemberExpression' && parent.callee.property.type === 'Identifier' && QUIET_CALLS.has(parent.callee.property.name) && parent.arguments.includes(nodePath.node)) return true
+    if (
+      nodePath.findParent(
+        (p) =>
+          p.isCallExpression() &&
+          p.node.callee.type === 'MemberExpression' &&
+          p.node.callee.property.type === 'Identifier' &&
+          ['warn', 'error', 'log', 'info', 'debug'].includes(p.node.callee.property.name)
+      )
+    )
+      return true
+    if (
+      parent.type === 'CallExpression' &&
+      parent.callee.type === 'MemberExpression' &&
+      parent.callee.property.type === 'Identifier' &&
+      QUIET_CALLS.has(parent.callee.property.name) &&
+      parent.arguments.includes(nodePath.node)
+    )
+      return true
     return false
   }
   const manual = []
@@ -175,7 +275,8 @@ function editsFor(path) {
       const { name, value } = nodePath.node
       if (!value || value.type !== 'StringLiteral' || name.type !== 'JSXIdentifier') return
       if (NEVER.has(name.name) || !hasWords(value.value)) return
-      if (SHOWN.has(name.name) || looksLikeText(value.value)) edits.push({ start: value.start, end: value.end, make: () => `{t(${quoted(value.value)})}`, key: value.value, kind: 'attr' })
+      if (SHOWN.has(name.name) || looksLikeText(value.value))
+        edits.push({ start: value.start, end: value.end, make: () => `{t(${quoted(value.value)})}`, key: value.value, kind: 'attr' })
     },
     StringLiteral(nodePath) {
       if (nodePath.parent.type === 'JSXAttribute' || inT(nodePath) || skip(nodePath)) return
@@ -206,7 +307,15 @@ function editsFor(path) {
         key += `{${name}}${node.quasis[index + 1].value.cooked ?? ''}`
         params.push({ name, expression })
       })
-      edits.push({ start: node.start, end: node.end, make: (inner) => `t(${quoted(key)}, { ${params.map(({ name, expression }) => (name === expression.name && expression.type === 'Identifier' ? name : `${name}: ${inner(expression.start, expression.end)}`)).join(', ')} })`, key, kind: 't', template: true })
+      edits.push({
+        start: node.start,
+        end: node.end,
+        make: (inner) =>
+          `t(${quoted(key)}, { ${params.map(({ name, expression }) => (name === expression.name && expression.type === 'Identifier' ? name : `${name}: ${inner(expression.start, expression.end)}`)).join(', ')} })`,
+        key,
+        kind: 't',
+        template: true
+      })
     }
   })
   return { text, edits, manual }
@@ -222,7 +331,13 @@ function applyEdits(text, edits) {
       if (edit.start < at) continue
       out += text.slice(at, edit.start)
       const inside = within.filter((other) => other !== edit && other.start >= edit.start && other.end <= edit.end)
-      out += edit.make((a, b) => render(a, b, inside.filter((other) => other.start >= a && other.end <= b)))
+      out += edit.make((a, b) =>
+        render(
+          a,
+          b,
+          inside.filter((other) => other.start >= a && other.end <= b)
+        )
+      )
       at = edit.end
     }
     return out + text.slice(at, to)
@@ -234,11 +349,18 @@ function applyEdits(text, edits) {
 function withImport(text, usesT, usesMsg, path) {
   const names = [usesT && 't', usesMsg && 'msg'].filter(Boolean)
   if (names.length === 0) return text
-  const rel = relative(join(path, '..'), join(appDir, 'src', 'i18n')).split(sep).join('/')
+  const rel = relative(join(path, '..'), join(appDir, 'src', 'i18n'))
+    .split(sep)
+    .join('/')
   const target = path.endsWith(`${sep}App.tsx`) ? './src/i18n' : rel.startsWith('.') ? rel : `./${rel}`
   const existing = /import \{([^}]*)\} from '(\.{1,2}\/)+i18n'\n/.exec(text)
   if (existing) {
-    const have = new Set(existing[1].split(',').map((x) => x.trim()).filter(Boolean))
+    const have = new Set(
+      existing[1]
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
+    )
     names.forEach((n) => have.add(n))
     return text.replace(existing[0], `import { ${[...have].sort().join(', ')} } from '${existing[0].match(/from '([^']+)'/)[1]}'\n`)
   }
@@ -261,13 +383,17 @@ function extractAll(apply) {
     for (const edit of edits) report.keys.add(edit.key)
     if (apply) {
       let next = applyEdits(text, edits)
-      next = withImport(next, edits.some((e) => e.kind !== 'msg'), edits.some((e) => e.kind === 'msg'), path)
+      next = withImport(
+        next,
+        edits.some((e) => e.kind !== 'msg'),
+        edits.some((e) => e.kind === 'msg'),
+        path
+      )
       writeFileSync(path, next)
     }
   }
   return report
 }
-
 
 /** The texts that are in `t(...)`, `tn(...)` (as `one|other`) and `msg(...)` over the whole application: what the catalogs have to have. */
 export function usedKeys() {
@@ -305,7 +431,11 @@ export function scanAll() {
 if (process.argv[1] && /mobile-strings\.mjs$/.test(process.argv[1])) {
   const [command, ...flags] = process.argv.slice(2)
   const scan = ['scan', 'baseline', 'check'].includes(command) ? scanAll() : {}
-  const counts = Object.fromEntries(Object.entries(scan).map(([file, found]) => [file, found.length]).sort())
+  const counts = Object.fromEntries(
+    Object.entries(scan)
+      .map(([file, found]) => [file, found.length])
+      .sort()
+  )
 
   if (command === 'scan') {
     if (flags.includes('--json')) console.log(JSON.stringify(scan, null, 2))
@@ -338,5 +468,4 @@ if (process.argv[1] && /mobile-strings\.mjs$/.test(process.argv[1])) {
     console.error('usage: node scripts/mobile-strings.mjs scan [--json] | baseline | check')
     process.exit(2)
   }
-
 }

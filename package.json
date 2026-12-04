@@ -37,6 +37,7 @@
     "preview": "electron-vite preview",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/imap/tsconfig.json && tsc --noEmit -p packages/smtp/tsconfig.json",
+    "lint": "biome lint",
     "postinstall": "node scripts/apply-patches.cjs",
     "test": "vitest run",
     "format:changed": "bash scripts/format-changed.sh",
@@ -66,8 +67,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@waxy/core": "*",
-    "@waxy/imap": "*",
+    "@biomejs/biome": "2.6.10",
     "@types/better-sqlite3": "^9.6.0",
     "@types/mailparser": "^3.4.6",
     "@types/node": "^26.2.0",
@@ -76,6 +76,8 @@
     "@types/react-dom": "^19.2.4",
     "@types/smtp-server": "^3.5.13",
     "@vitejs/plugin-react": "^6.3.0",
+    "@waxy/core": "*",
+    "@waxy/imap": "*",
     "electron": "^45.3.0",
     "electron-builder": "^26.17.0",
     "electron-vite": "^6.0.0",

@@ -1,7 +1,8 @@
 import { app } from 'electron'
 import { randomBytes } from 'node:crypto'
 import { deriveKey, deriveVerifier, newSalt, verifierMatches } from './profileCrypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { readProfilesFile, writeProfilesFile, type ProfileRecord } from './profilesFile'
+import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
@@ -13,25 +14,7 @@ import { join } from 'node:path'
  * interface would leave both the mail and the credentials sitting in the open next to it.
  */
 
-export interface ProfileRecord {
-  id: string
-  name: string
-  /** Random per profile, so identical passwords in two profiles yield different keys. */
-  salt: string
-  /** No password set: the database is created unencrypted and opens without asking. */
-  encrypted: boolean
-  /**
-   * Encrypted proof that a given password is the right one, so a wrong entry is reported as
-   * such instead of surfacing as "file is not a database" from somewhere deep in a query.
-   */
-  verifier?: string
-  createdAt: string
-}
-
-interface ProfilesFile {
-  version: 1
-  profiles: ProfileRecord[]
-}
+export type { ProfileRecord }
 
 export function profilesRoot(): string {
   return join(app.getPath('userData'), 'profiles')
@@ -45,18 +28,13 @@ export function profileDbPath(profileId: string): string {
   return join(profilesRoot(), profileId, 'peregrine.db')
 }
 
+/** The profiles; an error (`ProfilesFileError`) where the list exists and cannot be read, which is never taken for an empty list. */
 export function readProfiles(): ProfileRecord[] {
-  try {
-    const parsed = JSON.parse(readFileSync(profilesFilePath(), 'utf8')) as ProfilesFile
-    return Array.isArray(parsed.profiles) ? parsed.profiles : []
-  } catch {
-    return []
-  }
+  return readProfilesFile(profilesFilePath())
 }
 
 function writeProfiles(profiles: ProfileRecord[]): void {
-  const file: ProfilesFile = { version: 1, profiles }
-  writeFileSync(profilesFilePath(), JSON.stringify(file, null, 2))
+  writeProfilesFile(profilesFilePath(), profiles)
 }
 
 export function checkPassword(profile: ProfileRecord, password: string): boolean {

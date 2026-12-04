@@ -3,52 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react'
 import type { AccountSummary, ComposeSeed } from '@waxy/core/types'
 import ComposeEditor from '@renderer/components/ComposeEditor'
-
-/** Where the writing window stands and how big it is, in pixels of the window of the application. */
-interface Rect {
-  left: number
-  top: number
-  width: number
-  height: number
-}
+import { defaultRect, fit, MARGIN, MIN_HEIGHT, MIN_WIDTH, parseRect, type Rect, type Viewport } from '@renderer/util/dockRect'
 
 const STORAGE_KEY = 'waxy.composeRect'
-const MIN_WIDTH = 420
-const MIN_HEIGHT = 340
-const MARGIN = 24
 
-/** The first place: at the right, on the floor of the window, as the prototype draws it. */
-function defaultRect(): Rect {
-  const width = Math.min(560, window.innerWidth - 2 * MARGIN)
-  const height = Math.min(640, Math.round(window.innerHeight * 0.76))
-  return { left: window.innerWidth - width - MARGIN, top: window.innerHeight - height, width, height }
-}
+/** The size of the window of the application, which the writing window has to stay inside. */
+const viewport = (): Viewport => ({ width: window.innerWidth, height: window.innerHeight })
 
 function loadRect(): Rect {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Rect
-      if ([parsed.left, parsed.top, parsed.width, parsed.height].every((value) => Number.isFinite(value))) {
-        return fit(parsed)
-      }
-    }
-  } catch {
-    // A stored value that cannot be read is the same as none.
-  }
-  return defaultRect()
-}
-
-/** Keeps a rectangle inside the window: not smaller than the minimum, not larger than the window, and wholly in view. */
-function fit(rect: Rect): Rect {
-  const width = Math.min(Math.max(rect.width, MIN_WIDTH), window.innerWidth)
-  const height = Math.min(Math.max(rect.height, MIN_HEIGHT), window.innerHeight)
-  return {
-    width,
-    height,
-    left: Math.min(Math.max(rect.left, 0), window.innerWidth - width),
-    top: Math.min(Math.max(rect.top, 0), window.innerHeight - height)
-  }
+  const stored = parseRect(window.localStorage.getItem(STORAGE_KEY))
+  return stored ? fit(stored, viewport()) : defaultRect(viewport())
 }
 
 type Edge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'
@@ -63,24 +27,28 @@ interface DockedComposeProps {
   slot: number
   onMinimize: (minimized: boolean) => void
   onClose: () => void
+  /** True while another writing window is put down to its head, which is then in the row at the foot: this one stands above it and not over it. */
+  lift: boolean
 }
 
 /**
  * The writing window, in the application and not in a window of its own: a panel at the right that can be moved by its head, drawn larger or smaller by its edges
  * and put down to its head. What is written stays where it is while it is minimized, so that a reply can be looked up in the mailbox on the way.
  */
-function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }: DockedComposeProps): JSX.Element {
+function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose, lift }: DockedComposeProps): JSX.Element {
   const { t } = useTranslation()
   const [rect, setRect] = useState<Rect>(loadRect)
   const [accountId, setAccountId] = useState(seed.accountId || accounts[0]?.id || '')
   const [maximized, setMaximized] = useState(false)
   const [title, setTitle] = useState(seed.subject || '')
   const rectRef = useRef(rect)
+  // The way to close that keeps what was typed (the editor's own); the close button of the head goes through it.
+  const closeRef = useRef<(() => Promise<void>) | null>(null)
   rectRef.current = rect
 
   // A window that gets smaller must not leave the panel outside of it.
   useEffect(() => {
-    const onResize = (): void => setRect((current) => fit(current))
+    const onResize = (): void => setRect((current) => fit(current, viewport()))
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
@@ -131,7 +99,7 @@ function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }:
           top = start.top + start.height - height
         }
       }
-      setRect(fit({ left, top, width, height }))
+      setRect(fit({ left, top, width, height }, viewport()))
     }
     function onUp(): void {
       root.removeEventListener('pointermove', onMove)
@@ -154,7 +122,7 @@ function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }:
     ? { right: MARGIN + slot * 236, bottom: 0, width: 224 }
     : maximized
       ? { left: MARGIN, top: 60, right: MARGIN, bottom: MARGIN }
-      : { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+      : { left: rect.left, top: rect.top, width: rect.width, height: rect.height, ...(lift ? { transform: 'translateY(-46px)' } : {}) }
 
   return (
     <section className={`docked-compose${minimized ? ' minimized' : ''}${maximized ? ' maximized' : ''}`} style={style} role="dialog" aria-label={heading}>
@@ -190,7 +158,12 @@ function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }:
             {maximized ? <Minimize2 size={15} strokeWidth={2} /> : <Maximize2 size={15} strokeWidth={2} />}
           </button>
         )}
-        <button className="chipbtn small" onClick={onClose} aria-label={t('compose.cancel')} title={t('compose.cancel')}>
+        <button
+          className="chipbtn small"
+          onClick={() => void (closeRef.current ? closeRef.current() : onClose())}
+          aria-label={t('compose.cancel')}
+          title={t('compose.cancel')}
+        >
           <X size={16} strokeWidth={2} />
         </button>
       </header>
@@ -202,6 +175,7 @@ function DockedCompose({ seed, accounts, minimized, slot, onMinimize, onClose }:
           initialValues={seed}
           onSent={onClose}
           onCancel={onClose}
+          closeRef={closeRef}
           onAccountChange={setAccountId}
           onSubjectChange={setTitle}
         />

@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   BookOpenText,
   FileCode2,
-  ChevronDown,
   Forward,
   ImageOff,
   Mail,
@@ -40,7 +39,7 @@ import MessageSourceDialog from './MessageSourceDialog'
 import SenderKeyRow from './SenderKeyRow'
 import { buildPrintDocument, suggestedPdfName } from '@renderer/util/printMessage'
 import { sanitizeMailHtml } from '@renderer/util/sanitizeMail'
-import { formatBytes, formatFullDate, initialFor } from '@renderer/util/format'
+import { formatBytes, formatFullDate } from '@renderer/util/format'
 import { folderLabel } from '@renderer/util/folderLabel'
 
 export interface ReaderActions {

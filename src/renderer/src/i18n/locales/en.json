@@ -272,7 +272,8 @@
     "minimize": "Minimise",
     "restore": "Open again",
     "larger": "Larger",
-    "smaller": "Smaller"
+    "smaller": "Smaller",
+    "closeUnsaved": "The draft could not be saved. Close anyway? What was written will be lost."
   },
   "settings": {
     "title": "Settings",

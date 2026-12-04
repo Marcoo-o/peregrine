@@ -1,16 +1,9 @@
 import { appError } from '@waxy/core/errorText'
-import type {
-  FullMessage,
-  ImapSession,
-  ImapSessionOptions,
-  FetchedMessage,
-  MailboxEntry,
-  MailboxStatus,
-  SyncFetchResult
-} from '@waxy/core/imapSession'
+import type { FullMessage, ImapSession, ImapSessionOptions, FetchedMessage, MailboxEntry, MailboxStatus, SyncFetchResult } from '@waxy/core/imapSession'
 import { ImapFlow, type FetchMessageObject, type ListResponse } from 'imapflow'
 import type { SecureMode } from '@waxy/core/types'
 import { createImapLogger } from '../diagnostics/protocolLog'
+import { tlsPolicyOnly } from '../tlsPolicy'
 
 export type ImapConnectionOptions = ImapSessionOptions
 
@@ -44,8 +37,7 @@ function validDate(value: unknown): Date | undefined {
 export function toFetchedMessage(msg: FetchMessageObject): FetchedMessage | null {
   if (msg.uid == null) return null
   const envelope = msg.envelope
-  const addresses = (list: { name?: string; address?: string }[] | undefined) =>
-    list?.map((a) => ({ name: a.name, address: a.address }))
+  const addresses = (list: { name?: string; address?: string }[] | undefined) => list?.map((a) => ({ name: a.name, address: a.address }))
   return {
     uid: msg.uid,
     flags: Array.from(msg.flags ?? []),
@@ -60,9 +52,7 @@ export function toFetchedMessage(msg: FetchMessageObject): FetchedMessage | null
       cc: addresses(envelope?.cc),
       bcc: addresses(envelope?.bcc)
     },
-    hasAttachment: Boolean(
-      msg.bodyStructure?.childNodes?.some((node) => node.disposition === 'attachment')
-    )
+    hasAttachment: Boolean(msg.bodyStructure?.childNodes?.some((node) => node.disposition === 'attachment'))
   }
 }
 
@@ -113,6 +103,8 @@ export class ImapConnection implements ImapSession {
       port: options.port,
       secure: toSecureFlag(options.secure),
       doSTARTTLS: toStartTlsFlag(options.secure),
+      // Merged by imapflow with the host as the name to check; the version and the check itself are ours (see tlsPolicy.ts).
+      tls: tlsPolicyOnly(),
       auth: { user: options.username, pass: options.password },
       logger: options.label ? createImapLogger(options.label) : false
     })
@@ -241,10 +233,7 @@ export class ImapConnection implements ImapSession {
    * `decideRange` runs once the mailbox is open, so the caller can pick the fetch range from
    * the UIDVALIDITY and UIDNEXT it reports without a second selection to ask for them.
    */
-  async syncFetch(
-    imapPath: string,
-    decideRange: (status: { uidValidity: bigint; uidNext: number }) => string | Promise<string>
-  ): Promise<SyncFetchResult> {
+  async syncFetch(imapPath: string, decideRange: (status: { uidValidity: bigint; uidNext: number }) => string | Promise<string>): Promise<SyncFetchResult> {
     const lock = await this.lockMailbox(imapPath)
     try {
       const mailbox = this.client.mailbox
@@ -282,11 +271,7 @@ export class ImapConnection implements ImapSession {
     const lock = await this.lockMailbox(imapPath)
     try {
       const messages: FetchedMessage[] = []
-      for await (const msg of this.client.fetch(
-        uids.join(','),
-        { envelope: true, flags: true, uid: true, size: true, bodyStructure: true },
-        { uid: true }
-      )) {
+      for await (const msg of this.client.fetch(uids.join(','), { envelope: true, flags: true, uid: true, size: true, bodyStructure: true }, { uid: true })) {
         const fetched = toFetchedMessage(msg)
         if (fetched) messages.push(fetched)
       }
@@ -338,11 +323,7 @@ export class ImapConnection implements ImapSession {
    * which is what makes an exact "undo move" possible. Servers without UIDPLUS return null and
    * the caller simply offers no undo rather than guessing at UIDs.
    */
-  async moveMessages(
-    sourcePath: string,
-    targetPath: string,
-    uids: number[]
-  ): Promise<Map<number, number> | null> {
+  async moveMessages(sourcePath: string, targetPath: string, uids: number[]): Promise<Map<number, number> | null> {
     const lock = await this.lockMailbox(sourcePath)
     try {
       const result = await this.client.messageMove(uids.join(','), targetPath, { uid: true })
@@ -365,16 +346,8 @@ export class ImapConnection implements ImapSession {
 
   /** Returns the new UID when the server reports it (UIDPLUS). Drafts need it to replace
    * their previous revision on the next save. */
-  async appendMessage(
-    imapPath: string,
-    rfc822Source: Uint8Array | string,
-    flags: string[] = ['\\Seen']
-  ): Promise<number | null> {
-    const result = await this.client.append(
-      imapPath,
-      typeof rfc822Source === 'string' ? rfc822Source : Buffer.from(rfc822Source),
-      flags
-    )
+  async appendMessage(imapPath: string, rfc822Source: Uint8Array | string, flags: string[] = ['\\Seen']): Promise<number | null> {
+    const result = await this.client.append(imapPath, typeof rfc822Source === 'string' ? rfc822Source : Buffer.from(rfc822Source), flags)
     const uid = (result as { uid?: number } | undefined)?.uid
     return typeof uid === 'number' ? uid : null
   }
@@ -411,5 +384,4 @@ export class ImapConnection implements ImapSession {
       lock.release()
     }
   }
-
 }

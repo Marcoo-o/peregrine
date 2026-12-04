@@ -22,6 +22,36 @@ on:
   workflow_dispatch:
 
 jobs:
+  # What the application is built from, checked against the known vulnerabilities: only the dependencies it runs with (the tools it is built with are another matter and
+  # cannot always be moved on at once), and only what is high or worse, so that a pull request is stopped by something that matters.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm install -g npm@11
+      - run: npm audit --omit=dev --audit-level=high
+
+  # The code as the formatter wants it for the files that the change touches (and only those: scripts/format-changed.sh says why), and as the linter has it for all of it
+  # (biome.json: a few rules about what is certainly wrong, not matters of taste).
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: git fetch --no-tags origin main
+      - run: bash scripts/format-changed.sh
+      - run: npm run lint
+
   check:
     runs-on: windows-latest
     strategy:
@@ -31,9 +61,9 @@ jobs:
         node: [22, 24]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm

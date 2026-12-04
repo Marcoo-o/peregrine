@@ -4,10 +4,19 @@ import type { BetterSqliteDb } from '../sqlDb'
 import { getAppSettings, updateAppSettings } from './appSettingsRepo'
 import { importContacts, listContacts, upsertContactFromMail } from './contactsRepo'
 import { getAccount, insertAccount, listAccounts } from './accountsRepo'
+import {
+  clearAttachmentLocalPaths,
+  deleteAttachmentsOf,
+  hasUncachedAttachments,
+  insertAttachment,
+  listAttachments,
+  setAttachmentLocalPath
+} from './attachmentsRepo'
 import { getFolderByPath, upsertFolder } from './foldersRepo'
 import { createIdentity, deleteIdentity, listIdentities, setDefaultIdentity } from './identitiesRepo'
 import {
   getMessageByUid,
+  escapeLike,
   listMessagesPage,
   reconcileFlags,
   setMessageKeyword,
@@ -371,5 +380,67 @@ describe('settings, folders and keys', () => {
     await setDefaultIdentity(db, first)
 
     expect((await listIdentities(db, account))[0]).toMatchObject({ id: first, isDefault: true })
+  })
+})
+
+describe('attachments whose files are not in the cache', () => {
+  async function messageWithAttachment(): Promise<{ messageId: string; attachmentId: string }> {
+    const account = await newAccount()
+    const folder = await newFolder(account)
+    await upsertEnvelope(db, envelope(account, folder, 1))
+    const messageId = (await getMessageByUid(db, folder, 1))!.id
+    const attachmentId = await insertAttachment(db, {
+      messageId,
+      partId: 'a.pdf',
+      filename: 'a.pdf',
+      contentType: 'application/pdf',
+      sizeBytes: 3,
+      isInline: false,
+      contentId: null
+    })
+    return { messageId, attachmentId }
+  }
+
+  it('are found, so that the message is read from the server again', async () => {
+    const { messageId, attachmentId } = await messageWithAttachment()
+    expect(await hasUncachedAttachments(db, messageId)).toBe(true) // never downloaded
+    await setAttachmentLocalPath(db, attachmentId, '/cache/a.pdf')
+    expect(await hasUncachedAttachments(db, messageId)).toBe(false)
+    await clearAttachmentLocalPaths(db) // the cache was emptied
+    expect(await hasUncachedAttachments(db, messageId)).toBe(true)
+  })
+
+  it('are written down anew without a second set of rows', async () => {
+    const { messageId } = await messageWithAttachment()
+    await deleteAttachmentsOf(db, messageId)
+    await insertAttachment(db, {
+      messageId,
+      partId: 'a.pdf',
+      filename: 'a.pdf',
+      contentType: 'application/pdf',
+      sizeBytes: 3,
+      isInline: false,
+      contentId: null
+    })
+    expect(await listAttachments(db, messageId)).toHaveLength(1)
+  })
+})
+
+describe('the wildcard characters of what is typed', () => {
+  it('are text in a tag and in a search, and not patterns', async () => {
+    const account = await newAccount()
+    const folder = await newFolder(account)
+    await upsertEnvelope(db, envelope(account, folder, 1))
+    await upsertEnvelope(db, envelope(account, folder, 2))
+    await setMessageKeyword(db, folder, 1, 'Q3_Budget', true)
+    await setMessageKeyword(db, folder, 2, 'Q3xBudget', true)
+
+    const page = await listMessagesPage(db, [folder], undefined, 10, { tagKeyword: 'Q3_Budget' })
+    expect(page.items.map((item) => item.uid)).toEqual([1])
+  })
+
+  it('are escaped, backslash first', () => {
+    expect(escapeLike('100%_off\\')).toBe('100\\%\\_off\\\\')
+    expect(escapeLike('plain')).toBe('plain')
   })
 })

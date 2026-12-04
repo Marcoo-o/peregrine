@@ -10,6 +10,7 @@ import { useSettingsStore } from '@renderer/state/settingsStore'
 import { useElementSize } from '@renderer/hooks/useElementSize'
 import { formatListDate } from '@renderer/util/format'
 import { threadRows } from '@renderer/util/threading'
+import { entriesFor, type Entry, type GroupKey } from '@renderer/util/messageGroups'
 import { folderLabel } from '@renderer/util/folderLabel'
 import { useTagsStore } from '@renderer/state/tagsStore'
 
@@ -43,22 +44,6 @@ const CARD_HEIGHTS: Record<Density, { full: number; short: number }> = {
 
 /** The height of the line that names a group (today, yesterday, ...), before the font scale. */
 const GROUP_HEIGHT = 36
-
-type GroupKey = 'today' | 'yesterday' | 'week' | 'month' | 'older'
-
-/** Which group a date belongs to, counted from the start of today (local time). */
-function groupOf(isoDate: string, now: Date): GroupKey {
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  const day = 24 * 60 * 60 * 1000
-  const time = new Date(isoDate).getTime()
-  if (time >= startOfToday) return 'today'
-  if (time >= startOfToday - day) return 'yesterday'
-  if (time >= startOfToday - 6 * day) return 'week'
-  if (time >= new Date(now.getFullYear(), now.getMonth(), 1).getTime()) return 'month'
-  return 'older'
-}
-
-type Entry = { kind: 'group'; key: GroupKey; count: number; folded: boolean } | { kind: 'row'; rowIndex: number }
 
 /** The fields the list can be sorted by, and the column text that names each. */
 const SORT_FIELDS: Array<{ field: MessageSortField; label: string }> = [
@@ -115,7 +100,7 @@ function MessageList({
   const world = STYLES.includes(settings.style) ? settings.style : DEFAULT_STYLE
   const ownAddresses = new Set(accounts.map((account) => account.emailAddress.toLowerCase()))
   const accountColors = new Map(accounts.map((account) => [account.id, account.color]))
-  const accountNames = new Map(accounts.map((a) => [a.id, a.displayName || a.emailAddress]))
+  const _accountNames = new Map(accounts.map((a) => [a.id, a.displayName || a.emailAddress]))
   const folderNames = new Map(folders.map((f) => [f.id, folderLabel(f, t)]))
   const tagsByKeyword = useTagsStore((s) => s.byKeyword)()
   const selected = new Set(selectedIds)
@@ -128,24 +113,16 @@ function MessageList({
   )
 
   // What the list shows: the rows, and above each run of rows of one time its name, when the list is by date. A name folds its rows away.
-  const entries = useMemo<Entry[]>(() => {
-    if (sort.field !== 'date') return rows.map((_, rowIndex) => ({ kind: 'row' as const, rowIndex }))
-    const now = new Date()
-    const counts = new Map<GroupKey, number>()
-    const keys = rows.map((row) => groupOf(row.message.date, now))
-    for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1)
-    const result: Entry[] = []
-    let last: GroupKey | null = null
-    rows.forEach((_, rowIndex) => {
-      const key = keys[rowIndex]
-      if (key !== last) {
-        result.push({ kind: 'group', key, count: counts.get(key) ?? 0, folded: foldedGroups.has(key) })
-        last = key
-      }
-      if (!foldedGroups.has(key)) result.push({ kind: 'row', rowIndex })
-    })
-    return result
-  }, [rows, sort.field, foldedGroups])
+  const entries = useMemo<Entry[]>(
+    () =>
+      entriesFor(
+        rows.map((row) => row.message.date),
+        sort.field === 'date',
+        foldedGroups,
+        new Date()
+      ),
+    [rows, sort.field, foldedGroups]
+  )
 
   function toggleGroup(key: GroupKey): void {
     setFoldedGroups((previous) => {
@@ -355,8 +332,10 @@ function MessageList({
         </div>
         {!message.isRead && <span className="card-unread-dot" aria-hidden="true" />}
         {/* What the pointer finds on a card: flag and delete, over the date. */}
-        <span className="card-hover">
+        {/* A mouse convenience: what these do is also in the context menu and on the keys, and an option of a list is not to hold buttons of its own for a screen reader. */}
+        <span className="card-hover" aria-hidden="true">
           <button
+            tabIndex={-1}
             aria-label={t('mailbox.archive')}
             title={t('mailbox.archive')}
             onClick={(event) => {
@@ -367,6 +346,7 @@ function MessageList({
             <Archive size={16} strokeWidth={1.75} />
           </button>
           <button
+            tabIndex={-1}
             className="row-delete-button"
             aria-label={t('mailbox.delete')}
             title={t('mailbox.delete')}
@@ -378,6 +358,7 @@ function MessageList({
             <Trash2 size={16} strokeWidth={1.75} />
           </button>
           <button
+            tabIndex={-1}
             aria-label={message.isRead ? t('mailbox.markUnread') : t('mailbox.markRead')}
             title={message.isRead ? t('mailbox.markUnread') : t('mailbox.markRead')}
             onClick={(event) => {
@@ -388,6 +369,7 @@ function MessageList({
             {message.isRead ? <Mail size={16} strokeWidth={1.75} /> : <MailOpen size={16} strokeWidth={1.75} />}
           </button>
           <button
+            tabIndex={-1}
             className={message.isFlagged ? 'flag-button flagged' : 'flag-button'}
             aria-label={t('mailbox.toggleFlag')}
             title={t('mailbox.toggleFlag')}

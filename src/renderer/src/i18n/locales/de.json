@@ -272,7 +272,8 @@
     "minimize": "Ablegen",
     "restore": "Wieder öffnen",
     "larger": "Größer",
-    "smaller": "Kleiner"
+    "smaller": "Kleiner",
+    "closeUnsaved": "Der Entwurf konnte nicht gesichert werden. Trotzdem schließen? Was geschrieben wurde, geht dann verloren."
   },
   "settings": {
     "title": "Einstellungen",

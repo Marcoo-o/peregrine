@@ -1,23 +1,7 @@
 import { appError } from '@waxy/core/errorText'
-import type {
-  FetchedMessage,
-  FullMessage,
-  ImapSession,
-  ImapSessionOptions,
-  MailboxEntry,
-  MailboxStatus,
-  SyncFetchResult
-} from '@waxy/core/imapSession'
+import type { FetchedMessage, FullMessage, ImapSession, ImapSessionOptions, MailboxEntry, MailboxStatus, SyncFetchResult } from '@waxy/core/imapSession'
 import { ImapClient, ImapError, type ClientOptions, type CommandResult } from './client'
-import {
-  astring,
-  expandSequenceSet,
-  flagList,
-  literal,
-  mailbox,
-  sequenceSet,
-  type Arg
-} from './commands'
+import { astring, expandSequenceSet, flagList, literal, mailbox, sequenceSet, type Arg } from './commands'
 import { parseFetch } from './fetch'
 import { encodeBase64 } from './mime'
 import { tokenText, type ServerMessage, type Token } from './protocol'
@@ -130,10 +114,7 @@ function validDate(text: string | null): Date | undefined {
 
 /** The UIDs a COPYUID code maps, source to target, or null when the server did not say. */
 function copyUidMap(result: CommandResult): Map<number, number> | null {
-  const codes = [
-    result.code,
-    ...result.data.map((m) => (m.kind === 'status' ? m.code : null))
-  ]
+  const codes = [result.code, ...result.data.map((m) => (m.kind === 'status' ? m.code : null))]
   const code = codes.find((c) => c?.name === 'COPYUID')
   if (!code || code.args.length < 3) return null
   try {
@@ -150,6 +131,8 @@ function copyUidMap(result: CommandResult): Map<number, number> | null {
 
 export class ImapClientSession implements ImapSession {
   private readonly client: ImapClient
+  /** Whether the line is encrypted now: from the start (`tls`), or after STARTTLS has been carried out. */
+  private encrypted = false
   private readonly queue = new Queue()
   private parkPath: string | null = null
   private parkTimer: ReturnType<typeof setTimeout> | null = null
@@ -175,6 +158,7 @@ export class ImapClientSession implements ImapSession {
   async connect(): Promise<void> {
     const { host, port, secure } = this.options
     const greeting = await this.client.connect({ host, port, tls: secure === 'tls' })
+    this.encrypted = secure === 'tls'
     const preauthenticated = greeting.kind === 'status' && greeting.status === 'PREAUTH'
     if (this.client.capabilities.size === 0) await this.client.command(['CAPABILITY'])
 
@@ -201,22 +185,25 @@ export class ImapClientSession implements ImapSession {
   private async upgrade(): Promise<void> {
     await this.client.command(['STARTTLS'])
     await this.client.startTls(this.options.host)
+    this.encrypted = true
     await this.client.command(['CAPABILITY'])
   }
 
   private async authenticate(): Promise<void> {
+    // Whatever happened above: the password is never sent over a line that was meant to be encrypted and is not. Only an account that was set up without encryption, on
+    // purpose, gets this far in the clear.
+    if (this.options.secure !== 'none' && !this.encrypted) {
+      throw new Error('The connection is not encrypted, so the login was not sent')
+    }
     const { username, password } = this.options
     const capabilities = this.client.capabilities
     let result: CommandResult
 
     if (capabilities.has('AUTH=PLAIN')) {
       const initial = encodeBase64(encodeUtf8(`\u0000${username}\u0000${password}`))
-      result = await this.client.command(
-        capabilities.has('SASL-IR')
-          ? ['AUTHENTICATE', 'PLAIN', initial]
-          : ['AUTHENTICATE', 'PLAIN', { answer: initial }],
-        { redact: true }
-      )
+      result = await this.client.command(capabilities.has('SASL-IR') ? ['AUTHENTICATE', 'PLAIN', initial] : ['AUTHENTICATE', 'PLAIN', { answer: initial }], {
+        redact: true
+      })
     } else if (!capabilities.has('LOGINDISABLED')) {
       result = await this.client.command(['LOGIN', astring(username), astring(password)], {
         redact: true
@@ -227,8 +214,7 @@ export class ImapClientSession implements ImapSession {
 
     // What the server can do usually changes with logging in. It often says so in the answer, and
     // when it does not, it has to be asked.
-    const said =
-      result.code?.name === 'CAPABILITY' || result.data.some((m) => m.kind === 'data' && m.name === 'CAPABILITY')
+    const said = result.code?.name === 'CAPABILITY' || result.data.some((m) => m.kind === 'data' && m.name === 'CAPABILITY')
     if (!said) await this.client.command(['CAPABILITY'])
   }
 
@@ -236,10 +222,7 @@ export class ImapClientSession implements ImapSession {
     this.stopped = true
     this.clearTimers()
     try {
-      await Promise.race([
-        this.client.command(['LOGOUT']),
-        new Promise<void>((resolve) => setTimeout(resolve, this.logoutTimeoutMs))
-      ])
+      await Promise.race([this.client.command(['LOGOUT']), new Promise<void>((resolve) => setTimeout(resolve, this.logoutTimeoutMs))])
     } catch {
       // Closing is what matters, and it happens next either way.
     }
@@ -322,10 +305,7 @@ export class ImapClientSession implements ImapSession {
    * to return to the watched mailbox afterwards. Every operation that needs a mailbox goes
    * through here so that no caller has to remember.
    */
-  private withMailbox<T>(
-    imapPath: string,
-    work: (selected: NonNullable<ImapClient['selected']>, justSelected: boolean) => Promise<T>
-  ): Promise<T> {
+  private withMailbox<T>(imapPath: string, work: (selected: NonNullable<ImapClient['selected']>, justSelected: boolean) => Promise<T>): Promise<T> {
     return this.queue.run(async () => {
       try {
         let selected = this.client.selected
@@ -372,11 +352,8 @@ export class ImapClientSession implements ImapSession {
 
   async listMailboxes(): Promise<MailboxEntry[]> {
     return this.alone(async () => {
-      const extended =
-        this.client.capabilities.has('LIST-EXTENDED') && this.client.capabilities.has('SPECIAL-USE')
-      const parts: Arg[] = extended
-        ? ['LIST', '""', '"*"', 'RETURN', '(SPECIAL-USE)']
-        : ['LIST', '""', '"*"']
+      const extended = this.client.capabilities.has('LIST-EXTENDED') && this.client.capabilities.has('SPECIAL-USE')
+      const parts: Arg[] = extended ? ['LIST', '""', '"*"', 'RETURN', '(SPECIAL-USE)'] : ['LIST', '""', '"*"']
       const result = await this.client.command(parts)
       const entries: MailboxEntry[] = []
       for (const message of dataOf(result, 'LIST')) {
@@ -397,11 +374,7 @@ export class ImapClientSession implements ImapSession {
         await this.refresh()
         return { uidValidity: open.uidValidity, uidNext: open.uidNext, messages: open.exists }
       }
-      const result = await this.client.command([
-        'STATUS',
-        mailbox(imapPath),
-        '(UIDNEXT UIDVALIDITY MESSAGES)'
-      ])
+      const result = await this.client.command(['STATUS', mailbox(imapPath), '(UIDNEXT UIDVALIDITY MESSAGES)'])
       const status = dataOf(result, 'STATUS')[0]
       const list = status?.kind === 'data' ? status.tokens[1] : undefined
       const values = new Map<string, number>()
@@ -419,10 +392,7 @@ export class ImapClientSession implements ImapSession {
     })
   }
 
-  async syncFetch(
-    imapPath: string,
-    decideRange: (status: { uidValidity: bigint; uidNext: number }) => string | Promise<string>
-  ): Promise<SyncFetchResult> {
+  async syncFetch(imapPath: string, decideRange: (status: { uidValidity: bigint; uidNext: number }) => string | Promise<string>): Promise<SyncFetchResult> {
     return this.withMailbox(imapPath, async (selected, justSelected) => {
       if (!justSelected) await this.refresh()
       const status = { uidValidity: selected.uidValidity, uidNext: selected.uidNext }
@@ -433,12 +403,7 @@ export class ImapClientSession implements ImapSession {
       // An empty mailbox has nothing to fetch, and a range such as `10:*` on one is an error to
       // some servers.
       if (selected.exists > 0) {
-        const full = await this.client.command([
-          'UID',
-          'FETCH',
-          rangeOf(range),
-          '(UID FLAGS RFC822.SIZE ENVELOPE BODYSTRUCTURE)'
-        ])
+        const full = await this.client.command(['UID', 'FETCH', rangeOf(range), '(UID FLAGS RFC822.SIZE ENVELOPE BODYSTRUCTURE)'])
         for (const message of dataOf(full, 'FETCH')) {
           const fetched = fetchedMessage(parseFetch(message))
           if (fetched) messages.push(fetched)
@@ -495,12 +460,7 @@ export class ImapClientSession implements ImapSession {
     })
   }
 
-  private async store(
-    imapPath: string,
-    uids: number[],
-    how: '' | '+' | '-',
-    flags: string[]
-  ): Promise<void> {
+  private async store(imapPath: string, uids: number[], how: '' | '+' | '-', flags: string[]): Promise<void> {
     const command: Arg[] = ['UID', 'STORE', sequenceSet(uids), `${how}FLAGS.SILENT`, flagList(flags)]
     await this.withMailbox(imapPath, async () => {
       await this.client.command(command)
@@ -530,11 +490,7 @@ export class ImapClientSession implements ImapSession {
     }
   }
 
-  async moveMessages(
-    sourcePath: string,
-    targetPath: string,
-    uids: number[]
-  ): Promise<Map<number, number> | null> {
+  async moveMessages(sourcePath: string, targetPath: string, uids: number[]): Promise<Map<number, number> | null> {
     const set = sequenceSet(uids)
     const target = mailbox(targetPath)
     return this.withMailbox(sourcePath, async () => {
@@ -556,11 +512,7 @@ export class ImapClientSession implements ImapSession {
     })
   }
 
-  async appendMessage(
-    imapPath: string,
-    rfc822Source: Uint8Array | string,
-    flags: string[] = ['\\Seen']
-  ): Promise<number | null> {
+  async appendMessage(imapPath: string, rfc822Source: Uint8Array | string, flags: string[] = ['\\Seen']): Promise<number | null> {
     return this.alone(async () => {
       const parts: Arg[] = ['APPEND', mailbox(imapPath)]
       if (flags.length > 0) parts.push(flagList(flags))

@@ -23,10 +23,7 @@ function toMeta(row: AttachmentRow): AttachmentMeta {
 }
 
 export async function listAttachments(db: SqlDb, messageId: string): Promise<AttachmentMeta[]> {
-  const rows = await db.all<AttachmentRow>(
-    'SELECT * FROM attachments WHERE message_id = ?',
-    messageId
-  )
+  const rows = await db.all<AttachmentRow>('SELECT * FROM attachments WHERE message_id = ?', messageId)
   return rows.map(toMeta)
 }
 
@@ -65,17 +62,20 @@ export async function insertAttachment(db: SqlDb, input: NewAttachmentInput): Pr
  * By the row's own id, and the message is asked for as well so a caller cannot reach an
  * attachment of some other message by holding its id alone.
  */
-export async function getAttachmentLocalPath(
-  db: SqlDb,
-  messageId: string,
-  attachmentId: string
-): Promise<string | null> {
-  const row = await db.get<{ local_path: string | null }>(
-    'SELECT local_path FROM attachments WHERE id = ? AND message_id = ?',
-    attachmentId,
-    messageId
-  )
+export async function getAttachmentLocalPath(db: SqlDb, messageId: string, attachmentId: string): Promise<string | null> {
+  const row = await db.get<{ local_path: string | null }>('SELECT local_path FROM attachments WHERE id = ? AND message_id = ?', attachmentId, messageId)
   return row?.local_path ?? null
+}
+
+/** Whether a message has an attachment whose file is not in the cache (it never was, or the cache was emptied since). Such a message has to be read from the server again. */
+export async function hasUncachedAttachments(db: SqlDb, messageId: string): Promise<boolean> {
+  const row = await db.get<{ found: number }>('SELECT 1 AS found FROM attachments WHERE message_id = ? AND local_path IS NULL LIMIT 1', messageId)
+  return row !== undefined
+}
+
+/** Forgets the attachments of one message, so that they can be written down again from a new read of it. */
+export async function deleteAttachmentsOf(db: SqlDb, messageId: string): Promise<void> {
+  await db.run('DELETE FROM attachments WHERE message_id = ?', messageId)
 }
 
 /** Forgets every cached file path, for when the cache itself has been emptied. */
@@ -83,10 +83,6 @@ export async function clearAttachmentLocalPaths(db: SqlDb): Promise<void> {
   await db.run('UPDATE attachments SET local_path = NULL')
 }
 
-export async function setAttachmentLocalPath(
-  db: SqlDb,
-  attachmentId: string,
-  localPath: string
-): Promise<void> {
+export async function setAttachmentLocalPath(db: SqlDb, attachmentId: string, localPath: string): Promise<void> {
   await db.run('UPDATE attachments SET local_path = ? WHERE id = ?', localPath, attachmentId)
 }

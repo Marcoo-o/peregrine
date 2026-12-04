@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type MutableRefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock, Lock, Paperclip, PenLine, Send, Trash2, X } from 'lucide-react'
 import type { AccountSummary, ComposeAttachmentInput, ComposeInput, ComposeSeed, Contact, Identity, EmailAddress } from '@waxy/core/types'
@@ -19,6 +19,8 @@ interface ComposeEditorProps {
   /** Receives the pending id when the send is waiting out its undo window. */
   onSent: (pendingId?: string) => void
   onCancel: () => void
+  /** Filled with the way to close the editor properly (what was typed is kept as a draft first), for a window that has a close button of its own. */
+  closeRef?: MutableRefObject<(() => Promise<void>) | null>
   onAccountChange?: (accountId: string) => void
   /** The subject as it is typed, for the head of a window that shows it. */
   onSubjectChange?: (subject: string) => void
@@ -50,7 +52,7 @@ function replaceSignature(body: string, next: string): string {
   return `${withoutOld}${signatureHtml(next)}`
 }
 
-function ComposeEditor({ accountId, accounts, initialValues, onSent, onCancel, onAccountChange, onSubjectChange }: ComposeEditorProps): JSX.Element {
+function ComposeEditor({ accountId, accounts, initialValues, onSent, onCancel, closeRef, onAccountChange, onSubjectChange }: ComposeEditorProps): JSX.Element {
   const { t } = useTranslation()
   const account = accounts.find((a) => a.id === accountId)
   const settings = useSettingsStore((s) => s.settings)
@@ -132,20 +134,38 @@ function ComposeEditor({ accountId, accounts, initialValues, onSent, onCancel, o
     }
   }
 
-  async function saveDraft(): Promise<void> {
-    if (sentRef.current) return
+  /** Whether the draft is saved. */
+  async function saveDraft(): Promise<boolean> {
+    if (sentRef.current) return true
     setSaving(true)
     try {
       const result = await window.waxy.compose.saveDraft(buildPayload())
       setDraftUid(result.draftUid)
       setSavedAt(result.savedAt)
       dirtyRef.current = false
+      return true
     } catch (err) {
       toastError(err, t('compose.draftSaveFailed'))
+      return false
     } finally {
       setSaving(false)
     }
   }
+
+  /**
+   * Closing keeps what was typed: the autosave only runs after four quiet seconds, so what was written in the last of them (or since the last save, with a lost connection)
+   * would be gone with a click. Saved first; where that does not work the writer is asked, and closing is not done behind their back.
+   */
+  async function handleClose(): Promise<void> {
+    if (sending) return
+    if (dirtyRef.current && !sentRef.current) {
+      const saved = await saveDraft()
+      if (!saved && !window.confirm(t('compose.closeUnsaved'))) return
+    }
+    sentRef.current = true
+    onCancel()
+  }
+  if (closeRef) closeRef.current = handleClose
 
   // Debounced autosave: every edit restarts the timer, so a save only lands once typing pauses.
   useEffect(() => {
@@ -345,7 +365,7 @@ function ComposeEditor({ accountId, accounts, initialValues, onSent, onCancel, o
         <button onClick={() => void saveDraft()} disabled={sending || saving}>
           {t('compose.saveDraft')}
         </button>
-        <button onClick={onCancel} disabled={sending}>
+        <button onClick={() => void handleClose()} disabled={sending}>
           <X size={15} strokeWidth={1.75} />
           {t('compose.close')}
         </button>

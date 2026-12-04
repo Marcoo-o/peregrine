@@ -10,7 +10,6 @@ import type {
   AppVersionInfo,
   AttachmentMeta,
   ComposeInput,
-  ComposeSeed,
   ConnectionTestInput,
   ConnectionTestResult,
   Contact,

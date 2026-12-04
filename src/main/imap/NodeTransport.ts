@@ -1,6 +1,7 @@
 import net from 'node:net'
 import tls from 'node:tls'
 import type { Transport, TransportConnectOptions } from '@waxy/imap/transport'
+import { tlsSettings } from '../tlsPolicy'
 
 /** How long a connection may take to be established, handshake included. */
 const CONNECT_TIMEOUT_MS = 30_000
@@ -29,7 +30,7 @@ export class NodeTransport implements Transport {
 
   async connect(options: TransportConnectOptions): Promise<void> {
     const socket = options.tls
-      ? tls.connect({ host: options.host, port: options.port, ...serverName(options.host) })
+      ? tls.connect({ host: options.host, port: options.port, ...tlsSettings(options.host) })
       : net.connect({ host: options.host, port: options.port })
     await this.establish(socket, options.tls ? 'secureConnect' : 'connect')
     this.attach(socket)
@@ -44,7 +45,7 @@ export class NodeTransport implements Transport {
     plain.removeAllListeners('close')
     plain.removeAllListeners('error')
     plain.pause()
-    const secure = tls.connect({ socket: plain, ...serverName(host) })
+    const secure = tls.connect({ socket: plain, ...tlsSettings(host) })
     await this.establish(secure, 'secureConnect')
     this.attach(secure)
   }
@@ -100,9 +101,4 @@ export class NodeTransport implements Transport {
     })
     socket.resume()
   }
-}
-
-/** The name to check the certificate against. Not set for an address, which Node refuses. */
-function serverName(host: string): { servername?: string } {
-  return net.isIP(host) ? {} : { servername: host }
 }

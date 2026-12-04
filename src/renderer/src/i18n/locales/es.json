@@ -272,7 +272,8 @@
     "minimize": "Minimizar",
     "restore": "Abrir de nuevo",
     "larger": "Más grande",
-    "smaller": "Más pequeño"
+    "smaller": "Más pequeño",
+    "closeUnsaved": "No se pudo guardar el borrador. ¿Cerrar de todos modos? Lo escrito se perderá."
   },
   "settings": {
     "title": "Configuración",

@@ -6,6 +6,7 @@ import { IpcChannels } from '@shared/ipcContracts'
 import type { ComposeInput } from '@waxy/core/types'
 import { getAccount } from '../db/repositories/accountsRepo'
 import { getAppSettings } from '../db/repositories/appSettingsRepo'
+import { addGraceSend, listGraceSends, removeGraceSend } from '../db/repositories/sendGraceRepo'
 import { getDefaultIdentity, getIdentity } from '../db/repositories/identitiesRepo'
 import { getFolderBySpecialUse } from '../db/repositories/foldersRepo'
 import { upsertContactFromMail } from '../db/repositories/contactsRepo'
@@ -141,18 +142,24 @@ async function buildEncryptedDraft(db: SqlDb, accountId: string, outgoing: Outgo
  * Module scope rather than per-window: the compose window closes the moment the user hits
  * send, and the message has to survive that.
  */
-const pendingSends = new Map<string, { timer: NodeJS.Timeout; input: ComposeInput }>()
+const pendingSends = new Map<string, { timer: NodeJS.Timeout; input: ComposeInput; graceId: number }>()
 
 /** Sends everything still waiting. Called on quit, so nothing is lost by closing the app. */
-export async function flushPendingSends(send: (input: ComposeInput) => Promise<unknown>): Promise<void> {
+export async function flushPendingSends(
+  send: (input: ComposeInput) => Promise<unknown>,
+  release: (graceId: number) => Promise<void> = async () => undefined
+): Promise<void> {
   const waiting = [...pendingSends.values()]
   pendingSends.clear()
-  for (const { timer, input } of waiting) {
+  for (const { timer, input, graceId } of waiting) {
     clearTimeout(timer)
     try {
       await send({ ...input, sendNow: true })
     } catch (err) {
       console.error('flushing a pending send failed:', err instanceof Error ? err.message : err)
+    } finally {
+      // Whether it went out or was kept for later (the sender is `sendOrQueue`, which does not throw for the second): it is not waiting any more.
+      await release(graceId).catch(() => undefined)
     }
   }
 }
@@ -161,6 +168,19 @@ export function registerComposeIpc(ipcMain: IpcMain, db: SqlDb, accountManager: 
   // The queue replays messages that were written without a connection; sending lives here,
   // so it is handed over rather than imported the other way round.
   accountManager.setSendHandler((input) => performSend(input))
+
+  // What was waiting out its undo time when the application ended without sending it (a crash, a process that was killed) is put in the queue of what is sent when
+  // there is a connection, and not forgotten. Removed from here only once it is there.
+  void (async () => {
+    for (const { id, input } of await listGraceSends(db)) {
+      try {
+        if (input) await accountManager.enqueueOffline(input.accountId, 'send', { input: { ...input, sendNow: true } })
+        await removeGraceSend(db, id)
+      } catch (err) {
+        console.error('recovering a message that was waiting to be sent failed:', err instanceof Error ? err.message : err)
+      }
+    }
+  })()
 
   /**
    * Sends, and keeps the message when that does not work.
@@ -258,13 +278,15 @@ export function registerComposeIpc(ipcMain: IpcMain, db: SqlDb, accountManager: 
     const delaySeconds = (await getAppSettings(db)).undoSendSeconds
     if (delaySeconds > 0 && !input.sendNow) {
       const pendingId = randomUUID()
+      // Written down before the countdown begins: a message that is only in memory is gone if the application ends in these seconds.
+      const graceId = await addGraceSend(db, input)
       const timer = setTimeout(() => {
         pendingSends.delete(pendingId)
         // Kept rather than reported as lost: the window is long gone by now, and a message
         // that only exists in an error toast is a message nobody gets back.
-        void sendOrQueue({ ...input, sendNow: true })
+        void sendOrQueue({ ...input, sendNow: true }).finally(() => removeGraceSend(db, graceId).catch(() => undefined))
       }, delaySeconds * 1000)
-      pendingSends.set(pendingId, { timer, input })
+      pendingSends.set(pendingId, { timer, input, graceId })
       // The compose window closes right away, so the countdown has to be offered by the
       // mailbox instead. It is the window that outlives the send.
       for (const win of BrowserWindow.getAllWindows()) {
@@ -279,11 +301,12 @@ export function registerComposeIpc(ipcMain: IpcMain, db: SqlDb, accountManager: 
     return sendOrQueue(input)
   })
 
-  ipcMain.handle(IpcChannels.composeCancelSend, (_event, { pendingId }: { pendingId: string }): { cancelled: boolean } => {
+  ipcMain.handle(IpcChannels.composeCancelSend, async (_event, { pendingId }: { pendingId: string }): Promise<{ cancelled: boolean }> => {
     const pending = pendingSends.get(pendingId)
     if (!pending) return { cancelled: false }
     clearTimeout(pending.timer)
     pendingSends.delete(pendingId)
+    await removeGraceSend(db, pending.graceId)
     return { cancelled: true }
   })
 
@@ -296,7 +319,9 @@ export function registerComposeIpc(ipcMain: IpcMain, db: SqlDb, accountManager: 
   app.on('before-quit', (event) => {
     if (pendingSends.size === 0) return
     event.preventDefault()
-    void flushPendingSends(performSend).finally(() => app.quit())
+    // Through `sendOrQueue`, not `performSend`: with no connection at this moment (a laptop that is closed, a server that does not answer) the message is put in the queue
+    // and goes out at the next start, where `performSend` would have thrown and the message been lost.
+    void flushPendingSends(sendOrQueue, (graceId) => removeGraceSend(db, graceId)).finally(() => app.quit())
   })
 
   /** Sends immediately; everything that was already here. */
@@ -330,25 +355,32 @@ export function registerComposeIpc(ipcMain: IpcMain, db: SqlDb, accountManager: 
           )
         : await smtp.sendMail(outgoing)
 
-    if (imap) {
-      const sentFolder = await getFolderBySpecialUse(db, input.accountId, 'sent')
-      if (sentFolder) {
-        await imap.appendMessage(sentFolder.imapPath, rawSource)
-      }
+    // From here the message is out. Nothing that goes wrong now may make it look as if it was not: a send that throws is put in the queue and goes out again, and the
+    // recipient gets the same message twice. That happens where the connection to the mailbox is gone (it is closed while the application quits) or the server refuses
+    // the copy for the folder of sent mail: the copy and the tidying up are then reported and left.
+    try {
+      if (imap) {
+        const sentFolder = await getFolderBySpecialUse(db, input.accountId, 'sent')
+        if (sentFolder) {
+          await imap.appendMessage(sentFolder.imapPath, rawSource)
+        }
 
-      // The draft this mail was written in has served its purpose once the mail is out.
-      const draftsFolder = await getFolderBySpecialUse(db, input.accountId, 'drafts')
-      if (input.draftUid != null && draftsFolder) {
-        try {
+        // The draft this mail was written in has served its purpose once the mail is out.
+        const draftsFolder = await getFolderBySpecialUse(db, input.accountId, 'drafts')
+        if (input.draftUid != null && draftsFolder) {
           await imap.deleteMessages(draftsFolder.imapPath, [input.draftUid])
-        } catch (err) {
-          console.error('removing sent draft failed:', err instanceof Error ? err.message : err)
         }
       }
+    } catch (err) {
+      console.error('the message is sent, but filing it failed:', err instanceof Error ? err.message : err)
     }
 
-    for (const recipient of [...input.to, ...input.cc]) {
-      if (recipient.address) await upsertContactFromMail(db, recipient.name, recipient.address)
+    try {
+      for (const recipient of [...input.to, ...input.cc]) {
+        if (recipient.address) await upsertContactFromMail(db, recipient.name, recipient.address)
+      }
+    } catch (err) {
+      console.error('the message is sent, but remembering its recipients failed:', err instanceof Error ? err.message : err)
     }
 
     return { messageId }

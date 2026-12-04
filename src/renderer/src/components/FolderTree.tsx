@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, ChevronRight, Clock, FileEdit, Folder, Inbox, Layers, Search, Send, ShieldAlert, Star, Trash2, type LucideIcon } from 'lucide-react'
+import { Archive, ChevronRight, Clock, FileEdit, Folder, Inbox, Layers, Search, Send, ShieldAlert, Trash2, type LucideIcon } from 'lucide-react'
 import type { AccountSummary, ConnectionState, FolderNode, SpecialUse } from '@waxy/core/types'
 import type { SavedSearch } from '@waxy/core/savedSearches'
 import ConnectionIndicator from '@renderer/components/ConnectionIndicator'

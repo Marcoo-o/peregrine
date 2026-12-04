@@ -268,3 +268,28 @@
   flex: none;
   border-radius: 4px;
 }
+
+/* A narrow window: nothing in the title bar breaks into lines or runs over its neighbour. */
+.global-search {
+  min-width: 0;
+}
+
+.cmdbar span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdbar kbd {
+  flex: none;
+}
+
+.keys-button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.brand {
+  flex: none;
+}

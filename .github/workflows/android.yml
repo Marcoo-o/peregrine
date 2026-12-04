@@ -38,9 +38,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           # React Native 0.88 asks for 22.13 or newer, and 22 resolves to the newest of that line.
           node-version: 22
@@ -56,12 +56,12 @@ jobs:
 
       # The Gradle wrapper of the project asks for Gradle 9, which needs JDK 17 or newer. 21 is the
       # one the build was tried with.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       # The certificate check of the native transport, against a test server on the JVM. It is the
       # reason the phone has a transport of its own, so it runs on every change.
@@ -82,7 +82,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 scripts/check-trackers.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'pull_request'
         with:
           name: waxy-android-release-unsigned
@@ -99,7 +99,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # The version code of the APK is the number of commits, which is only that with the whole history.
           fetch-depth: 0

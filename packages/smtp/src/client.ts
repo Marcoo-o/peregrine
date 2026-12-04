@@ -224,6 +224,11 @@ export class SmtpClient {
   }
 
   private async authenticate(): Promise<void> {
+    // Whatever happened above: a login is never sent over a line that was meant to be encrypted and is not. Only an account that was set up without encryption, on purpose,
+    // gets this far in the clear.
+    if (this.options.secure !== 'none' && !this.encrypted) {
+      throw this.fail(new SmtpError('tls', 'The connection is not encrypted, so the login was not sent'))
+    }
     const { username, password } = this.options
     if (username === undefined && password === undefined) return
     if (username === undefined || password === undefined) {

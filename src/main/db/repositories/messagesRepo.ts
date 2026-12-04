@@ -1,20 +1,8 @@
 import type { SqlDb } from '../sqlDb'
 import { randomUUID } from 'node:crypto'
-import type {
-  EmailAddress,
-  MessageDetail,
-  MessageListFilter,
-  MessageListPage,
-  MessageSort,
-  MessageSummary,
-  SnoozeMode
-} from '@waxy/core/types'
+import type { EmailAddress, MessageDetail, MessageListFilter, MessageListPage, MessageSort, MessageSummary, SnoozeMode } from '@waxy/core/types'
 import { assessSpam, type SpamAssessment } from '@waxy/core/spamScore'
-import {
-  hasStructuredFilters,
-  parseSearchQuery,
-  type ParsedSearchQuery
-} from '@waxy/core/searchQuery'
+import { hasStructuredFilters, parseSearchQuery, type ParsedSearchQuery } from '@waxy/core/searchQuery'
 import { parseAuthenticationResults, type AuthResults } from '@waxy/core/authResults'
 import { parseFlags, tagKeywordsOf } from '@waxy/core/tags'
 import { recipientsText } from '../migrations/008_fts_recipients'
@@ -69,15 +57,10 @@ export function parseReplyTo(headersJson: string | null): EmailAddress[] {
   if (!headersJson) return []
   try {
     const headers = JSON.parse(headersJson) as Record<string, unknown>
-    const replyTo = (headers['reply-to'] ?? headers['replyTo']) as
-      | ParsedAddressList
-      | string
-      | undefined
+    const replyTo = (headers['reply-to'] ?? headers['replyTo']) as ParsedAddressList | string | undefined
     if (!replyTo) return []
     if (typeof replyTo === 'string') return [{ name: '', address: replyTo.trim() }]
-    return (replyTo.value ?? [])
-      .filter((entry) => entry.address)
-      .map((entry) => ({ name: entry.name ?? '', address: entry.address as string }))
+    return (replyTo.value ?? []).filter((entry) => entry.address).map((entry) => ({ name: entry.name ?? '', address: entry.address as string }))
   } catch {
     return []
   }
@@ -182,6 +165,14 @@ const SORT_EXPRESSIONS: Record<MessageSort['field'], string> = {
   size: 'COALESCE(size_bytes, 0)'
 }
 
+/**
+ * What a user typed, as the text of a `LIKE` pattern: `%` and `_` are wildcards there, and a tag called `Q3_Budget` or a search for `100%` would match what it does not
+ * mean. Written with `ESCAPE '\\'` in the statement.
+ */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&')
+}
+
 const DEFAULT_SORT: MessageSort = { field: 'date', direction: 'desc' }
 
 function sortExpression(sort: MessageSort): string {
@@ -209,13 +200,13 @@ export function buildFilterSql(filter: MessageListFilter | undefined): string {
   if (filter?.attachmentsOnly) clauses.push('has_attachments = 1')
   // Flags are stored as a JSON array, so a tag is matched as a fully quoted element. The
   // quotes are what make it exact: without them "Projekt" would also match "ProjektX".
-  if (filter?.tagKeyword) clauses.push(`flags LIKE '%"' || ? || '"%'`)
+  if (filter?.tagKeyword) clauses.push(`flags LIKE '%"' || ? || '"%' ESCAPE '\\'`)
   return clauses.length > 0 ? ` AND ${clauses.join(' AND ')}` : ''
 }
 
 /** The values `buildFilterSql` leaves as placeholders, in the same order. */
 export function filterParams(filter: MessageListFilter | undefined): string[] {
-  return filter?.tagKeyword ? [filter.tagKeyword] : []
+  return filter?.tagKeyword ? [escapeLike(filter.tagKeyword)] : []
 }
 
 function folderPlaceholders(folderIds: string[]): string {
@@ -272,10 +263,7 @@ export function decodeCursor(raw: string | undefined, sort: MessageSort): PageCu
  * element by element, which is precisely the rule the ORDER BY uses. Written out by hand it
  * is three clauses and an easy place to lose or repeat a row at a page boundary.
  */
-export function buildKeysetSql(
-  sort: MessageSort,
-  cursor: PageCursor | null
-): { sql: string; params: (string | number)[] } {
+export function buildKeysetSql(sort: MessageSort, cursor: PageCursor | null): { sql: string; params: (string | number)[] } {
   if (!cursor) return { sql: '', params: [] }
   const comparison = sort.direction === 'asc' ? '>' : '<'
   return {
@@ -294,9 +282,7 @@ export function buildKeysetSql(
 export function buildSnoozeSql(mode: SnoozeMode): { sql: string; params: number[] } {
   if (mode === 'all') return { sql: '', params: [] }
   const now = Date.now()
-  return mode === 'only'
-    ? { sql: ' AND m.snoozed_until > ?', params: [now] }
-    : { sql: ' AND (m.snoozed_until IS NULL OR m.snoozed_until <= ?)', params: [now] }
+  return mode === 'only' ? { sql: ' AND m.snoozed_until > ?', params: [now] } : { sql: ' AND (m.snoozed_until IS NULL OR m.snoozed_until <= ?)', params: [now] }
 }
 
 /**
@@ -327,11 +313,7 @@ export const MERGE_AT_PAGES_PER_FOLDER = 10
  * Shipping it unconditionally would have made the everyday case worse in the name of a
  * speed-up.
  */
-export function shouldMergePerFolder(
-  folderCount: number,
-  totalCount: number,
-  pageSize: number
-): boolean {
+export function shouldMergePerFolder(folderCount: number, totalCount: number, pageSize: number): boolean {
   if (folderCount < 2) return false
   return totalCount > folderCount * pageSize * MERGE_AT_PAGES_PER_FOLDER
 }
@@ -354,13 +336,7 @@ export function shouldMergePerFolder(
  * folder would hand up its own first fifty rows again on every page, the merge would drop them
  * all, and page two would come back empty while rows were left behind.
  */
-export function buildPageSql(
-  folderIds: string[],
-  sort: MessageSort,
-  clauses: string,
-  keysetSql: string,
-  merge: boolean
-): string {
+export function buildPageSql(folderIds: string[], sort: MessageSort, clauses: string, keysetSql: string, merge: boolean): string {
   const projection = `m.*, ${sortExpression(sort)} AS sort_key, m.rowid AS row_id`
   const orderBy = buildOrderBy(sort)
 
@@ -408,24 +384,10 @@ export async function listMessagesPage(
 
   const clauses = `${search.sql}${buildFilterSql(filter)}${put.sql}`
   /** The placeholders of one folder's part, in the order the SQL reads them. */
-  const perFolder = (folderId: string): unknown[] => [
-    folderId,
-    ...search.params,
-    ...filterParams(filter),
-    ...put.params,
-    ...keyset.params,
-    pageSize + 1
-  ]
+  const perFolder = (folderId: string): unknown[] => [folderId, ...search.params, ...filterParams(filter), ...put.params, ...keyset.params, pageSize + 1]
   const params = merge
     ? [...folderIds.flatMap(perFolder), pageSize + 1]
-    : [
-        ...folderIds,
-        ...search.params,
-        ...filterParams(filter),
-        ...put.params,
-        ...keyset.params,
-        pageSize + 1
-      ]
+    : [...folderIds, ...search.params, ...filterParams(filter), ...put.params, ...keyset.params, pageSize + 1]
 
   // The sort key and the rowid come back alongside the row, so the next cursor can be built
   // without recomputing the expression here. The database already knows what it sorted by.
@@ -454,13 +416,7 @@ export async function listMessagesPage(
   }
 }
 
-export async function countMessages(
-  db: SqlDb,
-  folderIds: string[],
-  filter?: MessageListFilter,
-  query?: string,
-  snooze: SnoozeMode = 'hide'
-): Promise<number> {
+export async function countMessages(db: SqlDb, folderIds: string[], filter?: MessageListFilter, query?: string, snooze: SnoozeMode = 'hide'): Promise<number> {
   if (folderIds.length === 0) return 0
   const search = buildSearchClause(query)
   if (search.matchesNothing) return 0
@@ -476,24 +432,13 @@ export async function countMessages(
   return row!.count
 }
 
-export async function getMessageSummaryById(
-  db: SqlDb,
-  id: string
-): Promise<MessageSummary | undefined> {
+export async function getMessageSummaryById(db: SqlDb, id: string): Promise<MessageSummary | undefined> {
   const row = await db.get<MessageRow>('SELECT * FROM messages WHERE id = ?', id)
   return row ? toSummary(row) : undefined
 }
 
-export async function getMessageByUid(
-  db: SqlDb,
-  folderId: string,
-  uid: number
-): Promise<MessageDetail | undefined> {
-  const row = await db.get<MessageRow>(
-    'SELECT * FROM messages WHERE folder_id = ? AND uid = ?',
-    folderId,
-    uid
-  )
+export async function getMessageByUid(db: SqlDb, folderId: string, uid: number): Promise<MessageDetail | undefined> {
+  const row = await db.get<MessageRow>('SELECT * FROM messages WHERE folder_id = ? AND uid = ?', folderId, uid)
   return row ? toDetail(db, row) : undefined
 }
 
@@ -525,19 +470,12 @@ export interface UpsertEnvelopeResult {
   isNew: boolean
 }
 
-export async function upsertEnvelope(
-  db: SqlDb,
-  input: UpsertEnvelopeInput
-): Promise<UpsertEnvelopeResult> {
+export async function upsertEnvelope(db: SqlDb, input: UpsertEnvelopeInput): Promise<UpsertEnvelopeResult> {
   // Whether the message is new is decided by looking first, so looking and writing are one step.
   // Two syncs of one folder overlapping would otherwise both report the same message as new,
   // and it would be announced twice.
   return db.transaction(async (tx) => {
-    const existing = await tx.get<{ id: string }>(
-      'SELECT id FROM messages WHERE folder_id = ? AND uid = ?',
-      input.folderId,
-      input.uid
-    )
+    const existing = await tx.get<{ id: string }>('SELECT id FROM messages WHERE folder_id = ? AND uid = ?', input.folderId, input.uid)
 
     const id = existing?.id ?? randomUUID()
 
@@ -587,45 +525,18 @@ export async function upsertEnvelope(
 }
 
 /** Runs one statement for each item, as a single unit: either every row changes or none does. */
-async function runForEach<T>(
-  db: SqlDb,
-  sql: string,
-  items: T[],
-  paramsOf: (item: T) => unknown[]
-): Promise<void> {
+async function runForEach<T>(db: SqlDb, sql: string, items: T[], paramsOf: (item: T) => unknown[]): Promise<void> {
   await db.transaction(async (tx) => {
     for (const item of items) await tx.run(sql, ...paramsOf(item))
   })
 }
 
-export async function setMessagesFlagged(
-  db: SqlDb,
-  folderId: string,
-  uids: number[],
-  flagged: boolean
-): Promise<void> {
-  await runForEach(
-    db,
-    'UPDATE messages SET is_flagged = ? WHERE folder_id = ? AND uid = ?',
-    uids,
-    (uid) => [flagged ? 1 : 0, folderId, uid]
-  )
+export async function setMessagesFlagged(db: SqlDb, folderId: string, uids: number[], flagged: boolean): Promise<void> {
+  await runForEach(db, 'UPDATE messages SET is_flagged = ? WHERE folder_id = ? AND uid = ?', uids, (uid) => [flagged ? 1 : 0, folderId, uid])
 }
 
-export async function updateMessageBody(
-  db: SqlDb,
-  messageId: string,
-  textBody: string | null,
-  htmlBody: string | null,
-  headersJson: string
-): Promise<void> {
-  await db.run(
-    'UPDATE messages SET body_text = ?, body_html = ?, headers_json = ?, synced_fully = 1 WHERE id = ?',
-    textBody,
-    htmlBody,
-    headersJson,
-    messageId
-  )
+export async function updateMessageBody(db: SqlDb, messageId: string, textBody: string | null, htmlBody: string | null, headersJson: string): Promise<void> {
+  await db.run('UPDATE messages SET body_text = ?, body_html = ?, headers_json = ?, synced_fully = 1 WHERE id = ?', textBody, htmlBody, headersJson, messageId)
 }
 
 /**
@@ -639,18 +550,8 @@ export async function updateMessageBody(
  * anything, it only left the Reply-To warning and the SPF/DKIM/DMARC line switched off on
  * exactly the messages that look most trustworthy.
  */
-export async function storePgpSource(
-  db: SqlDb,
-  messageId: string,
-  rawSource: string,
-  headersJson: string
-): Promise<void> {
-  await db.run(
-    'UPDATE messages SET raw_source = ?, headers_json = ?, synced_fully = 1 WHERE id = ?',
-    rawSource,
-    headersJson,
-    messageId
-  )
+export async function storePgpSource(db: SqlDb, messageId: string, rawSource: string, headersJson: string): Promise<void> {
+  await db.run('UPDATE messages SET raw_source = ?, headers_json = ?, synced_fully = 1 WHERE id = ?', rawSource, headersJson, messageId)
 }
 
 /**
@@ -663,30 +564,17 @@ export async function storePgpSource(
  * migration would parse every stored message at one startup, most of them never to be looked
  * at again.
  */
-export async function pgpSourceMissingHeaders(
-  db: SqlDb,
-  messageId: string
-): Promise<string | null> {
-  const row = await db.get<{ s: string }>(
-    'SELECT raw_source as s FROM messages WHERE id = ? AND headers_json IS NULL AND raw_source IS NOT NULL',
-    messageId
-  )
+export async function pgpSourceMissingHeaders(db: SqlDb, messageId: string): Promise<string | null> {
+  const row = await db.get<{ s: string }>('SELECT raw_source as s FROM messages WHERE id = ? AND headers_json IS NULL AND raw_source IS NOT NULL', messageId)
   return row?.s ?? null
 }
 
-export async function setMessageHeaders(
-  db: SqlDb,
-  messageId: string,
-  headersJson: string
-): Promise<void> {
+export async function setMessageHeaders(db: SqlDb, messageId: string, headersJson: string): Promise<void> {
   await db.run('UPDATE messages SET headers_json = ? WHERE id = ?', headersJson, messageId)
 }
 
 export async function getMessageRawSource(db: SqlDb, messageId: string): Promise<string | null> {
-  const row = await db.get<{ s: string | null }>(
-    'SELECT raw_source as s FROM messages WHERE id = ?',
-    messageId
-  )
+  const row = await db.get<{ s: string | null }>('SELECT raw_source as s FROM messages WHERE id = ?', messageId)
   return row?.s ?? null
 }
 
@@ -695,10 +583,7 @@ export async function getMessageRawSource(db: SqlDb, messageId: string): Promise
  * pulled in for the search index does not count. That one still needs the full fetch.
  */
 export async function isMessageFullySynced(db: SqlDb, messageId: string): Promise<boolean> {
-  const row = await db.get<{ s: number }>(
-    'SELECT synced_fully as s FROM messages WHERE id = ?',
-    messageId
-  )
+  const row = await db.get<{ s: number }>('SELECT synced_fully as s FROM messages WHERE id = ?', messageId)
   return row?.s === 1
 }
 
@@ -717,11 +602,7 @@ export interface BodyIndexCandidate {
  * opening such a message still runs the full fetch. Newest first because that is what a
  * search is most likely to be looking for while the backlog is still being worked through.
  */
-export async function listMessagesNeedingBody(
-  db: SqlDb,
-  accountId: string,
-  limit: number
-): Promise<BodyIndexCandidate[]> {
+export async function listMessagesNeedingBody(db: SqlDb, accountId: string, limit: number): Promise<BodyIndexCandidate[]> {
   return db.all<BodyIndexCandidate>(
     `SELECT m.id as id, m.uid as uid, m.folder_id as folderId, f.imap_path as imapPath,
             COALESCE(m.size_bytes, 0) as sizeBytes
@@ -741,12 +622,7 @@ export async function listMessagesNeedingBody(
  * Deliberately leaves `synced_fully` at 0 and does not touch `body_html`: the attachments
  * have not been extracted yet, so opening the message must still take the full path.
  */
-export async function indexMessageBody(
-  db: SqlDb,
-  messageId: string,
-  bodyText: string,
-  previewText: string
-): Promise<void> {
+export async function indexMessageBody(db: SqlDb, messageId: string, bodyText: string, previewText: string): Promise<void> {
   await db.run(
     `UPDATE messages SET body_text = ?, preview_text = COALESCE(NULLIF(preview_text, ''), ?)
      WHERE id = ?`,
@@ -761,32 +637,13 @@ export async function markBodyIndexFailed(db: SqlDb, messageId: string): Promise
   await db.run(`UPDATE messages SET body_text = '' WHERE id = ?`, messageId)
 }
 
-export async function setMessagesRead(
-  db: SqlDb,
-  folderId: string,
-  uids: number[],
-  read: boolean
-): Promise<void> {
-  await runForEach(
-    db,
-    'UPDATE messages SET is_read = ? WHERE folder_id = ? AND uid = ?',
-    uids,
-    (uid) => [read ? 1 : 0, folderId, uid]
-  )
+export async function setMessagesRead(db: SqlDb, folderId: string, uids: number[], read: boolean): Promise<void> {
+  await runForEach(db, 'UPDATE messages SET is_read = ? WHERE folder_id = ? AND uid = ?', uids, (uid) => [read ? 1 : 0, folderId, uid])
 }
 
 /** `until` in epoch milliseconds, or null to bring the messages back now. */
-export async function setMessagesSnoozed(
-  db: SqlDb,
-  refs: Array<{ folderId: string; uid: number }>,
-  until: number | null
-): Promise<void> {
-  await runForEach(
-    db,
-    'UPDATE messages SET snoozed_until = ? WHERE folder_id = ? AND uid = ?',
-    refs,
-    (ref) => [until, ref.folderId, ref.uid]
-  )
+export async function setMessagesSnoozed(db: SqlDb, refs: Array<{ folderId: string; uid: number }>, until: number | null): Promise<void> {
+  await runForEach(db, 'UPDATE messages SET snoozed_until = ? WHERE folder_id = ? AND uid = ?', refs, (ref) => [until, ref.folderId, ref.uid])
 }
 
 /**
@@ -795,18 +652,13 @@ export async function setMessagesSnoozed(
  * One number for the whole mailbox: the scheduler needs a single timer, not one per message.
  */
 export async function nextSnoozeDue(db: SqlDb): Promise<number | null> {
-  const row = await db.get<{ due: number | null }>(
-    'SELECT MIN(snoozed_until) AS due FROM messages WHERE snoozed_until IS NOT NULL'
-  )
+  const row = await db.get<{ due: number | null }>('SELECT MIN(snoozed_until) AS due FROM messages WHERE snoozed_until IS NOT NULL')
   return row?.due ?? null
 }
 
 /** Messages whose moment has come, for the reminder that announces them. */
 export async function listDueSnoozed(db: SqlDb, until: number): Promise<MessageSummary[]> {
-  const rows = await db.all<MessageRow>(
-    'SELECT * FROM messages WHERE snoozed_until <= ? ORDER BY snoozed_until',
-    until
-  )
+  const rows = await db.all<MessageRow>('SELECT * FROM messages WHERE snoozed_until <= ? ORDER BY snoozed_until', until)
   return rows.map(toSummary)
 }
 
@@ -818,10 +670,7 @@ export async function listDueSnoozed(db: SqlDb, until: number): Promise<MessageS
  * need it, they already treat a time in the past as no snooze at all.
  */
 export async function clearExpiredSnoozes(db: SqlDb, until: number): Promise<void> {
-  await db.run(
-    'UPDATE messages SET snoozed_until = NULL WHERE snoozed_until IS NOT NULL AND snoozed_until <= ?',
-    until
-  )
+  await db.run('UPDATE messages SET snoozed_until = NULL WHERE snoozed_until IS NOT NULL AND snoozed_until <= ?', until)
 }
 
 export async function markFolderRead(db: SqlDb, folderId: string): Promise<void> {
@@ -829,10 +678,7 @@ export async function markFolderRead(db: SqlDb, folderId: string): Promise<void>
 }
 
 export async function deleteMessages(db: SqlDb, folderId: string, uids: number[]): Promise<void> {
-  await runForEach(db, 'DELETE FROM messages WHERE folder_id = ? AND uid = ?', uids, (uid) => [
-    folderId,
-    uid
-  ])
+  await runForEach(db, 'DELETE FROM messages WHERE folder_id = ? AND uid = ?', uids, (uid) => [folderId, uid])
 }
 
 /**
@@ -842,31 +688,13 @@ export async function deleteMessages(db: SqlDb, folderId: string, uids: number[]
  * up on, and when a later action makes it moot. A note that outlives its queued action would
  * promise a move that is never coming.
  */
-export async function setPendingMove(
-  db: SqlDb,
-  folderId: string,
-  uids: number[],
-  targetFolderId: string | null
-): Promise<void> {
-  await runForEach(
-    db,
-    'UPDATE messages SET pending_move_to = ? WHERE folder_id = ? AND uid = ?',
-    uids,
-    (uid) => [targetFolderId, folderId, uid]
-  )
+export async function setPendingMove(db: SqlDb, folderId: string, uids: number[], targetFolderId: string | null): Promise<void> {
+  await runForEach(db, 'UPDATE messages SET pending_move_to = ? WHERE folder_id = ? AND uid = ?', uids, (uid) => [targetFolderId, folderId, uid])
 }
 
 /** The stored flag list of one message as JSON, or null when it has none or is not stored. */
-export async function getMessageFlagsJson(
-  db: SqlDb,
-  folderId: string,
-  uid: number
-): Promise<string | null> {
-  const row = await db.get<{ flags: string | null }>(
-    'SELECT flags FROM messages WHERE folder_id = ? AND uid = ?',
-    folderId,
-    uid
-  )
+export async function getMessageFlagsJson(db: SqlDb, folderId: string, uid: number): Promise<string | null> {
+  const row = await db.get<{ flags: string | null }>('SELECT flags FROM messages WHERE folder_id = ? AND uid = ?', folderId, uid)
   return row?.flags ?? null
 }
 
@@ -877,24 +705,13 @@ export async function getMessageFlagsJson(
  * tags set on one message would otherwise each start from the same list and the second would
  * undo the first.
  */
-export async function setMessageKeyword(
-  db: SqlDb,
-  folderId: string,
-  uid: number,
-  keyword: string,
-  present: boolean
-): Promise<void> {
+export async function setMessageKeyword(db: SqlDb, folderId: string, uid: number, keyword: string, present: boolean): Promise<void> {
   await db.transaction(async (tx) => {
     const stored = await getMessageFlagsJson(tx, folderId, uid)
     const flags = new Set<string>(stored ? (JSON.parse(stored) as string[]) : [])
     if (present) flags.add(keyword)
     else flags.delete(keyword)
-    await tx.run(
-      'UPDATE messages SET flags = ? WHERE folder_id = ? AND uid = ?',
-      JSON.stringify([...flags]),
-      folderId,
-      uid
-    )
+    await tx.run('UPDATE messages SET flags = ? WHERE folder_id = ? AND uid = ?', JSON.stringify([...flags]), folderId, uid)
   })
 }
 
@@ -906,11 +723,7 @@ export async function setMessageKeyword(
  * from the same selection answers both questions at once: what it contains is what still
  * exists, and with which flags.
  */
-export async function reconcileFlags(
-  db: SqlDb,
-  folderId: string,
-  remote: { uid: number; flags: string[] }[]
-): Promise<void> {
+export async function reconcileFlags(db: SqlDb, folderId: string, remote: { uid: number; flags: string[] }[]): Promise<void> {
   const remoteByUid = new Map(remote.map((row) => [row.uid, row.flags]))
 
   await db.transaction(async (tx) => {
@@ -919,10 +732,7 @@ export async function reconcileFlags(
       isRead: number
       isFlagged: number
       flags: string | null
-    }>(
-      'SELECT uid, is_read as isRead, is_flagged as isFlagged, flags FROM messages WHERE folder_id = ?',
-      folderId
-    )
+    }>('SELECT uid, is_read as isRead, is_flagged as isFlagged, flags FROM messages WHERE folder_id = ?', folderId)
 
     for (const row of local) {
       const flags = remoteByUid.get(row.uid)
@@ -952,10 +762,7 @@ export async function reconcileFlags(
 
 /** The uids of the unread messages of a folder. */
 export async function listUnreadUids(db: SqlDb, folderId: string): Promise<number[]> {
-  const rows = await db.all<{ uid: number }>(
-    'SELECT uid FROM messages WHERE folder_id = ? AND is_read = 0',
-    folderId
-  )
+  const rows = await db.all<{ uid: number }>('SELECT uid FROM messages WHERE folder_id = ? AND is_read = 0', folderId)
   return rows.map((row) => row.uid)
 }
 
@@ -966,14 +773,8 @@ export async function listFolderUids(db: SqlDb, folderId: string): Promise<numbe
 }
 
 /** Every message of a folder as its id and uid, newest first. */
-export async function listFolderMessageRefs(
-  db: SqlDb,
-  folderId: string
-): Promise<Array<{ id: string; uid: number }>> {
-  return db.all<{ id: string; uid: number }>(
-    'SELECT id, uid FROM messages WHERE folder_id = ? ORDER BY date DESC',
-    folderId
-  )
+export async function listFolderMessageRefs(db: SqlDb, folderId: string): Promise<Array<{ id: string; uid: number }>> {
+  return db.all<{ id: string; uid: number }>('SELECT id, uid FROM messages WHERE folder_id = ? ORDER BY date DESC', folderId)
 }
 
 /** Exported for tests: turns free text into a prefix-matching FTS5 query. */
@@ -1000,16 +801,16 @@ function buildStructuredWhere(query: ParsedSearchQuery): { sql: string; params: 
   const params: unknown[] = []
 
   if (query.from) {
-    clauses.push('(m.from_address LIKE ? OR m.from_name LIKE ?)')
-    params.push(`%${query.from}%`, `%${query.from}%`)
+    clauses.push("(m.from_address LIKE ? ESCAPE '\\' OR m.from_name LIKE ? ESCAPE '\\')")
+    params.push(`%${escapeLike(query.from)}%`, `%${escapeLike(query.from)}%`)
   }
   if (query.to) {
-    clauses.push('(m.to_addresses LIKE ? OR m.cc_addresses LIKE ?)')
-    params.push(`%${query.to}%`, `%${query.to}%`)
+    clauses.push("(m.to_addresses LIKE ? ESCAPE '\\' OR m.cc_addresses LIKE ? ESCAPE '\\')")
+    params.push(`%${escapeLike(query.to)}%`, `%${escapeLike(query.to)}%`)
   }
   if (query.subject) {
-    clauses.push('m.subject LIKE ?')
-    params.push(`%${query.subject}%`)
+    clauses.push("m.subject LIKE ? ESCAPE '\\'")
+    params.push(`%${escapeLike(query.subject)}%`)
   }
   if (query.hasAttachment) clauses.push('m.has_attachments = 1')
   if (query.isUnread) clauses.push('m.is_read = 0')
@@ -1057,9 +858,7 @@ export function buildSearchClause(rawQuery: string | undefined): SearchClause {
   }
 
   const structured = buildStructuredWhere(parsed)
-  const fts = matchQuery
-    ? ' AND m.rowid IN (SELECT rowid FROM messages_fts WHERE messages_fts MATCH ?)'
-    : ''
+  const fts = matchQuery ? ' AND m.rowid IN (SELECT rowid FROM messages_fts WHERE messages_fts MATCH ?)' : ''
   return {
     sql: `${fts}${structured.sql}`,
     params: matchQuery ? [matchQuery, ...structured.params] : structured.params,
@@ -1067,12 +866,7 @@ export function buildSearchClause(rawQuery: string | undefined): SearchClause {
   }
 }
 
-export async function searchMessages(
-  db: SqlDb,
-  accountIds: string[] | undefined,
-  query: string,
-  limit: number
-): Promise<SearchResultRow[]> {
+export async function searchMessages(db: SqlDb, accountIds: string[] | undefined, query: string, limit: number): Promise<SearchResultRow[]> {
   if (accountIds && accountIds.length === 0) return []
 
   const parsed = parseSearchQuery(query)
@@ -1080,9 +874,7 @@ export async function searchMessages(
   if (!matchQuery && !hasStructuredFilters(parsed)) return []
 
   // An empty/undefined account list searches every account. That is the unified search case.
-  const accountFilter = accountIds
-    ? ` AND m.account_id IN (${accountIds.map(() => '?').join(', ')})`
-    : ''
+  const accountFilter = accountIds ? ` AND m.account_id IN (${accountIds.map(() => '?').join(', ')})` : ''
   const structured = buildStructuredWhere(parsed)
 
   // With free text present the FTS table drives the query and ranks the hits; a query made up
@@ -1100,25 +892,13 @@ export async function searchMessages(
        ORDER BY m.date DESC
        LIMIT ?`
 
-  const params = matchQuery
-    ? [matchQuery, ...(accountIds ?? []), ...structured.params, limit]
-    : [...(accountIds ?? []), ...structured.params, limit]
+  const params = matchQuery ? [matchQuery, ...(accountIds ?? []), ...structured.params, limit] : [...(accountIds ?? []), ...structured.params, limit]
 
   const rows = await db.all<MessageRow & { folder_display_name: string }>(sql, ...params)
 
   return rows.map((row) => ({ ...toSummary(row), folderDisplayName: row.folder_display_name }))
 }
 
-export async function moveMessages(
-  db: SqlDb,
-  sourceFolderId: string,
-  targetFolderId: string,
-  uids: number[]
-): Promise<void> {
-  await runForEach(
-    db,
-    'UPDATE messages SET folder_id = ? WHERE folder_id = ? AND uid = ?',
-    uids,
-    (uid) => [targetFolderId, sourceFolderId, uid]
-  )
+export async function moveMessages(db: SqlDb, sourceFolderId: string, targetFolderId: string, uids: number[]): Promise<void> {
+  await runForEach(db, 'UPDATE messages SET folder_id = ? WHERE folder_id = ? AND uid = ?', uids, (uid) => [targetFolderId, sourceFolderId, uid])
 }

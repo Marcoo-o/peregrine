@@ -91,7 +91,9 @@ function parseServer(block: string, email: string): DiscoveredServer | null {
   const host = tagText(block, 'hostname')
   const port = Number(tagText(block, 'port'))
   const secure = parseSocketType(tagText(block, 'socketType'))
-  if (!host || !Number.isInteger(port) || port <= 0 || port > 65535 || secure === null) return null
+  // A file that says `plain` is not taken: an account is not set up without encryption on the word of a document that came over the network. Somebody who runs a server
+  // that does not encrypt can enter it by hand, where the choice is made visibly and by them.
+  if (!host || !Number.isInteger(port) || port <= 0 || port > 65535 || secure === null || secure === 'none') return null
 
   const authentication = (tagText(block, 'authentication') ?? '').toLowerCase()
   return {

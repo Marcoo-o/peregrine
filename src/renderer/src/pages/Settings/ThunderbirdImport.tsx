@@ -29,11 +29,7 @@ interface Row {
  * this app should be able to do nor something that would survive Thunderbird's next update.
  * Everything else is filled in, so what remains is one password per account.
  */
-function ThunderbirdImport({
-  existingAddresses,
-  onClose,
-  onImported
-}: ThunderbirdImportProps): JSX.Element {
+function ThunderbirdImport({ existingAddresses, onClose, onImported }: ThunderbirdImportProps): JSX.Element {
   const { t } = useTranslation()
   const [rows, setRows] = useState<Row[] | null>(null)
   const [profilePath, setProfilePath] = useState<string | null>(null)
@@ -53,8 +49,7 @@ function ThunderbirdImport({
           accounts.map((account) => ({
             account,
             // Pre-selected only where it can actually work: no blockers, not already here.
-            selected:
-              account.blockers.length === 0 && !known.has(account.emailAddress.toLowerCase()),
+            selected: account.blockers.length === 0 && !known.has(account.emailAddress.toLowerCase()),
             password: '',
             status: 'pending'
           }))
@@ -70,9 +65,7 @@ function ThunderbirdImport({
     setRows((prev) => prev?.map((row, i) => (i === index ? { ...row, ...patch } : row)) ?? prev)
   }
 
-  const importable = (rows ?? []).filter(
-    (row) => row.selected && row.account.blockers.length === 0 && row.password !== ''
-  )
+  const importable = (rows ?? []).filter((row) => row.selected && row.account.blockers.length === 0 && row.password !== '')
 
   async function handleImport(): Promise<void> {
     if (!rows) return
@@ -146,9 +139,7 @@ function ThunderbirdImport({
             <ul className="import-list">
               {rows.map((row, index) => {
                 const blocked = row.account.blockers.length > 0
-                const alreadyHere = existingAddresses.some(
-                  (a) => a.toLowerCase() === row.account.emailAddress.toLowerCase()
-                )
+                const _alreadyHere = existingAddresses.some((a) => a.toLowerCase() === row.account.emailAddress.toLowerCase())
                 return (
                   <li key={row.account.key} className={blocked ? 'import-row blocked' : 'import-row'}>
                     <label className="import-row-head">
@@ -169,13 +160,7 @@ function ThunderbirdImport({
                       )}
                     </label>
 
-                    {blocked && (
-                      <p className="import-blocker">
-                        {row.account.blockers
-                          .map((blocker) => t(`import.blocker.${blocker}`))
-                          .join(' · ')}
-                      </p>
-                    )}
+                    {blocked && <p className="import-blocker">{row.account.blockers.map((blocker) => t(`import.blocker.${blocker}`)).join(' · ')}</p>}
 
                     {!blocked && row.selected && row.status !== 'done' && (
                       <input
@@ -203,14 +188,8 @@ function ThunderbirdImport({
             <X size={14} strokeWidth={1.75} />
             {t('import.close')}
           </button>
-          <button
-            className="primary-button"
-            onClick={() => void handleImport()}
-            disabled={running || importable.length === 0}
-          >
-            {running
-              ? t('import.importing')
-              : t('import.importCount', { count: importable.length })}
+          <button className="primary-button" onClick={() => void handleImport()} disabled={running || importable.length === 0}>
+            {running ? t('import.importing') : t('import.importCount', { count: importable.length })}
           </button>
         </div>
       </div>

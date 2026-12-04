@@ -4,6 +4,7 @@ import { isIP } from 'node:net'
 import { createTransport, type Transporter } from 'nodemailer'
 import type { SecureMode } from '@waxy/core/types'
 import { createSmtpLogger } from '../diagnostics/protocolLog'
+import { tlsPolicyOnly } from '../tlsPolicy'
 import { buildRawMessage, type OutgoingMessage } from './messageBuilder'
 
 export interface SmtpClientOptions {
@@ -42,9 +43,7 @@ const DNS_TIMEOUT_MS = 5000
 export async function resolveHost(host: string): Promise<string> {
   if (isIP(host)) return host
   try {
-    const timeout = new Promise<never>((_resolve, reject) =>
-      setTimeout(() => reject(new Error('dns timeout')), DNS_TIMEOUT_MS)
-    )
+    const timeout = new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error('dns timeout')), DNS_TIMEOUT_MS))
     const { address } = await Promise.race([lookup(host), timeout])
     return address
   } catch {
@@ -71,7 +70,7 @@ export class SmtpClient {
       // The certificate is still checked against the name, not against the address. Both
       // for SNI and for the identity check, which falls back to `servername` when the host
       // is an IP. Only set when the lookup actually replaced the name.
-      tls: address === this.options.host ? undefined : { servername: this.options.host },
+      tls: { ...tlsPolicyOnly(), ...(address === this.options.host ? {} : { servername: this.options.host }) },
       port: this.options.port,
       secure: this.options.secure === 'tls',
       requireTLS: this.options.secure === 'starttls',
@@ -98,10 +97,7 @@ export class SmtpClient {
    * PGP/MIME messages take this route: their structure has to survive untouched, because
    * rebuilding them would break the signature or the ciphertext boundary.
    */
-  async sendRaw(
-    rawSource: Buffer,
-    envelope: { from: string; to: string[]; cc: string[]; bcc: string[] }
-  ): Promise<{ messageId: string; rawSource: Buffer }> {
+  async sendRaw(rawSource: Buffer, envelope: { from: string; to: string[]; cc: string[]; bcc: string[] }): Promise<{ messageId: string; rawSource: Buffer }> {
     const recipients = [...envelope.to, ...envelope.cc, ...envelope.bcc]
     if (recipients.length === 0) {
       throw appError('noRecipients')

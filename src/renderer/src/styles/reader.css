@@ -341,3 +341,32 @@
 .send-pill:disabled {
   opacity: 0.45;
 }
+
+/* A narrow reading pane: the tool bar goes on a second line instead of over the edge, and the text has room. */
+.reader-toolbar {
+  flex-wrap: wrap;
+}
+
+.reader-who {
+  flex-wrap: wrap;
+}
+
+.reader-when {
+  flex: none;
+  white-space: nowrap;
+}
+
+@container (max-width: 560px) {
+  .reader-msg {
+    padding: 20px 16px 20px;
+  }
+
+  .reader-msg .message-reader-subject {
+    font-size: 22px;
+  }
+
+  .reader-to,
+  .reader-tags {
+    margin-left: 0;
+  }
+}

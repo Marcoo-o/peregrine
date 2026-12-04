@@ -139,3 +139,19 @@ describe('parseAutoconfig', () => {
     expect(parseAutoconfig(xml, 'a@b.de')?.displayName).toBe('mailbox.org')
   })
 })
+
+describe('an autoconfig file never sets up a connection without encryption', () => {
+  const file = (socketType: string): string => `<clientConfig><emailProvider id="example.org"><domain>example.org</domain>
+    <incomingServer type="imap"><hostname>imap.example.org</hostname><port>143</port><socketType>${socketType}</socketType><authentication>password-cleartext</authentication><username>%EMAILADDRESS%</username></incomingServer>
+    <outgoingServer type="smtp"><hostname>smtp.example.org</hostname><port>587</port><socketType>STARTTLS</socketType><authentication>password-cleartext</authentication><username>%EMAILADDRESS%</username></outgoingServer>
+  </emailProvider></clientConfig>`
+
+  it('takes SSL and STARTTLS', () => {
+    expect(parseAutoconfig(file('SSL'), 'a@example.org')?.imap.secure).toBe('tls')
+    expect(parseAutoconfig(file('STARTTLS'), 'a@example.org')?.imap.secure).toBe('starttls')
+  })
+
+  it('refuses a server that says plain, and so the whole configuration', () => {
+    expect(parseAutoconfig(file('plain'), 'a@example.org')).toBeNull()
+  })
+})

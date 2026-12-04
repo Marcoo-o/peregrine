@@ -58,8 +58,8 @@ const BLOCKS = ['p', 'h1', 'h2', 'h3'] as const
 
 /** Strips markup so a text/plain alternative always ships alongside the HTML part. */
 export function htmlToPlainText(html: string): string {
-  const container = document.createElement('div')
-  container.innerHTML = html
+  // Parsed into a document of its own, which is inert: nothing in it is loaded or run, unlike markup put into an element of this page.
+  const container = new DOMParser().parseFromString(html, 'text/html').body
   container.querySelectorAll('br').forEach((br) => br.replaceWith('\n'))
   container.querySelectorAll('p, div, li, blockquote').forEach((block) => {
     block.append('\n')
@@ -113,10 +113,7 @@ function RichTextEditor({ html, onChange }: RichTextEditorProps): JSX.Element {
   function wrapSelection(before: string, after: string): void {
     editorRef.current?.focus()
     const selected = window.getSelection()?.toString() ?? ''
-    const escaped = selected
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
+    const escaped = selected.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     document.execCommand('insertHTML', false, `${before}${escaped}${after}`)
     emit(editorRef.current?.innerHTML ?? '')
   }

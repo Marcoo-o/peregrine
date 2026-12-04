@@ -272,7 +272,8 @@
     "minimize": "Réduire",
     "restore": "Rouvrir",
     "larger": "Agrandir",
-    "smaller": "Réduire la taille"
+    "smaller": "Réduire la taille",
+    "closeUnsaved": "Le brouillon n'a pas pu être enregistré. Fermer quand même ? Ce qui a été écrit sera perdu."
   },
   "settings": {
     "title": "Paramètres",

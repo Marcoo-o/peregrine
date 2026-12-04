@@ -1,16 +1,19 @@
-import { app, ipcMain, shell, BrowserWindow } from 'electron'
+import { app, dialog, ipcMain, session, shell, BrowserWindow } from 'electron'
+import { pathToFileURL } from 'url'
 import { IpcChannels } from '@shared/ipcContracts'
-import { pruneAttachmentCache } from './attachments/cache'
+import { clearAttachmentCache, clearAttachmentCacheSync, pruneAttachmentCache } from './attachments/cache'
+import { clearAttachmentLocalPaths } from './db/repositories/attachmentsRepo'
 import { initialWindowBounds, trackWindowState } from './windowState'
 import { applyWindowTheme, titleBarOverlay, windowBackground } from './windowTheme'
 import { join } from 'path'
 import type { BetterSqliteDb } from './db/sqlDb'
 import { applyAppIdentity, registerDevShortcut } from './appIdentity'
 import { keepExistingDataDirectory } from './dataDirectory'
-import { closeDb, openDb } from './db/db'
+import { setStrictTls } from './tlsPolicy'
 import { getAppSettings } from './db/repositories/appSettingsRepo'
 import { attachEditingMenu, configureSpellChecker, menuTexts } from './spellcheck'
 import { ensureProfileExists, unlockProfile } from './profiles/unlockWindow'
+import { ProfilesFileError } from './profiles/profilesFile'
 import { registerProfileSettingsIpc } from './ipc/profileSettings'
 import { AccountManager } from './accounts/AccountManager'
 import { registerAccountsIpc } from './ipc/accounts'
@@ -31,6 +34,9 @@ import { registerPgpIpc } from './ipc/pgp'
 import { registerSettingsIpc } from './ipc/settings'
 import { registerIdentitiesIpc } from './ipc/identities'
 import { registerMailContentProtocolHandler, registerMailContentSchemePrivileges } from './protocols/mailContentProtocol'
+
+// The certificates of mail servers are checked in the installed application whatever the environment says (see tlsPolicy.ts).
+setStrictTls(app.isPackaged)
 
 // Before anything asks where the data is: what was made under the old name stays where it is.
 keepExistingDataDirectory()
@@ -86,7 +92,8 @@ function createWindow(): BrowserWindow {
   // application's own frame-src, and that is where it belongs.
   win.webContents.on('will-navigate', (event, url) => {
     const expected = process.env['ELECTRON_RENDERER_URL']
-    const permitted = expected ? url.startsWith(expected) : url.startsWith('file://')
+    // In the installed application the window may go to its own page and to nothing else: not to any file of the disk (which would keep the bridge of the preload script).
+    const permitted = expected ? url.startsWith(expected) : url.startsWith(pathToFileURL(join(__dirname, '../renderer/index.html')).href)
     if (permitted) return
     event.preventDefault()
     console.error('refused to navigate the window to:', url)
@@ -115,25 +122,71 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(async () => {
+  // The application asks for nothing from the system that a page may ask for (camera, microphone, position, notifications of the web, ...) and is granted nothing:
+  // Electron grants every request that nobody answers. What it does need (the clipboard to copy to, notifications) does not go through here.
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+  session.defaultSession.setPermissionCheckHandler(() => false)
+
   registerMailContentProtocolHandler()
   registerDevShortcut()
 
   // The gate: no database, no mail IPC and no connections until a profile is unlocked. The
   // server credentials live inside the encrypted database, so before this there is literally
   // nothing to connect with.
-  ensureProfileExists()
+  try {
+    ensureProfileExists()
+  } catch (err) {
+    // The list of profiles is there and cannot be read. Nothing is written over it and nothing is created beside it: what is in it (the salts) cannot be made again.
+    if (err instanceof ProfilesFileError) {
+      const german = app.getLocale().toLowerCase().startsWith('de')
+      dialog.showErrorBox(
+        german ? 'Die Profilliste kann nicht gelesen werden' : 'The list of profiles cannot be read',
+        german
+          ? `Waxy hat nichts verändert. Die Datei
+${err.path}
+ist beschädigt, und ihre Sicherungskopie (.bak) auch. Bitte lege beide Dateien nicht weg und stelle sie aus einer Datensicherung wieder her.
+
+${err.reason}`
+          : `Waxy changed nothing. The file
+${err.path}
+is damaged, and so is its copy (.bak). Please keep both files and restore them from a backup.
+
+${err.reason}`
+      )
+      app.quit()
+      return
+    }
+    throw err
+  }
   let db: BetterSqliteDb
   let profileId: string
+  let profileEncrypted = false
   const currentKey = { value: null as string | null }
   try {
     const opened = await unlockProfile()
     db = opened.db
     profileId = opened.profile.id
+    profileEncrypted = opened.profile.encrypted
     currentKey.value = opened.key
   } catch {
     // Chooser closed without unlocking. There is no application to show.
     app.quit()
     return
+  }
+
+  // The attachments of a message are kept in files beside the database, in the clear. For a profile with a password that would undo what the password is for, so for
+  // one the cache is emptied when the application ends (and here, for the case where it did not end properly). A message that is opened again has its attachments
+  // written anew from the server.
+  if (profileEncrypted) {
+    await clearAttachmentCache()
+    await clearAttachmentLocalPaths(db)
+    app.on('will-quit', () => {
+      try {
+        clearAttachmentCacheSync()
+      } catch (err) {
+        console.error('emptying the attachment cache failed:', err instanceof Error ? err.message : err)
+      }
+    })
   }
 
   // Dictionaries are per session, so this is set once for every window that follows.
@@ -196,7 +249,11 @@ app.whenReady().then(async () => {
   await accountManager.startAllAccounts()
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) mainWindow = createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) {
+      mainWindow = createWindow()
+      // The same as at the start: without it the new window has no menu to correct a word or to paste.
+      attachEditingMenu(mainWindow, editingTexts)
+    }
   })
 
   app.on('before-quit', () => {

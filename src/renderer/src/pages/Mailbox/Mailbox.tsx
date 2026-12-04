@@ -58,7 +58,7 @@ import {
   DEFAULT_SAVED_SEARCH_COLOR,
   type SavedSearch
 } from '@waxy/core/savedSearches'
-import { buildForward, buildReply, buildReplyAll } from './replyHelpers'
+import { buildForward, buildReply, buildReplyAll, replyTarget } from './replyHelpers'
 
 interface MailboxProps {
   /** Opens the settings, on the page that is named (the first one without a name). */
@@ -69,6 +69,8 @@ const SEARCH_DEBOUNCE_MS = 300
 const SIDEBAR_MIN = 180
 const SIDEBAR_MAX = 480
 const READER_MIN = 200
+/** The width the reader is given before the list is made narrower than it was set: a message, its header and its tool bar are readable in it. */
+const READER_PREFERRED = 440
 /**
  * Floor for the message list.
  *
@@ -114,7 +116,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     folders,
     view,
     messages,
-    totalCount,
     filter,
     selectedIds,
     snoozedCount,
@@ -271,15 +272,16 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   /** What is left for the main area once the sidebar has had its share. */
   const mainWidth = Math.max(0, bodySize.width - sidebarWidth - 5)
   const readerWidthMax = Math.max(READER_MIN, mainWidth - LIST_MIN - 5)
-  const readerPaneWidth = Math.min(settings.readerPaneWidth, readerWidthMax)
+  const _readerPaneWidth = Math.min(settings.readerPaneWidth, readerWidthMax)
   // With the reader on the right the list has the width that is set (408 at first) and the reader the rest; widening the list is how a message is read in a larger pane.
   const listWidthMax = Math.max(LIST_MIN, mainWidth - READER_MIN - 5)
-  const listPaneWidth = Math.min(Math.max(settings.listPaneWidth, LIST_MIN), listWidthMax)
+  // The reader keeps a width that it can be read in: where the window is narrow the list gives way (down to its floor) before the reader does.
+  const listPaneWidth = Math.min(Math.max(settings.listPaneWidth, LIST_MIN), Math.max(LIST_MIN, mainWidth - READER_PREFERRED - 5), listWidthMax)
   const readerHeightMax = Math.max(READER_MIN, bodySize.height - LIST_MIN_HEIGHT - 5)
   const readerPaneHeight = Math.min(settings.readerPaneHeight, readerHeightMax)
 
   const activeMessages = selectedMessages()
-  const activeRefs: MessageRef[] = refsFor(selectedIds)
+  const _activeRefs: MessageRef[] = refsFor(selectedIds)
   const readerAccountId = openMessageDetail?.accountId ?? selectedAccountId
   const moveTargets = folders.filter((folder) => folder.accountId === readerAccountId)
 
@@ -822,46 +824,50 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    */
   async function sendQuickReply(typed: string): Promise<void> {
     if (!openMessageDetail || !typed.trim()) return
-    const seed = buildReply(openMessageDetail)
-    const identities = await window.waxy.identities.list(openMessageDetail.accountId).catch(() => [])
-    const signature = (identities.find((identity) => identity.isDefault) ?? identities[0])?.signature?.trim()
-    const textBody = [typed.trim(), signature ? `-- \n${signature}` : '', seed.textBody ?? ''].filter((part) => part).join('\n\n')
-    const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const detail = openMessageDetail
+    const identities = await window.waxy.identities.list(detail.accountId).catch(() => [])
+    const seed = buildReply(detail, identities)
+    // From the address the message was written to, with that address's signature.
+    const chosen = identities.find((identity) => identity.id === seed.identityId) ?? identities.find((identity) => identity.isDefault) ?? identities[0]
+    const signature = chosen?.signature?.trim()
+    // The quote starts with blank lines of its own; between the text and it there is one.
+    const quoted = (seed.textBody ?? '').replace(/^\n+/, '')
+    const textBody = [typed.trim(), signature ? `-- ` + String.fromCharCode(10) + signature : '', quoted]
+      .filter((part) => part)
+      .join(String.fromCharCode(10, 10))
+    const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     try {
       await window.waxy.compose.send({
-        accountId: openMessageDetail.accountId,
-        to: openMessageDetail.from,
+        accountId: detail.accountId,
+        identityId: chosen?.id,
+        to: replyTarget(detail),
         cc: [],
         bcc: [],
         subject: seed.subject ?? '',
         textBody,
-        htmlBody: `<div>${escape(textBody).replace(/\n/g, '<br>')}</div>`,
+        htmlBody: `<div>${escapeHtml(textBody).split(String.fromCharCode(10)).join('<br>')}</div>`,
         attachments: [],
         inReplyTo: seed.inReplyTo,
-        references: seed.references
+        references: seed.references,
+        // As the writing window starts: an account that is set to encrypt, and the setting to sign, apply to a quick reply as well. A message that was meant to be encrypted
+        // is never sent in the clear because it was written in a smaller field: where no key is known for a recipient the send fails and says so.
+        encrypt: accounts.find((account) => account.id === detail.accountId)?.encryptByDefault ?? false,
+        sign: settings.signByDefault
       })
     } catch (err) {
       toastError(err, t('compose.sendFailed'))
     }
   }
 
-  function composeReply(kind: 'reply' | 'replyAll' | 'forward', typed?: string): void {
+  async function composeReply(kind: 'reply' | 'replyAll' | 'forward', typed?: string): Promise<void> {
     if (!openMessageDetail) return
-    const ownAddress = accounts.find((a) => a.id === openMessageDetail.accountId)?.emailAddress
+    const detail = openMessageDetail
+    const identities = await window.waxy.identities.list(detail.accountId).catch(() => [])
+    const ownAddress = accounts.find((a) => a.id === detail.accountId)?.emailAddress
     const seed =
-      kind === 'reply' ? buildReply(openMessageDetail) : kind === 'replyAll' ? buildReplyAll(openMessageDetail, ownAddress) : buildForward(openMessageDetail)
+      kind === 'reply' ? buildReply(detail, identities) : kind === 'replyAll' ? buildReplyAll(detail, ownAddress, identities) : buildForward(detail, identities)
     // What was typed into the quick reply goes above the quoted message.
-    openCompose(
-      typed
-        ? {
-            ...seed,
-            textBody: `${typed}
-
-${seed.textBody ?? ''}`
-          }
-        : seed,
-      openMessageDetail.accountId
-    )
+    openCompose(typed ? { ...seed, textBody: typed + String.fromCharCode(10, 10) + (seed.textBody ?? '').replace(/^\n+/, '') } : seed, detail.accountId)
   }
 
   function messageMenuItems(message: MessageSummary): ContextMenuItem[] {
@@ -1358,7 +1364,7 @@ ${seed.textBody ?? ''}`
         <button className="global-search cmdbar" onClick={() => setPaletteOpen(true)}>
           <Search size={14} strokeWidth={1.75} />
           <span>{t('mailbox.commandPlaceholder')}</span>
-          <kbd>Ctrl+Shift+P</kbd>
+          <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘⇧P' : 'Ctrl+Shift+P'}</kbd>
         </button>
         {/* Actions taken without a connection are otherwise invisible: they look done, and
             the only sign that they have not reached the server yet is this. */}
@@ -1525,6 +1531,7 @@ ${seed.textBody ?? ''}`
           seed={compose.seed}
           accounts={accounts}
           minimized={compose.minimized}
+          lift={!compose.minimized && composes.some((other) => other.minimized)}
           slot={composes.filter((other) => other.minimized).findIndex((other) => other.id === compose.id)}
           onMinimize={(minimized) =>
             setComposes((current) =>
