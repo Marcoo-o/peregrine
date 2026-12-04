@@ -8,6 +8,7 @@ import './styles/frame.css'
 import './styles/list.css'
 import './styles/reader.css'
 import './styles/compose.css'
+import './styles/settings.css'
 // Feature-owned stylesheets, kept separate so each area's styles live next to its work.
 import './styles/filters.css'
 import './styles/pgp.css'

@@ -934,5 +934,134 @@
     "midnight": "Midnight",
     "hour": "{{hour}}:00",
     "dayStartHint": "Someone still working at one in the morning is having the evening before. Until this hour the previous day counts."
+  },
+  "sx": {
+    "back": "Back to mail",
+    "nav": "Settings",
+    "more": "More",
+    "pages": {
+      "appearance": "Appearance and language",
+      "lists": "Lists and sending",
+      "addresses": "Addresses",
+      "security": "Security",
+      "notifications": "Notifications",
+      "accounts": "Accounts",
+      "filters": "Filter rules",
+      "backup": "Backup"
+    },
+    "leads": {
+      "appearance": "How Waxy looks. Everything applies at once and only on this computer.",
+      "lists": "How the list looks and what happens when sending.",
+      "notifications": "When Waxy tells you about new mail.",
+      "security": "The lock, links, attachments and the keys for OpenPGP.",
+      "rules": "Sort what arrives in the inbox. The rules run from the top to the bottom for every new message.",
+      "addresses": "The addresses Waxy knows: from writing, from imports and the ones you add yourself.",
+      "backup": "A file with what you have set up, protected by a password."
+    },
+    "theme": {
+      "system": "As the system",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "labels": {
+      "theme": "Appearance",
+      "style": "Colour world",
+      "date": "Date in the lists",
+      "density": "Spacing in the lists",
+      "font": "Type size",
+      "language": "Language",
+      "reader": "Reading pane",
+      "mark": "Mark as read",
+      "undo": "Sending, can be taken back for",
+      "tags": "Tags",
+      "fetch": "Fetching",
+      "profile": "Profile and lock",
+      "keys": "Keys",
+      "cache": "Cache of the attachments"
+    },
+    "density": {
+      "loose": "Loose",
+      "normal": "Normal",
+      "tight": "Tight"
+    },
+    "font": {
+      "small": "Small",
+      "normal": "Normal",
+      "large": "Large"
+    },
+    "lists": {
+      "threads": "Join replies into conversations",
+      "threadsHint": "One line for everything that belongs together, with the number of messages.",
+      "preview": "Show text under the subject",
+      "group": "Group by time",
+      "groupHint": "Today, Yesterday, This week, This month",
+      "unified": "Show all accounts together",
+      "unifiedHint": "Inbox, sent and the other folders of all accounts in one view."
+    },
+    "off": "Off",
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hour": "1 h",
+    "tags": {
+      "new": "New tag",
+      "namePlaceholder": "Name of the tag"
+    },
+    "security": {
+      "images": "Load images from the web",
+      "imagesHint": "Off: senders do not learn that you read the message.",
+      "links": "Check links before opening them",
+      "linksHint": "Deceptive addresses are reported.",
+      "attachments": "Warn about dangerous attachments",
+      "attachmentsHint": "Programs and double endings such as .pdf.exe."
+    },
+    "accounts": {
+      "lead": "The mailboxes Waxy fetches, and the addresses you write from.",
+      "add": "Add account",
+      "edit": "Edit",
+      "remove": "Remove",
+      "info": "Show server details",
+      "incoming": "Incoming (IMAP)",
+      "outgoing": "Outgoing (SMTP)",
+      "user": "User",
+      "encryption": "Encryption",
+      "senders": "Sender addresses",
+      "sendersHint": "You can write from these addresses with this account. The default address comes first when writing, and each has a signature of its own.",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "noSignature": "No signature",
+      "signature": "Signature: {{text}}",
+      "addSender": "Add a sender address",
+      "none": "None"
+    },
+    "rules": {
+      "count_one": "1 rule",
+      "count_other": "{{count}} rules",
+      "none": "No rules yet. “New rule” makes the first.",
+      "new": "New rule",
+      "edit": "Edit rule",
+      "when": "If",
+      "then": "Then",
+      "name": "Name",
+      "namePlaceholder": "For example: archive invoices",
+      "and": "and",
+      "or": "or",
+      "note": "The rule applies to new messages. “Apply to the inbox” applies it to the ones that are there.",
+      "apply": "Apply to the inbox",
+      "up": "Move up",
+      "down": "Move down"
+    },
+    "contacts": {
+      "count_one": "1 address",
+      "count_other": "{{count}} addresses",
+      "none": "No addresses yet.",
+      "new": "New address",
+      "key": "Key"
+    },
+    "backup": {
+      "soon": "The backup file does not exist on the desktop yet. The phone app has it; the file follows the same format, and the desktop is meant to read and write it later.",
+      "today": "What can be saved today",
+      "contacts": "Addresses as vCard: page “Addresses”, “Save as vCard”.",
+      "keys": "OpenPGP keys: page “Security”, under “Keys”."
+    }
   }
 }
