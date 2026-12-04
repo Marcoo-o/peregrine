@@ -934,5 +934,134 @@
     "midnight": "Minuit",
     "hour": "{{hour}} h",
     "dayStartHint": "Qui travaille encore à une heure du matin est en train de vivre la soirée de la veille. Jusqu'à cette heure, c'est le jour précédent qui compte."
+  },
+  "sx": {
+    "back": "Retour au courrier",
+    "nav": "Réglages",
+    "more": "Plus",
+    "pages": {
+      "appearance": "Apparence et langue",
+      "lists": "Listes et envoi",
+      "addresses": "Adresses",
+      "security": "Sécurité",
+      "notifications": "Notifications",
+      "accounts": "Comptes",
+      "filters": "Règles de filtrage",
+      "backup": "Sauvegarde"
+    },
+    "leads": {
+      "appearance": "L'apparence de Waxy. Tout s'applique tout de suite et seulement sur cet ordinateur.",
+      "lists": "L'aspect de la liste et ce qui se passe à l'envoi.",
+      "notifications": "Quand Waxy vous signale du nouveau courrier.",
+      "security": "Le verrouillage, les liens, les pièces jointes et les clés OpenPGP.",
+      "rules": "Triez ce qui arrive dans la boîte de réception. Les règles s'appliquent de haut en bas à chaque nouveau message.",
+      "addresses": "Les adresses que Waxy connaît : issues de la rédaction, des importations et celles que vous ajoutez.",
+      "backup": "Un fichier avec ce que vous avez configuré, protégé par un mot de passe."
+    },
+    "theme": {
+      "system": "Comme le système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "labels": {
+      "theme": "Apparence",
+      "style": "Univers de couleurs",
+      "date": "Date dans les listes",
+      "density": "Espacement dans les listes",
+      "font": "Taille du texte",
+      "language": "Langue",
+      "reader": "Volet de lecture",
+      "mark": "Marquer comme lu",
+      "undo": "Envoi, annulable pendant",
+      "tags": "Étiquettes",
+      "fetch": "Relève",
+      "profile": "Profil et verrouillage",
+      "keys": "Clés",
+      "cache": "Cache des pièces jointes"
+    },
+    "density": {
+      "loose": "Aéré",
+      "normal": "Normal",
+      "tight": "Serré"
+    },
+    "font": {
+      "small": "Petit",
+      "normal": "Normal",
+      "large": "Grand"
+    },
+    "lists": {
+      "threads": "Regrouper les réponses en conversations",
+      "threadsHint": "Une ligne pour tout ce qui va ensemble, avec le nombre de messages.",
+      "preview": "Afficher le texte sous l'objet",
+      "group": "Grouper par date",
+      "groupHint": "Aujourd'hui, Hier, Cette semaine, Ce mois-ci",
+      "unified": "Afficher tous les comptes ensemble",
+      "unifiedHint": "Boîte de réception, envoyés et les autres dossiers de tous les comptes en une vue."
+    },
+    "off": "Non",
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hour": "1 h",
+    "tags": {
+      "new": "Nouvelle étiquette",
+      "namePlaceholder": "Nom de l'étiquette"
+    },
+    "security": {
+      "images": "Charger les images du web",
+      "imagesHint": "Désactivé : les expéditeurs ne savent pas que vous avez lu le message.",
+      "links": "Vérifier les liens avant de les ouvrir",
+      "linksHint": "Les adresses trompeuses sont signalées.",
+      "attachments": "Avertir des pièces jointes dangereuses",
+      "attachmentsHint": "Programmes et doubles extensions comme .pdf.exe."
+    },
+    "accounts": {
+      "lead": "Les boîtes que Waxy relève et les adresses depuis lesquelles vous écrivez.",
+      "add": "Ajouter un compte",
+      "edit": "Modifier",
+      "remove": "Retirer",
+      "info": "Afficher les données du serveur",
+      "incoming": "Réception (IMAP)",
+      "outgoing": "Envoi (SMTP)",
+      "user": "Utilisateur",
+      "encryption": "Chiffrement",
+      "senders": "Adresses d'expéditeur",
+      "sendersHint": "Vous pouvez écrire depuis ces adresses avec ce compte. L'adresse par défaut vient en premier à la rédaction, et chacune a sa signature.",
+      "default": "Par défaut",
+      "makeDefault": "Par défaut",
+      "noSignature": "Pas de signature",
+      "signature": "Signature : {{text}}",
+      "addSender": "Ajouter une adresse d'expéditeur",
+      "none": "Aucun"
+    },
+    "rules": {
+      "count_one": "1 règle",
+      "count_other": "{{count}} règles",
+      "none": "Pas encore de règles. « Nouvelle règle » crée la première.",
+      "new": "Nouvelle règle",
+      "edit": "Modifier la règle",
+      "when": "Si",
+      "then": "Alors",
+      "name": "Nom",
+      "namePlaceholder": "Par exemple : archiver les factures",
+      "and": "et",
+      "or": "ou",
+      "note": "La règle s'applique aux nouveaux messages. « Appliquer à la boîte de réception » l'applique à ceux qui y sont déjà.",
+      "apply": "Appliquer à la boîte de réception",
+      "up": "Monter",
+      "down": "Descendre"
+    },
+    "contacts": {
+      "count_one": "1 adresse",
+      "count_other": "{{count}} adresses",
+      "none": "Pas encore d'adresses.",
+      "new": "Nouvelle adresse",
+      "key": "Clé"
+    },
+    "backup": {
+      "soon": "Le fichier de sauvegarde n'existe pas encore sur le bureau. L'appli du téléphone l'a ; le fichier suit le même format et le bureau pourra le lire et l'écrire plus tard.",
+      "today": "Ce qui peut déjà être sauvegardé",
+      "contacts": "Adresses en vCard : page « Adresses », « Enregistrer en vCard ».",
+      "keys": "Clés OpenPGP : page « Sécurité », sous « Clés »."
+    }
   }
 }

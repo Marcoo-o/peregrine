@@ -83,6 +83,8 @@ export interface AppSettings {
   readerPaneWidth: number
   /** The width of the message list when the reader is on its right; the reader has the rest. */
   listPaneWidth: number
+  /** Whether the list is divided into today, yesterday, this week ... where it is sorted by date. */
+  groupByTime: boolean
   /** Groups the special-use folders of every account under one virtual tree node. */
   unifiedFolders: boolean
   /** Delay before an opened message is flagged \Seen. -1 disables auto-marking entirely. */

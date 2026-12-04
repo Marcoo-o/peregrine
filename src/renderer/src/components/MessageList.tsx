@@ -117,11 +117,11 @@ function MessageList({
     () =>
       entriesFor(
         rows.map((row) => row.message.date),
-        sort.field === 'date',
+        sort.field === 'date' && settings.groupByTime,
         foldedGroups,
         new Date()
       ),
-    [rows, sort.field, foldedGroups]
+    [rows, sort.field, settings.groupByTime, foldedGroups]
   )
 
   function toggleGroup(key: GroupKey): void {

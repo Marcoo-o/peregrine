@@ -32,6 +32,7 @@ const fallback: AppSettings = {
   readerPaneHeight: 420,
   readerPaneWidth: 620,
   listPaneWidth: 408,
+  groupByTime: true,
   unifiedFolders: true,
   markReadDelayMs: 0,
   blockRemoteImages: true,

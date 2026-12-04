@@ -934,5 +934,134 @@
     "midnight": "Meia-noite",
     "hour": "{{hour}}:00",
     "dayStartHint": "Quem ainda trabalha à uma da madrugada está vivendo a noite anterior. Até essa hora vale o dia anterior."
+  },
+  "sx": {
+    "back": "Voltar ao correio",
+    "nav": "Definições",
+    "more": "Mais",
+    "pages": {
+      "appearance": "Aspeto e idioma",
+      "lists": "Listas e envio",
+      "addresses": "Endereços",
+      "security": "Segurança",
+      "notifications": "Notificações",
+      "accounts": "Contas",
+      "filters": "Regras de filtro",
+      "backup": "Cópia de segurança"
+    },
+    "leads": {
+      "appearance": "Como o Waxy se apresenta. Tudo se aplica logo e só neste computador.",
+      "lists": "Como a lista se apresenta e o que acontece ao enviar.",
+      "notifications": "Quando o Waxy o avisa de correio novo.",
+      "security": "O bloqueio, as ligações, os anexos e as chaves do OpenPGP.",
+      "rules": "Ordene o que chega à caixa de entrada. As regras correm de cima para baixo em cada mensagem nova.",
+      "addresses": "Os endereços que o Waxy conhece: da escrita, de importações e os que adiciona.",
+      "backup": "Um ficheiro com o que configurou, protegido por uma palavra-passe."
+    },
+    "theme": {
+      "system": "Como o sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    },
+    "labels": {
+      "theme": "Aspeto",
+      "style": "Mundo de cores",
+      "date": "Data nas listas",
+      "density": "Espaçamento nas listas",
+      "font": "Tamanho da letra",
+      "language": "Idioma",
+      "reader": "Painel de leitura",
+      "mark": "Marcar como lido",
+      "undo": "Envio, pode ser desfeito durante",
+      "tags": "Etiquetas",
+      "fetch": "Consulta",
+      "profile": "Perfil e bloqueio",
+      "keys": "Chaves",
+      "cache": "Cache dos anexos"
+    },
+    "density": {
+      "loose": "Largo",
+      "normal": "Normal",
+      "tight": "Compacto"
+    },
+    "font": {
+      "small": "Pequena",
+      "normal": "Normal",
+      "large": "Grande"
+    },
+    "lists": {
+      "threads": "Juntar as respostas em conversas",
+      "threadsHint": "Uma linha para tudo o que pertence junto, com o número de mensagens.",
+      "preview": "Mostrar texto sob o assunto",
+      "group": "Agrupar por tempo",
+      "groupHint": "Hoje, Ontem, Esta semana, Este mês",
+      "unified": "Mostrar todas as contas juntas",
+      "unifiedHint": "Caixa de entrada, enviados e as outras pastas de todas as contas numa vista."
+    },
+    "off": "Não",
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} min",
+    "hour": "1 h",
+    "tags": {
+      "new": "Nova etiqueta",
+      "namePlaceholder": "Nome da etiqueta"
+    },
+    "security": {
+      "images": "Carregar imagens da rede",
+      "imagesHint": "Desligado: os remetentes não sabem que leu a mensagem.",
+      "links": "Verificar as ligações antes de as abrir",
+      "linksHint": "Os endereços enganadores são assinalados.",
+      "attachments": "Avisar de anexos perigosos",
+      "attachmentsHint": "Programas e extensões duplas como .pdf.exe."
+    },
+    "accounts": {
+      "lead": "As caixas que o Waxy consulta e os endereços a partir dos quais escreve.",
+      "add": "Adicionar conta",
+      "edit": "Editar",
+      "remove": "Remover",
+      "info": "Mostrar dados do servidor",
+      "incoming": "Entrada (IMAP)",
+      "outgoing": "Saída (SMTP)",
+      "user": "Utilizador",
+      "encryption": "Cifra",
+      "senders": "Endereços de remetente",
+      "sendersHint": "Pode escrever a partir destes endereços com esta conta. O predefinido vem primeiro ao escrever e cada um tem a sua assinatura.",
+      "default": "Predefinido",
+      "makeDefault": "Predefinir",
+      "noSignature": "Sem assinatura",
+      "signature": "Assinatura: {{text}}",
+      "addSender": "Adicionar um endereço de remetente",
+      "none": "Nenhum"
+    },
+    "rules": {
+      "count_one": "1 regra",
+      "count_other": "{{count}} regras",
+      "none": "Ainda não há regras. «Nova regra» cria a primeira.",
+      "new": "Nova regra",
+      "edit": "Editar regra",
+      "when": "Se",
+      "then": "Então",
+      "name": "Nome",
+      "namePlaceholder": "Por exemplo: arquivar faturas",
+      "and": "e",
+      "or": "ou",
+      "note": "A regra vale para as mensagens novas. «Aplicar à caixa de entrada» aplica-a às que já lá estão.",
+      "apply": "Aplicar à caixa de entrada",
+      "up": "Subir",
+      "down": "Descer"
+    },
+    "contacts": {
+      "count_one": "1 endereço",
+      "count_other": "{{count}} endereços",
+      "none": "Ainda não há endereços.",
+      "new": "Novo endereço",
+      "key": "Chave"
+    },
+    "backup": {
+      "soon": "O ficheiro de cópia ainda não existe no ambiente de trabalho. A app do telemóvel tem-no; o ficheiro segue o mesmo formato e o computador poderá lê-lo e escrevê-lo mais tarde.",
+      "today": "O que já pode ser guardado",
+      "contacts": "Endereços como vCard: página «Endereços», «Guardar como vCard».",
+      "keys": "Chaves OpenPGP: página «Segurança», em «Chaves»."
+    }
   }
 }

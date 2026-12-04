@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ACCOUNT_COLORS } from '@waxy/core/accountColors'
 import { ArrowLeft, Save } from 'lucide-react'
-import IdentitiesEditor from './IdentitiesEditor'
 import type { AccountSummary, SecureMode } from '@waxy/core/types'
 
 interface AccountEditorProps {
@@ -80,7 +79,6 @@ function AccountEditor({ account, onDone }: AccountEditorProps): JSX.Element {
           {t('settings.signature')}
           <textarea rows={4} value={signature} onChange={(e) => setSignature(e.target.value)} />
         </label>
-        <IdentitiesEditor accountId={account.id} />
 
         <label className="settings-field">
           {t('settings.accountColor')}
@@ -97,11 +95,7 @@ function AccountEditor({ account, onDone }: AccountEditorProps): JSX.Element {
           </div>
         </label>
         <label className="compose-encrypt-toggle">
-          <input
-            type="checkbox"
-            checked={encryptByDefault}
-            onChange={(e) => setEncryptByDefault(e.target.checked)}
-          />
+          <input type="checkbox" checked={encryptByDefault} onChange={(e) => setEncryptByDefault(e.target.checked)} />
           {t('settings.encryptByDefault')}
         </label>
       </section>
@@ -130,12 +124,7 @@ function AccountEditor({ account, onDone }: AccountEditorProps): JSX.Element {
         </label>
         <label className="settings-field">
           {t('settings.newPasswordOptional')}
-          <input
-            type="password"
-            value={imapPassword}
-            placeholder="••••••••"
-            onChange={(e) => setImapPassword(e.target.value)}
-          />
+          <input type="password" value={imapPassword} placeholder="••••••••" onChange={(e) => setImapPassword(e.target.value)} />
         </label>
       </section>
 
@@ -163,12 +152,7 @@ function AccountEditor({ account, onDone }: AccountEditorProps): JSX.Element {
         </label>
         <label className="settings-field">
           {t('settings.newPasswordOptional')}
-          <input
-            type="password"
-            value={smtpPassword}
-            placeholder="••••••••"
-            onChange={(e) => setSmtpPassword(e.target.value)}
-          />
+          <input type="password" value={smtpPassword} placeholder="••••••••" onChange={(e) => setSmtpPassword(e.target.value)} />
         </label>
       </section>
 

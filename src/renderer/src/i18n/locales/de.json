@@ -934,5 +934,134 @@
     "midnight": "Mitternacht",
     "hour": "{{hour}}:00 Uhr",
     "dayStartHint": "Wer um ein Uhr nachts noch arbeitet, hat den Abend davor. Bis zu dieser Uhrzeit zählt der vorige Tag."
+  },
+  "sx": {
+    "back": "Zurück zur Post",
+    "nav": "Einstellungen",
+    "more": "Weiteres",
+    "pages": {
+      "appearance": "Aussehen und Sprache",
+      "lists": "Listen und Senden",
+      "addresses": "Adressen",
+      "security": "Sicherheit",
+      "notifications": "Benachrichtigungen",
+      "accounts": "Konten",
+      "filters": "Filterregeln",
+      "backup": "Sicherung"
+    },
+    "leads": {
+      "appearance": "Wie Waxy aussieht. Alles gilt sofort und nur auf diesem Rechner.",
+      "lists": "Wie die Liste aussieht und was beim Senden passiert.",
+      "notifications": "Wann Waxy dich auf neue Post hinweist.",
+      "security": "Sperre, Links, Anhänge und die Schlüssel für OpenPGP.",
+      "rules": "Sortiere, was im Posteingang ankommt. Die Regeln laufen von oben nach unten für jede neue Nachricht.",
+      "addresses": "Die Adressen, die Waxy kennt: aus dem Schreiben, aus Importen und die, die du selbst anlegst.",
+      "backup": "Eine Datei mit dem, was du eingerichtet hast, geschützt durch ein Passwort."
+    },
+    "theme": {
+      "system": "Wie das System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "labels": {
+      "theme": "Erscheinungsbild",
+      "style": "Farbwelt",
+      "date": "Datum in den Listen",
+      "density": "Abstand in den Listen",
+      "font": "Schriftgröße",
+      "language": "Sprache",
+      "reader": "Lesebereich",
+      "mark": "Als gelesen markieren",
+      "undo": "Senden, rückgängig möglich für",
+      "tags": "Tags",
+      "fetch": "Abruf",
+      "profile": "Profil und Sperre",
+      "keys": "Schlüssel",
+      "cache": "Zwischenspeicher der Anhänge"
+    },
+    "density": {
+      "loose": "Locker",
+      "normal": "Normal",
+      "tight": "Eng"
+    },
+    "font": {
+      "small": "Klein",
+      "normal": "Normal",
+      "large": "Groß"
+    },
+    "lists": {
+      "threads": "Antworten zu Konversationen zusammenfassen",
+      "threadsHint": "Eine Zeile für alles, was zusammengehört, mit der Zahl der Nachrichten.",
+      "preview": "Text unter dem Betreff zeigen",
+      "group": "Nach Zeit gruppieren",
+      "groupHint": "Heute, Gestern, Diese Woche, Dieser Monat",
+      "unified": "Alle Konten gemeinsam zeigen",
+      "unifiedHint": "Posteingang, Gesendet und die übrigen Ordner aller Konten in einer Ansicht."
+    },
+    "off": "Aus",
+    "seconds": "{{count}} s",
+    "minutes": "{{count}} Min.",
+    "hour": "1 Std.",
+    "tags": {
+      "new": "Neuer Tag",
+      "namePlaceholder": "Name des Tags"
+    },
+    "security": {
+      "images": "Bilder aus dem Netz nachladen",
+      "imagesHint": "Aus: Absender erfahren nicht, dass du die Nachricht gelesen hast.",
+      "links": "Links vor dem Öffnen prüfen",
+      "linksHint": "Täuschende Adressen werden gemeldet.",
+      "attachments": "Vor gefährlichen Anhängen warnen",
+      "attachmentsHint": "Programme und doppelte Endungen wie .pdf.exe."
+    },
+    "accounts": {
+      "lead": "Die Postfächer, die Waxy abruft, und die Adressen, von denen aus du schreibst.",
+      "add": "Konto hinzufügen",
+      "edit": "Bearbeiten",
+      "remove": "Entfernen",
+      "info": "Serverdaten zeigen",
+      "incoming": "Eingang (IMAP)",
+      "outgoing": "Ausgang (SMTP)",
+      "user": "Benutzer",
+      "encryption": "Verschlüsselung",
+      "senders": "Absenderadressen",
+      "sendersHint": "Von diesen Adressen kannst du mit diesem Konto schreiben. Die Standard-Adresse steht beim Schreiben vorn, und zu jeder gehört eine eigene Signatur.",
+      "default": "Standard",
+      "makeDefault": "Als Standard",
+      "noSignature": "Keine Signatur",
+      "signature": "Signatur: {{text}}",
+      "addSender": "Absenderadresse hinzufügen",
+      "none": "Keine"
+    },
+    "rules": {
+      "count_one": "1 Regel",
+      "count_other": "{{count}} Regeln",
+      "none": "Noch keine Regeln. „Neue Regel“ legt die erste an.",
+      "new": "Neue Regel",
+      "edit": "Regel bearbeiten",
+      "when": "Wenn",
+      "then": "Dann",
+      "name": "Name",
+      "namePlaceholder": "Zum Beispiel: Rechnungen archivieren",
+      "and": "und",
+      "or": "oder",
+      "note": "Die Regel gilt für neue Nachrichten. „Auf den Posteingang anwenden“ wendet sie auf die vorhandenen an.",
+      "apply": "Auf den Posteingang anwenden",
+      "up": "Nach oben",
+      "down": "Nach unten"
+    },
+    "contacts": {
+      "count_one": "1 Adresse",
+      "count_other": "{{count}} Adressen",
+      "none": "Noch keine Adressen.",
+      "new": "Neue Adresse",
+      "key": "Schlüssel"
+    },
+    "backup": {
+      "soon": "Die Sicherungsdatei gibt es auf dem Desktop noch nicht. In der Handy-App ist sie da; die Datei folgt demselben Format, und der Desktop soll sie später lesen und schreiben können.",
+      "today": "Schon heute lässt sich sichern",
+      "contacts": "Adressen als vCard: Seite „Adressen“, „Als vCard sichern“.",
+      "keys": "OpenPGP-Schlüssel: Seite „Sicherheit“, unter „Schlüssel“."
+    }
   }
 }
