@@ -1,0 +1,372 @@
+/*
+ * The reading pane as the prototype draws it (docs/design/prototypes/desktop.html): the tool bar on top with the reply as the one button that has a field of colour, then
+ * the message in a column of its own: the subject big, who wrote it and when, the text, the attachments as a list, and the quick reply under it.
+ */
+
+.mailbox-reader {
+  background: var(--bg-elevated);
+  border-top: none;
+  border-left: none;
+}
+
+.mailbox-main.reader-right .mailbox-reader {
+  border-left: none;
+}
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tb {
+  height: 34px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.tb:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: none;
+}
+
+.tb.pri {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.tb.pri:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.07);
+}
+
+.tb.ico {
+  width: 34px;
+  padding: 0;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.tb.ico:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tb.on {
+  color: var(--accent);
+}
+
+.tb.flagged {
+  color: var(--warning);
+}
+
+.tb-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--border);
+}
+
+.tb-grow {
+  flex: 1;
+}
+
+/* A narrow pane keeps the icons and drops the words, except the reply. */
+@container (max-width: 720px) {
+  .tb:not(.pri):not(.ico) .lbl {
+    display: none;
+  }
+  .tb:not(.pri):not(.ico) {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+.reader-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.reader-msg {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 36px 24px;
+  animation: rise 0.24s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reader-msg .message-reader-subject {
+  margin: 0 0 18px;
+  padding: 0;
+  font-size: 28px;
+  font-weight: var(--hw);
+  letter-spacing: var(--hls);
+  line-height: 1.15;
+}
+
+.reader-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.reader-face {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+
+.reader-who-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.reader-who-text b {
+  font-size: 15px;
+}
+
+.reader-who-text small {
+  display: block;
+  color: var(--text-muted);
+  font-size: inherit;
+}
+
+.reader-when {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.reader-to {
+  margin: 4px 0 14px 60px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.reader-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px 60px;
+}
+
+.reader-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--r-tag);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reader-msg .message-reader-body {
+  overflow: visible;
+  border-top: none;
+  padding: 8px 0 0;
+}
+
+.reader-msg .message-reader-plaintext {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+/* The attachments: a list in a bordered field, a tile with the kind of file, the name and the size. */
+.reader-msg .attachment-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-field);
+  overflow: hidden;
+}
+
+.reader-msg .attachment-bar-label {
+  display: none;
+}
+
+.reader-msg .attachment-bar > svg {
+  display: none;
+}
+
+.reader-msg .attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+.reader-msg .attachment-chip:first-of-type {
+  border-top: none;
+}
+
+.reader-msg .attachment-open {
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.reader-msg .attachment-size {
+  font-size: 12px;
+}
+
+/* The quick reply: a field that opens the reply, where the answer is written. */
+.quick-reply {
+  width: 100%;
+  margin: 24px 0 0;
+  padding: 8px 8px 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-field);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+.quick-reply:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.quick-reply span {
+  flex: 1;
+  padding: 6px 0;
+}
+
+.message-reader-status {
+  margin: auto;
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px;
+}
+
+.quick-reply {
+  cursor: text;
+}
+
+.quick-reply:focus-within {
+  border-color: var(--accent);
+}
+
+.quick-reply input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.send-pill {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 800;
+}
+
+.send-pill:hover:not(:disabled) {
+  filter: brightness(1.07);
+  border: none;
+}
+
+.chipbtn-plain {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+}
+
+.chipbtn-plain:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: none;
+}
+
+.send-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.send-pill:disabled {
+  opacity: 0.45;
+}
+
+/* A narrow reading pane: the tool bar goes on a second line instead of over the edge, and the text has room. */
+.reader-toolbar {
+  flex-wrap: wrap;
+}
+
+.reader-who {
+  flex-wrap: wrap;
+}
+
+.reader-when {
+  flex: none;
+  white-space: nowrap;
+}
+
+@container (max-width: 560px) {
+  .reader-msg {
+    padding: 20px 16px 20px;
+  }
+
+  .reader-msg .message-reader-subject {
+    font-size: 22px;
+  }
+
+  .reader-to,
+  .reader-tags {
+    margin-left: 0;
+  }
+}

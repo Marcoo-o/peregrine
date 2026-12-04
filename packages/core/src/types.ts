@@ -1,3 +1,4 @@
+import type { StyleName } from './colourWorlds'
 import type { AuthResults } from './authResults'
 import type { SpamAssessment } from './spamScore'
 import type { ImportableAccount } from './thunderbirdPrefs'
@@ -25,21 +26,6 @@ export interface AccountSummary {
 }
 
 export type ThemeMode = 'system' | 'light' | 'dark'
-export type AccentColor =
-  | 'blue'
-  | 'indigo'
-  | 'violet'
-  | 'magenta'
-  | 'rose'
-  | 'red'
-  | 'amber'
-  | 'lime'
-  | 'green'
-  | 'teal'
-  | 'cyan'
-  | 'slate'
-  /** Uses `accentCustom` instead of a preset. */
-  | 'custom'
 export type Density = 'comfortable' | 'cozy' | 'compact'
 /** How dates are written in the message list. */
 export type DateFormat = 'relative' | 'short' | 'long' | 'iso'
@@ -72,7 +58,8 @@ export interface AppVersionInfo {
 
 export interface AppSettings {
   theme: ThemeMode
-  accentColor: AccentColor
+  /** The colour world of the interface (`lagune`, `tinte`, ...): the colours of the page, the head of the lists and the accent. */
+  style: StyleName
   density: Density
   /** 'system' follows the OS/browser locale, otherwise an explicit i18n language code. */
   language: string
@@ -94,6 +81,8 @@ export interface AppSettings {
   sidebarWidth: number
   readerPaneHeight: number
   readerPaneWidth: number
+  /** The width of the message list when the reader is on its right; the reader has the rest. */
+  listPaneWidth: number
   /** Groups the special-use folders of every account under one virtual tree node. */
   unifiedFolders: boolean
   /** Delay before an opened message is flagged \Seen. -1 disables auto-marking entirely. */
@@ -122,10 +111,6 @@ export interface AppSettings {
    */
   experimentalImapClient: boolean
 
-  /** User-defined surface and text colours as JSON; empty object means the built-in scheme. */
-  customTheme: string
-  /** Free accent colour as `#rrggbb`; only in effect while accentColor is 'custom'. */
-  accentCustom: string
   /** Scales every font size in the app. 1 is the default; 0.85 to 1.4 are offered. */
   fontScale: number
   dateFormat: DateFormat
@@ -192,9 +177,7 @@ export interface ProfileSummary {
   encrypted: boolean
 }
 
-export type ProfileUnlockResult =
-  | { ok: true }
-  | { ok: false; reason: 'wrongPassword' | 'notFound' | 'openFailed' }
+export type ProfileUnlockResult = { ok: true } | { ok: false; reason: 'wrongPassword' | 'notFound' | 'openFailed' }
 
 /** Result of looking for a Thunderbird installation. */
 export interface ThunderbirdScanResult {
@@ -344,9 +327,7 @@ export interface TaskInput {
 /** Where a set of server settings came from. Shown, because it says how much to trust it. */
 export type DiscoverySource = 'provider' | 'wellKnown' | 'mozilla' | 'srv'
 
-export type DiscoveryResult =
-  | { found: false }
-  | { found: true; source: DiscoverySource; config: DiscoveredConfig }
+export type DiscoveryResult = { found: false } | { found: true; source: DiscoverySource; config: DiscoveredConfig }
 
 /**
  * How a listing treats messages that were put aside.
@@ -538,9 +519,7 @@ export interface AccountKeyInfo {
  * Thunderbird's rings are found by the app; a file is chosen by the user. Both end up in the
  * same mapping, so the distinction only has to survive as far as reading the bytes.
  */
-export type KeyImportSource =
-  | { kind: 'thunderbird'; profilePath?: string }
-  | { kind: 'file'; path: string }
+export type KeyImportSource = { kind: 'thunderbird'; profilePath?: string } | { kind: 'file'; path: string }
 
 export interface KeyImportResult {
   fingerprint: string
@@ -558,25 +537,8 @@ export interface Contact {
   frequency: number
 }
 
-export type FilterConditionField =
-  | 'from'
-  | 'to'
-  | 'cc'
-  | 'subject'
-  | 'body'
-  | 'sizeBytes'
-  | 'hasAttachment'
-export type FilterOperator =
-  | 'contains'
-  | 'notContains'
-  | 'equals'
-  | 'startsWith'
-  | 'endsWith'
-  | 'regex'
-  | 'greaterThan'
-  | 'lessThan'
-  | 'isTrue'
-  | 'isFalse'
+export type FilterConditionField = 'from' | 'to' | 'cc' | 'subject' | 'body' | 'sizeBytes' | 'hasAttachment'
+export type FilterOperator = 'contains' | 'notContains' | 'equals' | 'startsWith' | 'endsWith' | 'regex' | 'greaterThan' | 'lessThan' | 'isTrue' | 'isFalse'
 export type FilterMatchMode = 'all' | 'any'
 export type FilterActionType = 'move' | 'markRead' | 'flag' | 'delete' | 'markUnread' | 'stop'
 

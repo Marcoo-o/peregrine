@@ -1,10 +1,11 @@
 import type { SqlDb } from '../sqlDb'
 import type { AppSettings } from '@waxy/core/types'
+import { DEFAULT_STYLE } from '@waxy/core/colourWorlds'
 import { DEFAULT_COLUMNS } from '@waxy/core/messageColumns'
 
 export const defaultAppSettings: AppSettings = {
   theme: 'system',
-  accentColor: 'blue',
+  style: DEFAULT_STYLE,
   density: 'comfortable',
   language: 'system',
   notificationsEnabled: true,
@@ -14,14 +15,15 @@ export const defaultAppSettings: AppSettings = {
   notificationQuietTo: '',
   dayStartHour: 4,
   dailyTagKeyword: '',
-  readerPosition: 'bottom',
-  sidebarWidth: 240,
+  readerPosition: 'right',
+  sidebarWidth: 248,
   readerPaneHeight: 420,
   readerPaneWidth: 620,
+  listPaneWidth: 408,
   unifiedFolders: true,
   markReadDelayMs: 0,
   blockRemoteImages: true,
-  showPreviewText: false,
+  showPreviewText: true,
   subjectOnly: false,
   sortField: 'date',
   sortDirection: 'desc',
@@ -30,8 +32,6 @@ export const defaultAppSettings: AppSettings = {
   signByDefault: false,
   experimentalImapClient: false,
 
-  accentCustom: '#4f7cff',
-  customTheme: '{}',
   fontScale: 1,
   dateFormat: 'relative',
   messageColumns: JSON.stringify(DEFAULT_COLUMNS),
@@ -55,7 +55,7 @@ type SettingKind = 'string' | 'boolean' | 'number'
 
 const SETTING_KINDS: Record<keyof AppSettings, SettingKind> = {
   theme: 'string',
-  accentColor: 'string',
+  style: 'string',
   density: 'string',
   language: 'string',
   notificationsEnabled: 'boolean',
@@ -69,6 +69,7 @@ const SETTING_KINDS: Record<keyof AppSettings, SettingKind> = {
   sidebarWidth: 'number',
   readerPaneHeight: 'number',
   readerPaneWidth: 'number',
+  listPaneWidth: 'number',
   unifiedFolders: 'boolean',
   markReadDelayMs: 'number',
   blockRemoteImages: 'boolean',
@@ -81,8 +82,6 @@ const SETTING_KINDS: Record<keyof AppSettings, SettingKind> = {
   signByDefault: 'boolean',
   experimentalImapClient: 'boolean',
 
-  accentCustom: 'string',
-  customTheme: 'string',
   fontScale: 'number',
   dateFormat: 'string',
   messageColumns: 'string',
@@ -125,10 +124,7 @@ export async function getAppSettings(db: SqlDb): Promise<AppSettings> {
   return settings
 }
 
-export async function updateAppSettings(
-  db: SqlDb,
-  patch: Partial<AppSettings>
-): Promise<AppSettings> {
+export async function updateAppSettings(db: SqlDb, patch: Partial<AppSettings>): Promise<AppSettings> {
   const entries = Object.entries(patch)
     .filter(([key]) => key in SETTING_KINDS)
     .map(([k, v]) => [k, String(v)] as [string, string])

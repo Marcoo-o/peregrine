@@ -1,0 +1,420 @@
+/*
+ * The list of messages as the prototype draws it (docs/design/prototypes/desktop.html): the head is the colour world's own (`--hero`, the colours laid over each
+ * other that the phone draws as well), with the title big on it and the filters as chips; the table below it is quieter, and a row is a rounded field and not a ruled line.
+ * It is read after styles.css and sets over it what the head and the rows had; nothing here moves a button or changes what the list can do.
+ */
+
+/* The head of the list: the greeting (or the name of the place) and what is new, the search, the three filters. Its foot is cut by the page, rounded. */
+.mailbox-list {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+
+.list-hero {
+  position: relative;
+  flex: none;
+  padding: 16px 16px 26px;
+  background: var(--hero);
+  color: var(--hero-text);
+}
+
+.list-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  background: var(--bg);
+  border-radius: 22px 22px 0 0;
+}
+
+.hero-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-hero h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: var(--hw);
+  letter-spacing: var(--hls);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-hero.selecting h1 {
+  font-size: 22px;
+}
+
+.list-hero p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.chipbtn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-av);
+  background: var(--hero-chip);
+  color: var(--hero-text);
+  transition: background 0.12s;
+}
+
+.chipbtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hero-text) 26%, transparent);
+  border: none;
+}
+
+.hero-search {
+  margin-top: 12px;
+}
+
+.hero-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-field);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.hero-field > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.hero-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.hero-field:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--hero-text) 70%, transparent);
+}
+
+.field-button {
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+}
+
+.hero-filters {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hero-filters button {
+  flex: 1;
+  height: 32px;
+  min-width: 0;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid color-mix(in srgb, var(--hero-text) 40%, transparent);
+  border-radius: var(--r-ctl);
+  background: none;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.hero-filters button:hover {
+  background: color-mix(in srgb, var(--hero-text) 12%, transparent);
+}
+
+.hero-filters button[data-active='on'] {
+  border-color: var(--hero-text);
+  background: color-mix(in srgb, var(--hero-text) 16%, transparent);
+  font-weight: 800;
+}
+
+.list-hero .saved-search-chip {
+  color: inherit;
+  background: var(--hero-chip);
+  border-color: transparent;
+}
+
+/* The bar to sort by, above the cards. */
+.message-sortbar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  padding: 0 16px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.message-sortbar .grow {
+  flex: 1;
+}
+
+.message-sort-field select {
+  padding: 0.15rem 1.4rem 0.15rem 0.6rem;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.message-sort-field select:hover {
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.message-sortbar .icon-button {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+.message-table-body {
+  padding: 0.2rem 0.4rem 0.5rem;
+}
+
+/* ---- the card: the picture of the sender, and beside it who and when, the subject and the beginning of the text. */
+.message-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 0 14px;
+  border: none;
+  border-radius: 16px;
+  font-size: var(--list-font);
+  box-shadow: none;
+}
+
+.message-row:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.message-row.selected {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.message-row.active {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.message-row-account {
+  position: absolute;
+  left: 3px;
+  top: 22%;
+  width: 4px;
+  height: 56%;
+  border-radius: 2px;
+}
+
+.card-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.card-tick {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.message-table[data-multi='on'] .message-row.selected .card-tick {
+  display: grid;
+}
+
+.card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.card-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.card-who b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.message-row-date {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.message-row.unread .card-who b,
+.message-row.unread .message-row-subject {
+  font-weight: 800;
+}
+
+.message-row.unread .message-row-date {
+  margin-right: 14px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-subject .message-row-subject {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.card-subject .message-row-attachment,
+.card-subject .message-row-flag {
+  flex: none;
+  display: flex;
+  color: var(--text-muted);
+}
+
+.card-subject .message-row-flag {
+  color: var(--warning);
+}
+
+.card-preview {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  display: block;
+  text-overflow: ellipsis;
+  flex: none;
+}
+
+.card-unread-dot {
+  position: absolute;
+  right: 12px;
+  top: 17px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* What the pointer finds on a card, over the date: flag and delete, in a small raised field. */
+.card-hover {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  display: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.35);
+}
+
+.message-row:hover .card-hover {
+  display: flex;
+}
+
+.message-row:hover .message-row-date,
+.message-row:hover .card-unread-dot {
+  visibility: hidden;
+}
+
+.card-hover .flag-button,
+.card-hover .row-delete-button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+.card-hover .flag-button.flagged {
+  color: var(--warning);
+}
+
+.card-hover .flag-button:hover:not(:disabled),
+.card-hover .row-delete-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The line that names a group of messages (today, yesterday, ...) and folds them away. */
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 12px 6px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.group-head:hover:not(:disabled) {
+  border: none;
+  color: var(--text);
+}
+
+.group-head svg {
+  transition: transform 0.18s;
+}
+
+.group-head.folded svg {
+  transform: rotate(-90deg);
+}
+
+.group-count {
+  margin-left: auto;
+  font-weight: 600;
+}

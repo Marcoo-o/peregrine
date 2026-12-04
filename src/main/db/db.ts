@@ -5,14 +5,8 @@ import { migration003FilterRules } from './migrations/003_filter_rules'
 import { migration004Contacts } from './migrations/004_contacts'
 import { migration005PgpKeys } from './migrations/005_pgp_keys'
 import { applyAccountSettingsColumns, migration006Settings } from './migrations/006_settings'
-import {
-  applyFilterRuleMigration,
-  migration007FilterRulesV2
-} from './migrations/007_filter_rules_v2'
-import {
-  applyFtsRecipientsMigration,
-  migration008FtsRecipients
-} from './migrations/008_fts_recipients'
+import { applyFilterRuleMigration, migration007FilterRulesV2 } from './migrations/007_filter_rules_v2'
+import { applyFtsRecipientsMigration, migration008FtsRecipients } from './migrations/008_fts_recipients'
 import { applyPgpSourceMigration } from './migrations/009_pgp_source'
 import { applyIdentitiesMigration, migration010Identities } from './migrations/010_identities'
 import { migration011Tags } from './migrations/011_tags'
@@ -26,6 +20,7 @@ import { applyPgpKeyringMigration } from './migrations/018_pgp_keyring'
 import { applyPendingMoveMigration } from './migrations/019_pending_move'
 import { applyCountIndexMigration } from './migrations/020_count_index'
 import { applyAccountColorsMigration } from './migrations/021_account_colors'
+import { migration022SendGrace } from './migrations/022_send_grace'
 import { BetterSqliteDb } from './sqlDb'
 
 let db: BetterSqliteDb | null = null
@@ -41,9 +36,7 @@ let db: BetterSqliteDb | null = null
 function backfillFtsIfNeeded(database: Database.Database): void {
   const messageCount = (database.prepare('SELECT COUNT(*) as c FROM messages').get() as { c: number }).c
   if (messageCount === 0) return
-  const docsizeCount = (
-    database.prepare('SELECT COUNT(*) as c FROM messages_fts_docsize').get() as { c: number }
-  ).c
+  const docsizeCount = (database.prepare('SELECT COUNT(*) as c FROM messages_fts_docsize').get() as { c: number }).c
   if (docsizeCount === 0) {
     database.exec(`INSERT INTO messages_fts(messages_fts) VALUES('rebuild')`)
   }
@@ -109,6 +102,7 @@ function migrate(db: Database.Database): void {
   applyPendingMoveMigration(db)
   applyCountIndexMigration(db)
   applyAccountColorsMigration(db)
+  db.exec(migration022SendGrace)
   backfillFtsIfNeeded(db)
 }
 

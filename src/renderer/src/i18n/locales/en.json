@@ -158,6 +158,9 @@
       "account": "Account",
       "folder": "Folder"
     },
+    "sortBy": "Sort by",
+    "sortAscending": "Ascending",
+    "sortDescending": "Descending",
     "specialUse": {
       "inbox": "Inbox",
       "drafts": "Drafts",
@@ -187,7 +190,29 @@
     "print": "Print …",
     "saveAsPdf": "Save as PDF …",
     "pdfSaved": "Saved as PDF: {{path}}",
-    "printFailed": "Printing failed"
+    "printFailed": "Printing failed",
+    "sectionAccounts": "Account",
+    "sectionFolders": "Folders",
+    "allAccounts": "All accounts",
+    "greetingMorning": "Good morning",
+    "greetingDay": "Good day",
+    "greetingEvening": "Good evening",
+    "unreadHere_one": "1 unread message",
+    "unreadHere_other": "{{count}} unread messages",
+    "nothingNew": "Nothing new.",
+    "filters": "Filters",
+    "commandPlaceholder": "Search or type a command …",
+    "quickReply": "Quick reply …",
+    "group": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "This week",
+      "month": "This month",
+      "older": "Older"
+    },
+    "shortcutsButton": "Shortcuts ?",
+    "sectionTags": "Tags",
+    "quickReplyOpen": "Open in the writing window"
   },
   "compose": {
     "from": "From",
@@ -243,7 +268,12 @@
       "h2": "Heading 2",
       "h3": "Heading 3"
     },
-    "sendLater": "Send later …"
+    "sendLater": "Send later …",
+    "minimize": "Minimise",
+    "restore": "Open again",
+    "larger": "Larger",
+    "smaller": "Smaller",
+    "closeUnsaved": "The draft could not be saved. Close anyway? What was written will be lost."
   },
   "settings": {
     "title": "Settings",
@@ -392,20 +422,14 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "accentColor": "Accent color",
-    "accentOption": {
-      "blue": "Blue",
-      "teal": "Teal",
-      "violet": "Violet",
-      "amber": "Amber",
-      "rose": "Rose",
-      "indigo": "Indigo",
-      "magenta": "Magenta",
-      "red": "Red",
-      "lime": "Lime",
-      "green": "Green",
-      "cyan": "Cyan",
-      "slate": "Slate"
+    "style": "Color world",
+    "styleOption": {
+      "lagune": "Lagoon",
+      "tinte": "Ink",
+      "beerenglut": "Berry glow",
+      "abendhimmel": "Evening sky",
+      "nebel": "Mist",
+      "waldlicht": "Forest light"
     },
     "density": "Density",
     "densityOption": {
@@ -443,7 +467,6 @@
     "syncIntervalHint": "The inbox is watched continuously anyway. This setting covers all other folders.",
     "pgpSignByDefault": "Sign outgoing messages by default",
     "pgpSignHint": "A signature proves the message is from you and was not altered in transit. It encrypts nothing, the content stays readable to everyone.",
-    "accentCustom": "Pick your own colour",
     "fontScale": "Text size",
     "fontScaleHint": "Scales the whole interface, not just the message text.",
     "dateFormat": "Date format in the list",
@@ -466,8 +489,6 @@
     "columnsReset": "Restore defaults",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "customTheme": "Custom colours",
-    "customThemeHint": "Overrides individual colours of the chosen theme. Colours you do not set stay as the theme defines them.",
     "themeToken": {
       "bg": "Background",
       "bgElevated": "Surfaces (lists, cards)",
@@ -903,35 +924,6 @@
     "quietHint": "Nothing appears during this window. Across midnight is allowed (22:00 to 07:00). Held-back notifications are not delivered later, mail from 3 a.m. is no longer new at 7.",
     "perAccount": "Accounts",
     "perAccountHint": "Unticked accounts stay silent. An account added later notifies again."
-  },
-  "daily": {
-    "title": "Today",
-    "openCount_one": "1 open",
-    "openCount_other": "{{count}} open",
-    "newTask": "Add a task …",
-    "addItem": "Add an item …",
-    "empty": "Nothing for today. Type an item here, or add a message from its context menu.",
-    "addToToday": "Add to today",
-    "added": "Added to today",
-    "addFailed": "Could not add it",
-    "openMail": "Open the message",
-    "deferTomorrow": "Move to tomorrow",
-    "deferred": "Moved to tomorrow",
-    "dragHint": "Drag the handle to reorder",
-    "deleteTask": "Delete task",
-    "deleteItem": "Remove item",
-    "recurrenceTitle": "Repeat",
-    "fromMail": "From the mailbox",
-    "fromMailHint": "Messages carrying the configured tag. They leave this list when the tag goes, not by being ticked here.",
-    "recurrence": {
-      "once": "Once",
-      "daily": "Daily",
-      "weekdays": "Weekdays",
-      "weekly": "Every {{day}}",
-      "monthly": "Monthly on the {{day}}"
-    },
-    "mailGone": "The message this refers to can no longer be found",
-    "notesPlaceholder": "Note …"
   },
   "dailySettings": {
     "tag": "Tag for the daily list",

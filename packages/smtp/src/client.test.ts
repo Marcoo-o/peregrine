@@ -4,7 +4,7 @@ import { SmtpClient, type LogEvent, type OutgoingMessage, type SmtpOptions } fro
 import { SmtpError } from './errors'
 
 const bytes = (text: string): Uint8Array => Uint8Array.from(text, (c) => c.charCodeAt(0))
-const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text)
+const _utf8 = (text: string): Uint8Array => new TextEncoder().encode(text)
 
 function setup(options: Partial<SmtpOptions> = {}, server = new FakeSmtpServer()) {
   const log: LogEvent[] = []

@@ -65,15 +65,7 @@ function Row(props: {
  * the name and under it the address when it is not what the name says already, how many messages are not read, a warning when it is not connected, and a tick
  * where the list is of this one. They are under each other, so that every account is seen however many there are and however long its name is.
  */
-function Scope(props: {
-  label: string
-  detail?: string
-  color?: string
-  count: number
-  chosen: boolean
-  connected?: boolean
-  onPress: () => void
-}) {
+function Scope(props: { label: string; detail?: string; color?: string; count: number; chosen: boolean; connected?: boolean; onPress: () => void }) {
   const styles = useStyles()
   const { colors } = useTheme()
   return (
@@ -126,7 +118,6 @@ export function Sidebar(props: {
   onSettings: () => void
 }) {
   const styles = useStyles()
-  const { colors } = useTheme()
   // Closed accounts by their id, and closed folders by the id of the account and their path, so that they do not clash.
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
   const toggle = (key: string) =>
@@ -226,7 +217,6 @@ export function Sidebar(props: {
             ))}
           </>
         ) : null}
-
 
         <View style={styles.sidebarDivider} />
         <Row label={t('Konten')} icon="folder" depth={0} chosen={false} count={0} onPress={props.onAccounts} />

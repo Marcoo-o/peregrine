@@ -1,20 +1,11 @@
 import type { SqlDb } from '../db/sqlDb'
 import { simpleParser } from 'mailparser'
 import type { MessageDetail, PgpStatus } from '@waxy/core/types'
-import {
-  listAccountPrivateKeys,
-  listContactPublicKeysByEmail
-} from '../db/repositories/pgpKeysRepo'
+import { listAccountPrivateKeys, listContactPublicKeysByEmail } from '../db/repositories/pgpKeysRepo'
 import { getMessageRawSource } from '../db/repositories/messagesRepo'
-import { listAttachments } from '../db/repositories/attachmentsRepo'
+import { hasUncachedAttachments, listAttachments } from '../db/repositories/attachmentsRepo'
 import { persistAttachments } from '../attachments/persist'
-import {
-  decryptAndVerify,
-  PGP_MESSAGE_MARKER,
-  verifyCleartextMessage,
-  verifyDetachedSignature,
-  type SignatureCheck
-} from './pgpService'
+import { decryptAndVerify, PGP_MESSAGE_MARKER, verifyCleartextMessage, verifyDetachedSignature, type SignatureCheck } from './pgpService'
 import { isInlineCleartextSigned, parsePgpMime } from '@waxy/core/pgpMimeParser'
 
 /**
@@ -54,19 +45,14 @@ async function bodiesFromEntity(
 
   // Attachments inside the envelope only exist once it is opened; they are stored the first
   // time round so that opening and saving them works like it does for any other message.
-  if (parsed.attachments.length > 0 && (await listAttachments(db, detail.id)).length === 0) {
+  if (parsed.attachments.length > 0 && ((await listAttachments(db, detail.id)).length === 0 || (await hasUncachedAttachments(db, detail.id)))) {
     await persistAttachments(db, accountId, detail.id, parsed.attachments)
   }
 
   return { textBody: parsed.text ?? null, htmlBody: parsed.html || null }
 }
 
-async function readEncrypted(
-  db: SqlDb,
-  accountId: string,
-  detail: MessageDetail,
-  ciphertext: string
-): Promise<MessageDetail> {
+async function readEncrypted(db: SqlDb, accountId: string, detail: MessageDetail, ciphertext: string): Promise<MessageDetail> {
   const accountKeys = await listAccountPrivateKeys(db, accountId)
   if (accountKeys.length === 0) return { ...detail, pgpStatus: 'encrypted-failed' }
 
@@ -85,13 +71,7 @@ async function readEncrypted(
   }
 }
 
-async function readSigned(
-  db: SqlDb,
-  accountId: string,
-  detail: MessageDetail,
-  signedEntity: string,
-  signature: string
-): Promise<MessageDetail> {
+async function readSigned(db: SqlDb, accountId: string, detail: MessageDetail, signedEntity: string, signature: string): Promise<MessageDetail> {
   const check = await verifyDetachedSignature(signedEntity, signature, await senderKeys(db, detail))
   const bodies = await bodiesFromEntity(db, accountId, detail, signedEntity)
 
@@ -104,16 +84,9 @@ async function readSigned(
 }
 
 /** The inline forms older clients still send; kept working alongside PGP/MIME. */
-async function readInline(
-  db: SqlDb,
-  accountId: string,
-  detail: MessageDetail
-): Promise<MessageDetail> {
+async function readInline(db: SqlDb, accountId: string, detail: MessageDetail): Promise<MessageDetail> {
   if (isInlineCleartextSigned(detail.textBody)) {
-    const { plaintext, signature } = await verifyCleartextMessage(
-      detail.textBody as string,
-      await senderKeys(db, detail)
-    )
+    const { plaintext, signature } = await verifyCleartextMessage(detail.textBody as string, await senderKeys(db, detail))
     return { ...detail, textBody: plaintext, htmlBody: null, pgpStatus: signedStatus(signature) }
   }
 
@@ -135,11 +108,7 @@ async function readInline(
   }
 }
 
-export async function readPgpMessage(
-  db: SqlDb,
-  accountId: string,
-  detail: MessageDetail
-): Promise<MessageDetail> {
+export async function readPgpMessage(db: SqlDb, accountId: string, detail: MessageDetail): Promise<MessageDetail> {
   try {
     const source = await getMessageRawSource(db, detail.id)
     if (source) {

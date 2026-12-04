@@ -1,25 +1,14 @@
 import type { SqlDb } from '../db/sqlDb'
 import { app, BrowserWindow, Notification, type WebContents } from 'electron'
 import { IpcChannels } from '@shared/ipcContracts'
-import type {
-  AccountConnectionStateEvent,
-  ComposeInput,
-  ConnectionState,
-  MailNewEvent,
-  MessageSummary,
-  SyncProgressEvent
-} from '@waxy/core/types'
-import {
-  parseMutedAccounts,
-  shouldNotify,
-  type NotificationPolicy
-} from '@waxy/core/notificationPolicy'
+import type { AccountConnectionStateEvent, ComposeInput, ConnectionState, MailNewEvent, MessageSummary, SyncProgressEvent } from '@waxy/core/types'
+import { parseMutedAccounts, shouldNotify, type NotificationPolicy } from '@waxy/core/notificationPolicy'
 import { notificationTexts } from './notificationTexts'
 import { SnoozeScheduler } from './SnoozeScheduler'
 import { OfflineQueue } from './OfflineQueue'
 import { enqueueAction } from '../db/repositories/pendingActionsRepo'
 import type { PendingActionKind, PendingPayload } from '@waxy/core/pendingActions'
-import { getMessageByUid, getMessageSummaryById } from '../db/repositories/messagesRepo'
+import { getMessageSummaryById } from '../db/repositories/messagesRepo'
 import { getAccount, listAccounts } from '../db/repositories/accountsRepo'
 import { getAppSettings } from '../db/repositories/appSettingsRepo'
 import { getFolderByPath, listFolders } from '../db/repositories/foldersRepo'
@@ -92,12 +81,7 @@ export class AccountManager {
    * locally either way, because the interface must not pretend nothing happened, and this is
    * makes sure the server hears about it too.
    */
-  async enqueueOffline(
-    accountId: string,
-    kind: PendingActionKind,
-    payload: PendingPayload,
-    dueAt: number | null = null
-  ): Promise<void> {
+  async enqueueOffline(accountId: string, kind: PendingActionKind, payload: PendingPayload, dueAt: number | null = null): Promise<void> {
     await enqueueAction(this.db, accountId, kind, payload, dueAt)
     await this.offline.notify()
     if (dueAt !== null) await this.armDueTimer()
@@ -153,12 +137,7 @@ export class AccountManager {
    * not wait for rules that talk to the server. And again afterwards, because by then the
    * arrivals may sit in a different folder.
    */
-  private async announceArrivals(
-    accountId: string,
-    folderId: string,
-    imap: ImapSession,
-    newMessages: NewMessageRef[]
-  ): Promise<void> {
+  private async announceArrivals(accountId: string, folderId: string, imap: ImapSession, newMessages: NewMessageRef[]): Promise<void> {
     if (newMessages.length === 0) return
     this.emitMailNew({ accountId, folderId, count: newMessages.length })
 
@@ -167,15 +146,12 @@ export class AccountManager {
 
     // A summary carries its current folder, so one lookup answers both questions: is the
     // message still there, and what does it say.
-    const remaining = (
-      await Promise.all(newMessages.map((ref) => getMessageSummaryById(this.db, ref.id)))
-    ).filter((summary): summary is MessageSummary => summary?.folderId === folderId)
+    const remaining = (await Promise.all(newMessages.map((ref) => getMessageSummaryById(this.db, ref.id)))).filter(
+      (summary): summary is MessageSummary => summary?.folderId === folderId
+    )
     if (remaining.length === 0) return
 
-    await this.notifyNewMail(
-      { accountId, folderId, count: remaining.length },
-      remaining[remaining.length - 1]
-    )
+    await this.notifyNewMail({ accountId, folderId, count: remaining.length }, remaining[remaining.length - 1])
   }
 
   private emitSyncProgress(event: SyncProgressEvent): void {
@@ -207,10 +183,7 @@ export class AccountManager {
 
     const notification = new Notification({
       title: preview && event.count === 1 ? sender || accountName : accountName,
-      body:
-        event.count === 1 && preview
-          ? preview.subject || texts.newMail
-          : texts.newMailCount(event.count),
+      body: event.count === 1 && preview ? preview.subject || texts.newMail : texts.newMailCount(event.count),
       subtitle: event.count === 1 ? accountName : undefined
     })
 
@@ -258,9 +231,7 @@ export class AccountManager {
         await this.startAccount(account.id)
       }
     }
-    await Promise.all(
-      Array.from({ length: Math.min(START_CONCURRENCY, accounts.length) }, worker)
-    )
+    await Promise.all(Array.from({ length: Math.min(START_CONCURRENCY, accounts.length) }, worker))
   }
 
   async startAccount(accountId: string): Promise<void> {
@@ -281,10 +252,7 @@ export class AccountManager {
       password: secrets.imapPassword
     }
     const { experimentalImapClient } = await getAppSettings(this.db)
-    const imap = createImapSession(
-      { ...connectionOptions, label: account.emailAddress },
-      experimentalImapClient
-    )
+    const imap = createImapSession({ ...connectionOptions, label: account.emailAddress }, experimentalImapClient)
     const smtp = new SmtpClient({
       host: account.smtpHost,
       port: account.smtpPort,
@@ -309,12 +277,7 @@ export class AccountManager {
 
       const inbox = await getFolderByPath(this.db, accountId, 'INBOX')
       if (inbox) {
-        const { folderId, newMessages } = await syncFolderEnvelopes(
-          this.db,
-          accountId,
-          imap,
-          'INBOX'
-        )
+        const { folderId, newMessages } = await syncFolderEnvelopes(this.db, accountId, imap, 'INBOX')
         await applyFilterRules(this.db, accountId, folderId, imap, newMessages)
       }
 
@@ -341,9 +304,8 @@ export class AccountManager {
       imap.watchMailbox('INBOX', () => {
         const current = this.runtimes.get(accountId)?.imap
         if (!current) return
-        void syncFolderEnvelopes(this.db, accountId, current, 'INBOX').then(
-          ({ folderId, newMessages }) =>
-            this.announceArrivals(accountId, folderId, current, newMessages)
+        void syncFolderEnvelopes(this.db, accountId, current, 'INBOX').then(({ folderId, newMessages }) =>
+          this.announceArrivals(accountId, folderId, current, newMessages)
         )
       })
 
@@ -457,12 +419,7 @@ export class AccountManager {
           total: folders.length
         })
         try {
-          const { folderId, newCount, newMessages } = await syncFolderEnvelopes(
-            this.db,
-            accountId,
-            imap,
-            folder.imapPath
-          )
+          const { folderId, newCount, newMessages } = await syncFolderEnvelopes(this.db, accountId, imap, folder.imapPath)
           synced += 1
 
           // Only inbox arrivals are announced and filtered: mail that the server itself
@@ -472,10 +429,7 @@ export class AccountManager {
             await this.announceArrivals(accountId, folderId, imap, newMessages)
           }
         } catch (err) {
-          console.error(
-            `background sync of ${folder.imapPath} failed:`,
-            err instanceof Error ? err.message : err
-          )
+          console.error(`background sync of ${folder.imapPath} failed:`, err instanceof Error ? err.message : err)
         }
       }
 
@@ -531,9 +485,7 @@ export class AccountManager {
     runtime.syncTimer = setTimeout(() => {
       const current = this.runtimes.get(accountId)
       if (!current || current.stopped) return
-      const round = getAppSettings(this.db).then((settings) =>
-        settings.syncIntervalMinutes > 0 ? this.syncAccountFolders(accountId) : 0
-      )
+      const round = getAppSettings(this.db).then((settings) => (settings.syncIntervalMinutes > 0 ? this.syncAccountFolders(accountId) : 0))
       void round
         .catch((err) => {
           console.error('background sync failed:', err instanceof Error ? err.message : err)

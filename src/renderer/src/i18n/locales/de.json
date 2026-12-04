@@ -158,6 +158,9 @@
       "account": "Konto",
       "folder": "Ordner"
     },
+    "sortBy": "Sortieren nach",
+    "sortAscending": "Aufsteigend",
+    "sortDescending": "Absteigend",
     "specialUse": {
       "inbox": "Posteingang",
       "drafts": "Entwürfe",
@@ -187,7 +190,29 @@
     "print": "Drucken …",
     "saveAsPdf": "Als PDF sichern …",
     "pdfSaved": "Als PDF gesichert: {{path}}",
-    "printFailed": "Drucken fehlgeschlagen"
+    "printFailed": "Drucken fehlgeschlagen",
+    "sectionAccounts": "Konto",
+    "sectionFolders": "Ordner",
+    "allAccounts": "Alle Konten",
+    "greetingMorning": "Guten Morgen",
+    "greetingDay": "Guten Tag",
+    "greetingEvening": "Guten Abend",
+    "unreadHere_one": "1 ungelesene Nachricht",
+    "unreadHere_other": "{{count}} ungelesene Nachrichten",
+    "nothingNew": "Nichts Neues.",
+    "filters": "Filter",
+    "commandPlaceholder": "Suchen oder Befehl eingeben …",
+    "quickReply": "Schnell antworten …",
+    "group": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "week": "Diese Woche",
+      "month": "Dieser Monat",
+      "older": "Älter"
+    },
+    "shortcutsButton": "Tastenkürzel ?",
+    "sectionTags": "Tags",
+    "quickReplyOpen": "Im Fenster öffnen"
   },
   "compose": {
     "from": "Von",
@@ -243,7 +268,12 @@
       "h2": "Überschrift 2",
       "h3": "Überschrift 3"
     },
-    "sendLater": "Später senden …"
+    "sendLater": "Später senden …",
+    "minimize": "Ablegen",
+    "restore": "Wieder öffnen",
+    "larger": "Größer",
+    "smaller": "Kleiner",
+    "closeUnsaved": "Der Entwurf konnte nicht gesichert werden. Trotzdem schließen? Was geschrieben wurde, geht dann verloren."
   },
   "settings": {
     "title": "Einstellungen",
@@ -392,20 +422,14 @@
       "light": "Hell",
       "dark": "Dunkel"
     },
-    "accentColor": "Akzentfarbe",
-    "accentOption": {
-      "blue": "Blau",
-      "teal": "Petrol",
-      "violet": "Violett",
-      "amber": "Bernstein",
-      "rose": "Rosé",
-      "indigo": "Indigo",
-      "magenta": "Magenta",
-      "red": "Rot",
-      "lime": "Limette",
-      "green": "Grün",
-      "cyan": "Türkis",
-      "slate": "Schiefer"
+    "style": "Farbwelt",
+    "styleOption": {
+      "lagune": "Lagune",
+      "tinte": "Tinte",
+      "beerenglut": "Beerenglut",
+      "abendhimmel": "Abendhimmel",
+      "nebel": "Nebel",
+      "waldlicht": "Waldlicht"
     },
     "density": "Dichte",
     "densityOption": {
@@ -443,7 +467,6 @@
     "syncIntervalHint": "Der Posteingang wird ohnehin laufend überwacht. Diese Einstellung betrifft alle übrigen Ordner.",
     "pgpSignByDefault": "Ausgehende Nachrichten standardmäßig signieren",
     "pgpSignHint": "Eine Signatur belegt, dass die Nachricht von dir stammt und unterwegs nicht verändert wurde. Sie verschlüsselt nichts, der Inhalt bleibt für alle lesbar.",
-    "accentCustom": "Eigene Farbe wählen",
     "fontScale": "Schriftgröße",
     "fontScaleHint": "Skaliert die gesamte Oberfläche, nicht nur den Nachrichtentext.",
     "dateFormat": "Datumsformat in der Liste",
@@ -466,8 +489,6 @@
     "columnsReset": "Standard wiederherstellen",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
-    "customTheme": "Eigene Farben",
-    "customThemeHint": "Überschreibt einzelne Farben des gewählten Designs. Nicht gesetzte Farben bleiben wie im Design.",
     "themeToken": {
       "bg": "Hintergrund",
       "bgElevated": "Flächen (Listen, Karten)",
@@ -903,35 +924,6 @@
     "quietHint": "In dieser Zeit erscheint nichts. Über Mitternacht hinweg ist erlaubt (22:00 bis 07:00). Zurückgehaltene Hinweise werden nicht nachgeholt, eine Nachricht von 3 Uhr ist um 7 Uhr nicht mehr neu.",
     "perAccount": "Konten",
     "perAccountHint": "Abgewählte Konten bleiben still. Ein später angelegtes Konto meldet sich wieder."
-  },
-  "daily": {
-    "title": "Heute",
-    "openCount_one": "1 offen",
-    "openCount_other": "{{count}} offen",
-    "newTask": "Aufgabe hinzufügen …",
-    "addItem": "Punkt hinzufügen …",
-    "empty": "Nichts für heute. Punkte hier eintragen, oder eine Mail über das Kontextmenü hinzufügen.",
-    "addToToday": "Auf die Tagesliste",
-    "added": "Auf die Tagesliste gesetzt",
-    "addFailed": "Konnte nicht hinzugefügt werden",
-    "openMail": "Zugehörige Nachricht öffnen",
-    "deferTomorrow": "Auf morgen schieben",
-    "deferred": "Auf morgen verschoben",
-    "dragHint": "Zum Umsortieren am Griff ziehen",
-    "deleteTask": "Aufgabe löschen",
-    "deleteItem": "Punkt entfernen",
-    "recurrenceTitle": "Wiederholung",
-    "fromMail": "Aus dem Postfach",
-    "fromMailHint": "Nachrichten mit dem eingestellten Schlagwort. Sie verschwinden hier, sobald das Schlagwort weg ist, nicht durch ein Häkchen.",
-    "recurrence": {
-      "once": "Einmalig",
-      "daily": "Täglich",
-      "weekdays": "Werktags",
-      "weekly": "Jeden {{day}}",
-      "monthly": "Monatlich am {{day}}."
-    },
-    "mailGone": "Die zugehörige Nachricht ist nicht mehr auffindbar",
-    "notesPlaceholder": "Notiz …"
   },
   "dailySettings": {
     "tag": "Schlagwort für die Tagesliste",

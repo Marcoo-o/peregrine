@@ -158,6 +158,9 @@
       "account": "Conta",
       "folder": "Pasta"
     },
+    "sortBy": "Ordenar por",
+    "sortAscending": "Ascendente",
+    "sortDescending": "Descendente",
     "specialUse": {
       "inbox": "Caixa de entrada",
       "drafts": "Rascunhos",
@@ -187,7 +190,29 @@
     "print": "Imprimir…",
     "saveAsPdf": "Salvar como PDF…",
     "pdfSaved": "Salvo como PDF: {{path}}",
-    "printFailed": "A impressão falhou"
+    "printFailed": "A impressão falhou",
+    "sectionAccounts": "Conta",
+    "sectionFolders": "Pastas",
+    "allAccounts": "Todas as contas",
+    "greetingMorning": "Bom dia",
+    "greetingDay": "Boa tarde",
+    "greetingEvening": "Boa noite",
+    "unreadHere_one": "1 mensagem não lida",
+    "unreadHere_other": "{{count}} mensagens não lidas",
+    "nothingNew": "Nada de novo.",
+    "filters": "Filtros",
+    "commandPlaceholder": "Pesquisar ou escrever um comando …",
+    "quickReply": "Resposta rápida …",
+    "group": {
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "week": "Esta semana",
+      "month": "Este mês",
+      "older": "Mais antigas"
+    },
+    "shortcutsButton": "Atalhos ?",
+    "sectionTags": "Etiquetas",
+    "quickReplyOpen": "Abrir na janela de escrita"
   },
   "compose": {
     "from": "De",
@@ -243,7 +268,12 @@
       "h2": "Título 2",
       "h3": "Título 3"
     },
-    "sendLater": "Enviar mais tarde…"
+    "sendLater": "Enviar mais tarde…",
+    "minimize": "Minimizar",
+    "restore": "Abrir de novo",
+    "larger": "Maior",
+    "smaller": "Menor",
+    "closeUnsaved": "Não foi possível guardar o rascunho. Fechar mesmo assim? O que foi escrito será perdido."
   },
   "settings": {
     "title": "Configurações",
@@ -392,20 +422,14 @@
       "light": "Claro",
       "dark": "Escuro"
     },
-    "accentColor": "Cor de destaque",
-    "accentOption": {
-      "blue": "Azul",
-      "teal": "Azul-esverdeado",
-      "violet": "Violeta",
-      "amber": "Âmbar",
-      "rose": "Rosa",
-      "indigo": "Índigo",
-      "magenta": "Magenta",
-      "red": "Vermelho",
-      "lime": "Verde-limão",
-      "green": "Verde",
-      "cyan": "Ciano",
-      "slate": "Ardósia"
+    "style": "Mundo de cores",
+    "styleOption": {
+      "lagune": "Lagoa",
+      "tinte": "Tinta",
+      "beerenglut": "Brasa de bagas",
+      "abendhimmel": "Céu do entardecer",
+      "nebel": "Névoa",
+      "waldlicht": "Luz da floresta"
     },
     "density": "Densidade",
     "densityOption": {
@@ -443,7 +467,6 @@
     "syncIntervalHint": "A caixa de entrada é vigiada continuamente de qualquer forma. Esta opção vale para todas as outras pastas.",
     "pgpSignByDefault": "Assinar as mensagens enviadas por padrão",
     "pgpSignHint": "Uma assinatura prova que a mensagem é sua e não foi alterada no caminho. Não criptografa nada, o conteúdo continua legível para qualquer um.",
-    "accentCustom": "Escolher uma cor própria",
     "fontScale": "Tamanho do texto",
     "fontScaleHint": "Redimensiona toda a interface, não apenas o texto das mensagens.",
     "dateFormat": "Formato de data na lista",
@@ -466,8 +489,6 @@
     "columnsReset": "Restaurar os valores padrão",
     "moveUp": "Subir",
     "moveDown": "Descer",
-    "customTheme": "Cores próprias",
-    "customThemeHint": "Substitui cores específicas do tema escolhido. As que você não definir permanecem como o tema as define.",
     "themeToken": {
       "bg": "Fundo",
       "bgElevated": "Superfícies (listas, cartões)",
@@ -903,35 +924,6 @@
     "quietHint": "Nada aparece durante esse intervalo. Atravessar a meia-noite é permitido (22:00 às 07:00). As notificações retidas não são entregues depois: um e-mail das 3 da madrugada já não é novo às 7.",
     "perAccount": "Contas",
     "perAccountHint": "As contas desmarcadas ficam em silêncio. Uma conta adicionada depois volta a notificar."
-  },
-  "daily": {
-    "title": "Hoje",
-    "openCount_one": "1 em aberto",
-    "openCount_other": "{{count}} em aberto",
-    "newTask": "Adicionar uma tarefa…",
-    "addItem": "Adicionar um item…",
-    "empty": "Nada para hoje. Digite um item aqui, ou adicione uma mensagem pelo menu de contexto dela.",
-    "addToToday": "Adicionar a hoje",
-    "added": "Adicionado a hoje",
-    "addFailed": "Não foi possível adicionar",
-    "openMail": "Abrir a mensagem",
-    "deferTomorrow": "Passar para amanhã",
-    "deferred": "Passado para amanhã",
-    "dragHint": "Arraste a alça para reordenar",
-    "deleteTask": "Excluir a tarefa",
-    "deleteItem": "Remover o item",
-    "recurrenceTitle": "Repetir",
-    "fromMail": "Da caixa de correio",
-    "fromMailHint": "Mensagens que levam a etiqueta configurada. Elas saem desta lista quando a etiqueta sai, não ao serem marcadas aqui.",
-    "recurrence": {
-      "once": "Uma vez",
-      "daily": "Diariamente",
-      "weekdays": "Dias úteis",
-      "weekly": "Toda {{day}}",
-      "monthly": "Mensalmente no dia {{day}}"
-    },
-    "mailGone": "A mensagem a que isto se refere não é mais encontrada",
-    "notesPlaceholder": "Nota…"
   },
   "dailySettings": {
     "tag": "Etiqueta para a lista de hoje",

@@ -44,7 +44,7 @@ export function SelectionBar(props: {
   snoozedList?: boolean
   onCreateTag: (name: string, color: string) => Promise<Tag | undefined>
 }) {
-  const styles = useStyles()
+  const _styles = useStyles()
   const tags = useTags()
   const [tagging, setTagging] = useState(false)
   const [snoozing, setSnoozing] = useState(false)

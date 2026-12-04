@@ -1,15 +1,7 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type MutableRefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock, Lock, Paperclip, PenLine, Send, Trash2, X } from 'lucide-react'
-import type {
-  AccountSummary,
-  ComposeAttachmentInput,
-  ComposeInput,
-  ComposeSeed,
-  Contact,
-  Identity,
-  EmailAddress
-} from '@waxy/core/types'
+import type { AccountSummary, ComposeAttachmentInput, ComposeInput, ComposeSeed, Contact, Identity, EmailAddress } from '@waxy/core/types'
 import { attachmentsFromPaths, shouldWarnAboutAttachment } from '@waxy/core/attachmentHints'
 import { toastError } from '@renderer/state/toastStore'
 import { useSettingsStore } from '@renderer/state/settingsStore'
@@ -27,7 +19,11 @@ interface ComposeEditorProps {
   /** Receives the pending id when the send is waiting out its undo window. */
   onSent: (pendingId?: string) => void
   onCancel: () => void
+  /** Filled with the way to close the editor properly (what was typed is kept as a draft first), for a window that has a close button of its own. */
+  closeRef?: MutableRefObject<(() => Promise<void>) | null>
   onAccountChange?: (accountId: string) => void
+  /** The subject as it is typed, for the head of a window that shows it. */
+  onSubjectChange?: (subject: string) => void
 }
 
 const AUTOSAVE_DELAY_MS = 4000
@@ -39,11 +35,7 @@ function parseAddressList(value: string): EmailAddress[] {
 function signatureHtml(signature: string | undefined): string {
   const trimmed = signature?.trim()
   if (!trimmed) return ''
-  const escaped = trimmed
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\n/g, '<br>')
+  const escaped = trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
   return `<br><br>-- <br>${escaped}`
 }
 
@@ -60,14 +52,7 @@ function replaceSignature(body: string, next: string): string {
   return `${withoutOld}${signatureHtml(next)}`
 }
 
-function ComposeEditor({
-  accountId,
-  accounts,
-  initialValues,
-  onSent,
-  onCancel,
-  onAccountChange
-}: ComposeEditorProps): JSX.Element {
+function ComposeEditor({ accountId, accounts, initialValues, onSent, onCancel, closeRef, onAccountChange, onSubjectChange }: ComposeEditorProps): JSX.Element {
   const { t } = useTranslation()
   const account = accounts.find((a) => a.id === accountId)
   const settings = useSettingsStore((s) => s.settings)
@@ -77,11 +62,10 @@ function ComposeEditor({
   const [bcc, setBcc] = useState(initialValues?.bcc ?? '')
   const [showCc, setShowCc] = useState(Boolean(initialValues?.cc || initialValues?.bcc))
   const [subject, setSubject] = useState(initialValues?.subject ?? '')
+  useEffect(() => onSubjectChange?.(subject), [subject])
   const [body, setBody] = useState(() => {
     if (initialValues?.htmlBody) return initialValues.htmlBody
-    const quoted = initialValues?.textBody
-      ? `<br><br>${initialValues.textBody.replace(/\n/g, '<br>')}`
-      : ''
+    const quoted = initialValues?.textBody ? `<br><br>${initialValues.textBody.replace(/\n/g, '<br>')}` : ''
     return `${quoted}${signatureHtml(account?.signature)}`
   })
   const [attachments, setAttachments] = useState<ComposeAttachmentInput[]>([])
@@ -150,20 +134,38 @@ function ComposeEditor({
     }
   }
 
-  async function saveDraft(): Promise<void> {
-    if (sentRef.current) return
+  /** Whether the draft is saved. */
+  async function saveDraft(): Promise<boolean> {
+    if (sentRef.current) return true
     setSaving(true)
     try {
       const result = await window.waxy.compose.saveDraft(buildPayload())
       setDraftUid(result.draftUid)
       setSavedAt(result.savedAt)
       dirtyRef.current = false
+      return true
     } catch (err) {
       toastError(err, t('compose.draftSaveFailed'))
+      return false
     } finally {
       setSaving(false)
     }
   }
+
+  /**
+   * Closing keeps what was typed: the autosave only runs after four quiet seconds, so what was written in the last of them (or since the last save, with a lost connection)
+   * would be gone with a click. Saved first; where that does not work the writer is asked, and closing is not done behind their back.
+   */
+  async function handleClose(): Promise<void> {
+    if (sending) return
+    if (dirtyRef.current && !sentRef.current) {
+      const saved = await saveDraft()
+      if (!saved && !window.confirm(t('compose.closeUnsaved'))) return
+    }
+    sentRef.current = true
+    onCancel()
+  }
+  if (closeRef) closeRef.current = handleClose
 
   // Debounced autosave: every edit restarts the timer, so a save only lands once typing pauses.
   useEffect(() => {
@@ -282,9 +284,7 @@ function ComposeEditor({
           >
             {identities.map((identity) => (
               <option key={identity.id} value={identity.id}>
-                {identity.displayName
-                  ? `${identity.displayName} <${identity.emailAddress}>`
-                  : identity.emailAddress}
+                {identity.displayName ? `${identity.displayName} <${identity.emailAddress}>` : identity.emailAddress}
               </option>
             ))}
           </select>
@@ -294,35 +294,17 @@ function ComposeEditor({
             ? t('compose.savingDraft')
             : savedAt
               ? t('compose.draftSaved', {
-                  time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(
-                    new Date(savedAt)
-                  )
+                  time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(savedAt))
                 })
               : ''}
         </span>
       </div>
 
-      <RecipientInput
-        label={t('compose.to')}
-        value={to}
-        contacts={contacts}
-        autoFocus={!initialValues?.to}
-        onChange={markDirty(setTo)}
-      />
+      <RecipientInput label={t('compose.to')} value={to} contacts={contacts} autoFocus={!initialValues?.to} onChange={markDirty(setTo)} />
       {showCc ? (
         <>
-          <RecipientInput
-            label={t('compose.cc')}
-            value={cc}
-            contacts={contacts}
-            onChange={markDirty(setCc)}
-          />
-          <RecipientInput
-            label={t('compose.bcc')}
-            value={bcc}
-            contacts={contacts}
-            onChange={markDirty(setBcc)}
-          />
+          <RecipientInput label={t('compose.cc')} value={cc} contacts={contacts} onChange={markDirty(setCc)} />
+          <RecipientInput label={t('compose.bcc')} value={bcc} contacts={contacts} onChange={markDirty(setBcc)} />
         </>
       ) : (
         <button className="compose-cc-toggle" onClick={() => setShowCc(true)}>
@@ -332,11 +314,7 @@ function ComposeEditor({
 
       <div className="compose-subject-row">
         <span className="compose-row-label">{t('compose.subject')}</span>
-        <input
-          className="compose-field compose-subject"
-          value={subject}
-          onChange={(e) => markDirty(setSubject)(e.target.value)}
-        />
+        <input className="compose-field compose-subject" value={subject} onChange={(e) => markDirty(setSubject)(e.target.value)} />
       </div>
 
       <RichTextEditor html={body} onChange={markDirty(setBody)} />
@@ -373,12 +351,7 @@ function ComposeEditor({
         </label>
         {/* Encrypting always signs as well, so the separate switch would only be misleading. */}
         <label className="compose-encrypt-toggle">
-          <input
-            type="checkbox"
-            checked={sign || encrypt}
-            disabled={encrypt}
-            onChange={(e) => setSign(e.target.checked)}
-          />
+          <input type="checkbox" checked={sign || encrypt} disabled={encrypt} onChange={(e) => setSign(e.target.checked)} />
           <PenLine size={14} strokeWidth={1.75} />
           {t('compose.sign')}
         </label>
@@ -392,18 +365,14 @@ function ComposeEditor({
         <button onClick={() => void saveDraft()} disabled={sending || saving}>
           {t('compose.saveDraft')}
         </button>
-        <button onClick={onCancel} disabled={sending}>
+        <button onClick={() => void handleClose()} disabled={sending}>
           <X size={15} strokeWidth={1.75} />
           {t('compose.close')}
         </button>
         {/* The same choices as "remind me later", and for the same reason: picking a moment
             is a two-second decision, and a date picker as the first thing on screen costs
             more attention than the message did. */}
-        <button
-          onClick={() => setScheduleOpen(true)}
-          disabled={sending || recipientCount === 0}
-          title={t('compose.sendLater')}
-        >
+        <button onClick={() => setScheduleOpen(true)} disabled={sending || recipientCount === 0} title={t('compose.sendLater')}>
           <Clock size={15} strokeWidth={1.75} />
         </button>
         <button onClick={() => void handleSend()} disabled={sending || recipientCount === 0}>

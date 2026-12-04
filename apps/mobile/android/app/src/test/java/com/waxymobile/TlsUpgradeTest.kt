@@ -105,6 +105,15 @@ class TlsUpgradeTest {
   }
 
   @Test
+  fun `offers TLS 1_2 and 1_3 only, and never the older versions`() {
+    val secured = TlsUpgrade.secure(connect(), "mail.example.org", trusting)
+    val offered = secured.enabledProtocols.toList()
+    secured.close()
+    assertTrue("TLS 1.2 or more is offered: $offered", offered.any { it == "TLSv1.2" || it == "TLSv1.3" })
+    assertFalse("nothing older than 1.2 is offered: $offered", offered.any { it == "TLSv1" || it == "TLSv1.1" || it.startsWith("SSL") })
+  }
+
+  @Test
   fun `refuses a certificate made for another name`() {
     val plain = connect()
     try {

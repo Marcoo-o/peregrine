@@ -10,7 +10,6 @@ import type {
   AppVersionInfo,
   AttachmentMeta,
   ComposeInput,
-  ComposeSeed,
   ConnectionTestInput,
   ConnectionTestResult,
   Contact,
@@ -101,9 +100,6 @@ export const IpcChannels = {
   composeCancelSend: 'compose:cancelSend',
   composeSaveDraft: 'compose:saveDraft',
   composeDeleteDraft: 'compose:deleteDraft',
-  composeOpenWindow: 'compose:openWindow',
-  composeGetSeed: 'compose:getSeed',
-  composeCloseWindow: 'compose:closeWindow',
   attachmentsSaveAs: 'attachments:saveAs',
   attachmentsOpen: 'attachments:open',
   attachmentsPickFiles: 'attachments:pickFiles',
@@ -307,10 +303,7 @@ export interface IpcInvokeMap {
     result: { draftUid: number | null; savedAt: string }
   }
   [IpcChannels.composeDeleteDraft]: { args: { accountId: string; uid: number }; result: void }
-  [IpcChannels.composeOpenWindow]: { args: ComposeSeed; result: void }
   /** Read by a compose window on startup to learn what it should contain. */
-  [IpcChannels.composeGetSeed]: { args: { seedId: string }; result: ComposeSeed | null }
-  [IpcChannels.composeCloseWindow]: { args: void; result: void }
   /**
    * Asks the user where to put the attachment and copies it there.
    *

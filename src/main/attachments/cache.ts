@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { rmSync } from 'node:fs'
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -35,6 +36,11 @@ async function directorySize(path: string): Promise<number> {
 
 export async function attachmentCacheSize(): Promise<number> {
   return directorySize(attachmentsRoot())
+}
+
+/** The same, at once and without waiting: for the end of the application, where there is no time for anything that is asynchronous. */
+export function clearAttachmentCacheSync(): void {
+  rmSync(attachmentsRoot(), { recursive: true, force: true })
 }
 
 export async function clearAttachmentCache(): Promise<void> {

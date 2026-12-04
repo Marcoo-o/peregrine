@@ -5,7 +5,6 @@ import {
   Layout,
   Mail,
   Bell,
-  ListChecks,
   Palette,
   ShieldCheck,
   SlidersHorizontal,
@@ -19,7 +18,6 @@ import {
 import AboutSection from './AboutSection'
 import GeneralSection from './GeneralSection'
 import NotificationsSection from './NotificationsSection'
-import DailySection from './DailySection'
 import ProfileSection from './ProfileSection'
 import ShortcutsSection from './ShortcutsSection'
 import TagsSection from './TagsSection'
@@ -83,13 +81,6 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     labelKey: 'settings.sections.notifications',
     icon: Bell,
     render: () => <NotificationsSection />
-  },
-  {
-    id: 'daily',
-    group: 'general',
-    labelKey: 'daily.title',
-    icon: ListChecks,
-    render: () => <DailySection />
   },
   {
     id: 'appearance',

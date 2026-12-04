@@ -2,7 +2,7 @@ import type { PendingSummary } from '@waxy/core/pendingActions'
 import { explainError } from '../errors'
 import type { Services } from './services'
 import type { AppState, AppStore } from './store'
-import { t, tn } from '../i18n'
+import { tn } from '../i18n'
 
 /** Reads what waits in the queue into the store, for the account the status line speaks of. */
 export async function refreshQueueStatus(services: Pick<Services, 'mail'>, store: AppStore): Promise<void> {

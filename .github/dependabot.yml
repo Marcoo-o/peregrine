@@ -1,0 +1,8 @@
+# Keeps the actions of the workflows up to date. They are pinned to a commit (the tag after it says which version), and a commit does not move on its own: this opens a
+# pull request when there is a newer one, so that the pins are neither left to rot nor given up for a tag that anybody who owns the repository of the action can move.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

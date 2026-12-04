@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import i18next from 'i18next'
 import type { AppSettings } from '@waxy/core/types'
-import { parseCustomTheme, THEME_TOKENS, type ThemeTokenId } from '@waxy/core/customTheme'
+import { DEFAULT_STYLE, STYLES } from '@waxy/core/colourWorlds'
 import { DEFAULT_COLUMNS } from '@waxy/core/messageColumns'
 
 interface SettingsState {
@@ -17,7 +17,7 @@ interface SettingsState {
 /** Mirrors defaultAppSettings in the main process; used until the stored values arrive. */
 const fallback: AppSettings = {
   theme: 'system',
-  accentColor: 'blue',
+  style: DEFAULT_STYLE,
   density: 'comfortable',
   language: 'system',
   notificationsEnabled: true,
@@ -27,14 +27,15 @@ const fallback: AppSettings = {
   notificationQuietTo: '',
   dayStartHour: 4,
   dailyTagKeyword: '',
-  readerPosition: 'bottom',
-  sidebarWidth: 240,
+  readerPosition: 'right',
+  sidebarWidth: 248,
   readerPaneHeight: 420,
   readerPaneWidth: 620,
+  listPaneWidth: 408,
   unifiedFolders: true,
   markReadDelayMs: 0,
   blockRemoteImages: true,
-  showPreviewText: false,
+  showPreviewText: true,
   subjectOnly: false,
   sortField: 'date',
   sortDirection: 'desc',
@@ -43,8 +44,6 @@ const fallback: AppSettings = {
   signByDefault: false,
   experimentalImapClient: false,
 
-  accentCustom: '#4f7cff',
-  customTheme: '{}',
   fontScale: 1,
   dateFormat: 'relative',
   messageColumns: JSON.stringify(DEFAULT_COLUMNS),
@@ -63,22 +62,10 @@ const fallback: AppSettings = {
 function applyToDocument(settings: AppSettings): void {
   const root = document.documentElement
   root.dataset.theme = settings.theme
-  root.dataset.accent = settings.accentColor
+  // A value that is not one of the worlds (stored by another version) is the one a person starts with.
+  root.dataset.style = STYLES.includes(settings.style) ? settings.style : DEFAULT_STYLE
   root.dataset.density = settings.density
 
-  // A free colour cannot live in a stylesheet, so it is handed over as a variable that the
-  // [data-accent='custom'] rule picks up.
-  root.style.setProperty('--accent-custom', settings.accentCustom)
-
-  // Own colours are applied as inline custom properties, which outrank the stylesheet without
-  // needing a rule per token. Tokens the user did not set are cleared so the built-in value
-  // takes over again rather than sticking from a previous scheme.
-  const theme = parseCustomTheme(settings.customTheme)
-  for (const [id, property] of Object.entries(THEME_TOKENS)) {
-    const value = theme[id as ThemeTokenId]
-    if (value) root.style.setProperty(property, value)
-    else root.style.removeProperty(property)
-  }
   root.style.setProperty('--font-scale', String(settings.fontScale))
 
   if (settings.language !== 'system' && i18next.language !== settings.language) {

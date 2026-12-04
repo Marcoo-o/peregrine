@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Archive,
+  Check,
   CheckCheck,
   Clock,
-  ListChecks,
   CloudOff,
   Forward,
   FolderPlus,
@@ -23,18 +23,8 @@ import {
   Trash2,
   X
 } from 'lucide-react'
-import type {
-  FolderNode,
-  MessageActionResult,
-  MessageDetail,
-  MessageRef,
-  MessageSummary,
-  SearchResultItem
-} from '@waxy/core/types'
-import ContextMenu, {
-  type ContextMenuItem,
-  type ContextMenuState
-} from '@renderer/components/ContextMenu'
+import type { FolderNode, MessageActionResult, MessageDetail, MessageRef, MessageSummary, SearchResultItem } from '@waxy/core/types'
+import ContextMenu, { type ContextMenuItem, type ContextMenuState } from '@renderer/components/ContextMenu'
 import { toastError, toastInfo, useToastStore } from '@renderer/state/toastStore'
 import { askForText } from '@renderer/state/promptStore'
 import { useAccountsStore } from '@renderer/state/accountsStore'
@@ -48,21 +38,17 @@ import MessageReader from '@renderer/components/MessageReader'
 import SearchResults from '@renderer/components/SearchResults'
 import SavedSearchDialog from '@renderer/components/SavedSearchDialog'
 import SnoozeDialog from '@renderer/components/SnoozeDialog'
-import DailyList from '@renderer/components/DailyList'
 import Splitter from '@renderer/components/Splitter'
 import { type ComposeInitialValues } from '@renderer/components/ComposeEditor'
+import type { ComposeSeed } from '@waxy/core/types'
 import { folderLabel } from '@renderer/util/folderLabel'
 import { useElementSize } from '@renderer/hooks/useElementSize'
 import { useTagsStore } from '@renderer/state/tagsStore'
 import { usePendingStore } from '@renderer/state/pendingStore'
-import { useTasksStore } from '@renderer/state/tasksStore'
 import CommandPalette, { type Command } from '@renderer/components/CommandPalette'
-import {
-  matchesShortcut,
-  parseShortcuts,
-  SHORTCUT_ACTIONS,
-  type ShortcutAction
-} from '@waxy/core/shortcuts'
+import Seal from '@renderer/components/Seal'
+import DockedCompose from '@renderer/components/DockedCompose'
+import { matchesShortcut, parseShortcuts, SHORTCUT_ACTIONS, type ShortcutAction } from '@waxy/core/shortcuts'
 import {
   parseSavedSearches,
   removeSavedSearch,
@@ -72,16 +58,19 @@ import {
   DEFAULT_SAVED_SEARCH_COLOR,
   type SavedSearch
 } from '@waxy/core/savedSearches'
-import { buildForward, buildReply, buildReplyAll } from './replyHelpers'
+import { buildForward, buildReply, buildReplyAll, replyTarget } from './replyHelpers'
 
 interface MailboxProps {
-  onOpenSettings: () => void
+  /** Opens the settings, on the page that is named (the first one without a name). */
+  onOpenSettings: (section?: string) => void
 }
 
 const SEARCH_DEBOUNCE_MS = 300
 const SIDEBAR_MIN = 180
 const SIDEBAR_MAX = 480
 const READER_MIN = 200
+/** The width the reader is given before the list is made narrower than it was set: a message, its header and its tool bar are readable in it. */
+const READER_PREFERRED = 440
 /**
  * Floor for the message list.
  *
@@ -93,7 +82,7 @@ const READER_MIN = 200
  * broke the title over three lines while the filter buttons slid off the edge. The header
  * now copes on its own, but the list is not worth showing that narrow either.
  */
-const LIST_MIN = 440
+const LIST_MIN = 340
 
 /**
  * Floor for the *height* of the list when the reading pane sits at the bottom.
@@ -119,20 +108,14 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   const updateSettings = useSettingsStore((s) => s.update)
   const setLocalSettings = useSettingsStore((s) => s.setLocal)
   const shortcuts = useMemo(() => parseShortcuts(settings.shortcuts), [settings.shortcuts])
-  const savedSearches = useMemo(
-    () => parseSavedSearches(settings.savedSearches),
-    [settings.savedSearches]
-  )
+  const savedSearches = useMemo(() => parseSavedSearches(settings.savedSearches), [settings.savedSearches])
   const tags = useTagsStore((s) => s.tags)
   const pending = usePendingStore((s) => s.summary)
-  const dailyList = useTasksStore((s) => s.list)
-  const loadTasks = useTasksStore((s) => s.load)
   const discardFailed = usePendingStore((s) => s.discardFailed)
   const {
     folders,
     view,
     messages,
-    totalCount,
     filter,
     selectedIds,
     snoozedCount,
@@ -148,8 +131,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     messagesError,
     loadingMessages
   } = useMailboxStore()
-
-  const openTaskCount = dailyList.tasks.filter((task) => !task.done).length
 
   const [openMessageDetail, setOpenMessageDetail] = useState<MessageDetail | null>(null)
   const [loadingMessage, setLoadingMessage] = useState(false)
@@ -172,7 +153,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     void loadFolders()
     void useTagsStore.getState().load()
     // Read once for the sidebar count; the view itself reloads when it opens.
-    void loadTasks()
   }, [])
 
   useEffect(() => {
@@ -199,14 +179,10 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }, [])
 
   useEffect(() => {
-    const offScheduled = window.waxy.events.onSendScheduled(({ pendingId }) =>
-      offerUndoSend(pendingId)
-    )
+    const offScheduled = window.waxy.events.onSendScheduled(({ pendingId }) => offerUndoSend(pendingId))
     // Failed, but not lost: it is in the queue and goes out on the next connection. Saying
     // only "sending failed" would read as "gone".
-    const offFailed = window.waxy.events.onSendFailed(({ message }) =>
-      toastError(new Error(message), t('compose.sendQueued'))
-    )
+    const offFailed = window.waxy.events.onSendFailed(({ message }) => toastError(new Error(message), t('compose.sendQueued')))
     return () => {
       offScheduled()
       offFailed()
@@ -289,23 +265,23 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    * alone, so making the window big again restores the size that was chosen.
    */
   const [bodyRef, bodySize] = useElementSize<HTMLDivElement>()
-  const readerReserve =
-    settings.readerPosition === 'right' ? Math.min(settings.readerPaneWidth, READER_MIN) : 0
-  const sidebarMax =
-    bodySize.width > 0
-      ? Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, bodySize.width - LIST_MIN - readerReserve - 5))
-      : SIDEBAR_MAX
+  const readerReserve = settings.readerPosition === 'right' ? Math.min(settings.readerPaneWidth, READER_MIN) : 0
+  const sidebarMax = bodySize.width > 0 ? Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, bodySize.width - LIST_MIN - readerReserve - 5)) : SIDEBAR_MAX
   const sidebarWidth = Math.min(settings.sidebarWidth, sidebarMax)
 
   /** What is left for the main area once the sidebar has had its share. */
   const mainWidth = Math.max(0, bodySize.width - sidebarWidth - 5)
   const readerWidthMax = Math.max(READER_MIN, mainWidth - LIST_MIN - 5)
-  const readerPaneWidth = Math.min(settings.readerPaneWidth, readerWidthMax)
+  const _readerPaneWidth = Math.min(settings.readerPaneWidth, readerWidthMax)
+  // With the reader on the right the list has the width that is set (408 at first) and the reader the rest; widening the list is how a message is read in a larger pane.
+  const listWidthMax = Math.max(LIST_MIN, mainWidth - READER_MIN - 5)
+  // The reader keeps a width that it can be read in: where the window is narrow the list gives way (down to its floor) before the reader does.
+  const listPaneWidth = Math.min(Math.max(settings.listPaneWidth, LIST_MIN), Math.max(LIST_MIN, mainWidth - READER_PREFERRED - 5), listWidthMax)
   const readerHeightMax = Math.max(READER_MIN, bodySize.height - LIST_MIN_HEIGHT - 5)
   const readerPaneHeight = Math.min(settings.readerPaneHeight, readerHeightMax)
 
   const activeMessages = selectedMessages()
-  const activeRefs: MessageRef[] = refsFor(selectedIds)
+  const _activeRefs: MessageRef[] = refsFor(selectedIds)
   const readerAccountId = openMessageDetail?.accountId ?? selectedAccountId
   const moveTargets = folders.filter((folder) => folder.accountId === readerAccountId)
 
@@ -319,7 +295,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     { id: 'compose', label: t('mailbox.newMessage'), icon: PenSquare, run: () => openCompose({}) },
     { id: 'sync', label: t('mailbox.syncAll'), icon: RefreshCw, run: () => void handleSyncAll() },
     { id: 'search', label: t('settings.shortcutAction.search'), icon: Search, run: () => searchInputRef.current?.focus() },
-    { id: 'settings', label: t('settings.title'), icon: SettingsIcon, run: onOpenSettings },
+    { id: 'settings', label: t('settings.title'), icon: SettingsIcon, run: () => onOpenSettings() },
     { id: 'reply', label: t('mailbox.reply'), icon: Reply, hint: shortcuts.reply, run: () => composeReply('reply') },
     { id: 'replyAll', label: t('mailbox.replyAll'), icon: Reply, hint: shortcuts.replyAll, run: () => composeReply('replyAll') },
     { id: 'forward', label: t('mailbox.forward'), icon: Forward, hint: shortcuts.forward, run: () => composeReply('forward') },
@@ -436,57 +412,9 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       })
       // The user may have moved on while this was running; a late answer must not put a
       // different message back on screen.
-      setOpenMessageDetail((shown) =>
-        shown && shown.id === detail.id ? detail : shown
-      )
+      setOpenMessageDetail((shown) => (shown && shown.id === detail.id ? detail : shown))
     } catch (err) {
       toastError(err, t('mailbox.openFailed'))
-    }
-  }
-
-  /**
-   * Opens a message the daily list points at.
-   *
-   * The list only carries account, folder and uid. It has no summary to hand over, and a
-   * task may well outlive the row it was made from.
-   */
-  async function openMessageByRef(ref: {
-    accountId: string
-    folderId: string
-    uid: number
-  }): Promise<void> {
-    setLoadingMessage(true)
-    try {
-      setOpenMessageDetail(await window.waxy.messages.get(ref))
-    } catch (err) {
-      toastError(err, t('mailbox.openFailed'))
-    } finally {
-      setLoadingMessage(false)
-    }
-  }
-
-  /**
-   * Puts a message on today's list, keeping the way back to it.
-   *
-   * Takes the message the menu was opened on rather than reading the selection: the two are
-   * not the same at the moment of the right-click, because the click that selects and the
-   * menu that opens happen in the same breath and React has not re-rendered in between.
-   */
-  async function addMessageToToday(message: MessageSummary | MessageDetail): Promise<void> {
-    const subject = message.subject || t('mailbox.noSubject')
-    try {
-      await useTasksStore.getState().create({
-        title: subject,
-        link: {
-          accountId: message.accountId,
-          folderId: message.folderId,
-          uid: message.uid,
-          messageIdHeader: message.messageIdHeader
-        }
-      })
-      toastInfo(t('daily.added'))
-    } catch (err) {
-      toastError(err, t('daily.addFailed'))
     }
   }
 
@@ -524,9 +452,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       if (!message.isRead && settings.markReadDelayMs >= 0) {
         const markRead = async (): Promise<void> => {
           await window.waxy.messages.markRead({
-            refs: [
-              { accountId: message.accountId, folderId: message.folderId, uid: message.uid }
-            ],
+            refs: [{ accountId: message.accountId, folderId: message.folderId, uid: message.uid }],
             read: true
           })
           await refresh()
@@ -634,9 +560,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
    */
   async function showWaiting(): Promise<void> {
     try {
-      const waiting = (await window.waxy.messages.pendingWaiting()).filter(
-        (entry) => entry.kind !== 'send'
-      )
+      const waiting = (await window.waxy.messages.pendingWaiting()).filter((entry) => entry.kind !== 'send')
       if (waiting.length === 0) return
 
       setContextMenu({
@@ -690,9 +614,9 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         label: search.includeTrash ? t('savedSearch.excludeTrash') : t('savedSearch.includeTrash'),
         icon: Trash2,
         run: () => {
-          void persistSavedSearches(
-            upsertSavedSearch(savedSearches, { ...search, includeTrash: !search.includeTrash })
-          ).then(() => loadMessages(false, { sync: false }))
+          void persistSavedSearches(upsertSavedSearch(savedSearches, { ...search, includeTrash: !search.includeTrash })).then(() =>
+            loadMessages(false, { sync: false })
+          )
         }
       },
       {
@@ -879,22 +803,71 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
     }
   }
 
+  // The writing windows that are open, in the application: the last is the one in full, the others are put down to their heads.
+  const [composes, setComposes] = useState<Array<{ id: string; seed: ComposeSeed; minimized: boolean }>>([])
+
   function openCompose(seed: ComposeInitialValues, forAccountId?: string): void {
-    void window.waxy.compose
-      .openWindow({ accountId: forAccountId ?? readerAccountId ?? accounts[0]?.id ?? '', ...seed })
-      .catch((err) => toastError(err, t('compose.openFailed')))
+    const accountId = forAccountId ?? readerAccountId ?? accounts[0]?.id ?? ''
+    if (!accountId) {
+      toastError(new Error(t('settings.noAccounts')), t('compose.openFailed'))
+      return
+    }
+    setComposes((current) => [
+      ...current.map((compose) => ({ ...compose, minimized: true })),
+      { id: crypto.randomUUID(), seed: { accountId, ...seed }, minimized: false }
+    ])
   }
 
-  function composeReply(kind: 'reply' | 'replyAll' | 'forward'): void {
+  /**
+   * The quick reply under a message: it goes out at once, to whom the message came from, with the text above the quoted message. The same sending as the
+   * writing window has (so the undo hint and a failed send are the same), without the window.
+   */
+  async function sendQuickReply(typed: string): Promise<void> {
+    if (!openMessageDetail || !typed.trim()) return
+    const detail = openMessageDetail
+    const identities = await window.waxy.identities.list(detail.accountId).catch(() => [])
+    const seed = buildReply(detail, identities)
+    // From the address the message was written to, with that address's signature.
+    const chosen = identities.find((identity) => identity.id === seed.identityId) ?? identities.find((identity) => identity.isDefault) ?? identities[0]
+    const signature = chosen?.signature?.trim()
+    // The quote starts with blank lines of its own; between the text and it there is one.
+    const quoted = (seed.textBody ?? '').replace(/^\n+/, '')
+    const textBody = [typed.trim(), signature ? `-- ` + String.fromCharCode(10) + signature : '', quoted]
+      .filter((part) => part)
+      .join(String.fromCharCode(10, 10))
+    const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    try {
+      await window.waxy.compose.send({
+        accountId: detail.accountId,
+        identityId: chosen?.id,
+        to: replyTarget(detail),
+        cc: [],
+        bcc: [],
+        subject: seed.subject ?? '',
+        textBody,
+        htmlBody: `<div>${escapeHtml(textBody).split(String.fromCharCode(10)).join('<br>')}</div>`,
+        attachments: [],
+        inReplyTo: seed.inReplyTo,
+        references: seed.references,
+        // As the writing window starts: an account that is set to encrypt, and the setting to sign, apply to a quick reply as well. A message that was meant to be encrypted
+        // is never sent in the clear because it was written in a smaller field: where no key is known for a recipient the send fails and says so.
+        encrypt: accounts.find((account) => account.id === detail.accountId)?.encryptByDefault ?? false,
+        sign: settings.signByDefault
+      })
+    } catch (err) {
+      toastError(err, t('compose.sendFailed'))
+    }
+  }
+
+  async function composeReply(kind: 'reply' | 'replyAll' | 'forward', typed?: string): Promise<void> {
     if (!openMessageDetail) return
-    const ownAddress = accounts.find((a) => a.id === openMessageDetail.accountId)?.emailAddress
+    const detail = openMessageDetail
+    const identities = await window.waxy.identities.list(detail.accountId).catch(() => [])
+    const ownAddress = accounts.find((a) => a.id === detail.accountId)?.emailAddress
     const seed =
-      kind === 'reply'
-        ? buildReply(openMessageDetail)
-        : kind === 'replyAll'
-          ? buildReplyAll(openMessageDetail, ownAddress)
-          : buildForward(openMessageDetail)
-    openCompose(seed, openMessageDetail.accountId)
+      kind === 'reply' ? buildReply(detail, identities) : kind === 'replyAll' ? buildReplyAll(detail, ownAddress, identities) : buildForward(detail, identities)
+    // What was typed into the quick reply goes above the quoted message.
+    openCompose(typed ? { ...seed, textBody: typed + String.fromCharCode(10, 10) + (seed.textBody ?? '').replace(/^\n+/, '') } : seed, detail.accountId)
   }
 
   function messageMenuItems(message: MessageSummary): ContextMenuItem[] {
@@ -920,20 +893,11 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       // the whole selection, like every other action in this menu.
       ...tags.map((tag, index) => ({
         id: `tag-${tag.id}`,
-        label: message.tagKeywords.includes(tag.keyword)
-          ? t('mailbox.removeTag', { name: tag.name })
-          : t('mailbox.addTag', { name: tag.name }),
+        label: message.tagKeywords.includes(tag.keyword) ? t('mailbox.removeTag', { name: tag.name }) : t('mailbox.addTag', { name: tag.name }),
         icon: TagIcon,
         separatorBefore: index === 0,
         run: () => void handleSetTag(tag.id, !message.tagKeywords.includes(tag.keyword))
       })),
-      {
-        id: 'today',
-        label: t('daily.addToToday'),
-        icon: ListChecks,
-        separatorBefore: true,
-        run: () => void addMessageToToday(message)
-      },
       message.snoozedUntil
         ? {
             id: 'unsnooze',
@@ -1027,9 +991,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
               separatorBefore: true,
               run: () => {
                 if (!window.confirm(t('mailbox.confirmEmptyTrash'))) return
-                void runFolderAction(() =>
-                  window.waxy.folders.emptyTrash({ accountId: folder.accountId })
-                )
+                void runFolderAction(() => window.waxy.folders.emptyTrash({ accountId: folder.accountId }))
               }
             } as ContextMenuItem
           ]
@@ -1113,10 +1075,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       const target = event.target as HTMLElement | null
       const typing =
         target instanceof HTMLElement &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
 
       // Deliberately not configurable: a palette that cannot be found is no palette, and this
       // is the combination every editor uses for it.
@@ -1184,23 +1143,33 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   }, [messages, openMessageDetail, selectedIds, shortcuts])
 
   const currentFolder = view?.kind === 'folder' ? folders.find((f) => f.id === view.folderId) : null
-  const currentSearch =
-    view?.kind === 'search' ? savedSearches.find((s) => s.id === view.searchId) : undefined
+  const currentSearch = view?.kind === 'search' ? savedSearches.find((s) => s.id === view.searchId) : undefined
   const viewTitle =
     view?.kind === 'unified'
       ? `${t('mailbox.unified')} · ${t(`mailbox.specialUse.${view.specialUse}`)}`
-      : view?.kind === 'snoozed'
-        ? t('snooze.folder')
-        : currentSearch
-        ? currentSearch.name
-        : currentFolder
-          ? folderLabel(currentFolder, t)
-          : t('mailbox.noFolders')
+      : view?.kind === 'tag'
+        ? (tags.find((tag) => tag.keyword === view.keyword)?.name ?? view.keyword)
+        : view?.kind === 'snoozed'
+          ? t('snooze.folder')
+          : currentSearch
+            ? currentSearch.name
+            : currentFolder
+              ? folderLabel(currentFolder, t)
+              : t('mailbox.noFolders')
+  // The inbox says good morning; every other place says what it is.
+  const isInboxView = (view?.kind === 'unified' && view.specialUse === 'inbox') || currentFolder?.specialUse === 'inbox'
+  const hour = new Date().getHours()
+  const heroTitle = isInboxView ? t(hour < 11 ? 'mailbox.greetingMorning' : hour < 18 ? 'mailbox.greetingDay' : 'mailbox.greetingEvening') : viewTitle
+  const unreadHere =
+    view?.kind === 'unified'
+      ? folders.filter((folder) => folder.specialUse === view.specialUse).reduce((sum, folder) => sum + folder.unreadCount, 0)
+      : currentFolder
+        ? currentFolder.unreadCount
+        : messages.filter((message) => !message.isRead).length
   const showAccountColors = view?.kind === 'unified'
   const readerFlagged = activeMessages.some((message) => message.isFlagged)
   // With the preview pane switched off, opening a message takes over the whole pane instead.
-  const readerFullPane =
-    settings.readerPosition === 'hidden' && (openMessageDetail !== null || loadingMessage)
+  const readerFullPane = settings.readerPosition === 'hidden' && (openMessageDetail !== null || loadingMessage)
 
   const readerPane = (
     <section className="mailbox-reader">
@@ -1216,7 +1185,8 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         moveTargets={moveTargets}
         flagged={readerFlagged}
         actions={{
-          onReply: () => composeReply('reply'),
+          onReply: (text) => composeReply('reply', text),
+          onQuickSend: (text) => void sendQuickReply(text),
           onReplyAll: () => composeReply('replyAll'),
           onForward: () => composeReply('forward'),
           onArchive: () => void handleArchive(),
@@ -1236,89 +1206,110 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
 
   const listPane = (
     <section className="mailbox-list">
-      <div className="list-header">
-        <h1 className="list-title">{viewTitle}</h1>
-        <span className="list-count">{t('mailbox.messageCount', { count: totalCount })}</span>
-        {currentSearch && (
-          // What a saved search actually does is otherwise invisible: the name is chosen by the
-          // user and says nothing about the query or how far it reaches. Clicking opens the
-          // editor, so the place that shows the setting is the place that changes it.
-          <button
-            className="saved-search-chip"
-            onClick={() => setSearchDraft(currentSearch)}
-            aria-label={t('savedSearch.edit')}
-            // The list pane can be narrow enough that the query is cut to a few characters,
-            // so the full one has to be readable without opening the editor.
-            title={`${currentSearch.query}\n${t('savedSearch.edit')}`}
-          >
-            <span className="saved-search-chip-query">{currentSearch.query}</span>
-            <span className="saved-search-chip-scope">
-              {currentSearch.accountIds.length === 0
-                ? t('savedSearch.scopeAll')
-                : t('savedSearch.scopeAccounts', { count: currentSearch.accountIds.length })}
-            </span>
-          </button>
-        )}
-        <div className="list-header-spacer" />
-        <button
-          className="quick-filter"
-          data-active={filter.unreadOnly ? 'on' : 'off'}
-          onClick={() => setFilter({ unreadOnly: !filter.unreadOnly })}
-          title={t('mailbox.filterUnread')}
-        >
-          <Mail size={13} strokeWidth={1.75} />
-          <span className="quick-filter-label">{t('mailbox.filterUnread')}</span>
-        </button>
-        <button
-          className="quick-filter"
-          data-active={filter.flaggedOnly ? 'on' : 'off'}
-          onClick={() => setFilter({ flaggedOnly: !filter.flaggedOnly })}
-          title={t('mailbox.filterFlagged')}
-        >
-          <Star size={13} strokeWidth={1.75} />
-          <span className="quick-filter-label">{t('mailbox.filterFlagged')}</span>
-        </button>
-        <button
-          className="quick-filter"
-          data-active={filter.attachmentsOnly ? 'on' : 'off'}
-          onClick={() => setFilter({ attachmentsOnly: !filter.attachmentsOnly })}
-          title={t('mailbox.filterAttachments')}
-        >
-          <Paperclip size={13} strokeWidth={1.75} />
-          <span className="quick-filter-label">{t('mailbox.filterAttachments')}</span>
-        </button>
-        <button
-          className="icon-button"
-          onClick={() => void refresh()}
-          title={t('mailbox.refresh')}
-          aria-label={t('mailbox.refresh')}
-        >
-          <RefreshCw size={14} strokeWidth={1.75} className={loadingMessages ? 'spinning' : ''} />
-        </button>
-      </div>
-
-      {selectedIds.length > 1 && (
-        <div className="bulk-action-bar">
-          <span>{t('mailbox.selectedCount', { count: selectedIds.length })}</span>
-          <button onClick={() => void handleMarkRead()}>
-            <CheckCheck size={13} strokeWidth={1.75} />
-            {t('mailbox.markRead')}
-          </button>
-          <button onClick={() => void handleArchive()}>
-            <Archive size={13} strokeWidth={1.75} />
-            {t('mailbox.archive')}
-          </button>
-          <button onClick={() => void handleJunk()}>
-            <ShieldAlert size={13} strokeWidth={1.75} />
-            {t('mailbox.junk')}
-          </button>
-          <button onClick={() => void handleDelete()}>
-            <Trash2 size={13} strokeWidth={1.75} />
-            {t('mailbox.delete')}
-          </button>
-          <button className="icon-button" onClick={() => setSelection([], null)}>
-            <X size={13} strokeWidth={1.75} />
-          </button>
+      {selectedIds.length > 1 ? (
+        <div className="list-hero selecting">
+          <div className="hero-row">
+            <button className="chipbtn" onClick={() => setSelection([], null)} aria-label={t('compose.cancel')}>
+              <X size={18} strokeWidth={2} />
+            </button>
+            <div className="hero-text">
+              <h1>{t('mailbox.selectedCount', { count: selectedIds.length })}</h1>
+            </div>
+            <button className="chipbtn" onClick={() => void handleArchive()} aria-label={t('mailbox.archive')} title={t('mailbox.archive')}>
+              <Archive size={18} strokeWidth={2} />
+            </button>
+            <button className="chipbtn" onClick={() => void handleJunk()} aria-label={t('mailbox.junk')} title={t('mailbox.junk')}>
+              <ShieldAlert size={18} strokeWidth={2} />
+            </button>
+            <button className="chipbtn" onClick={() => void handleDelete()} aria-label={t('mailbox.delete')} title={t('mailbox.delete')}>
+              <Trash2 size={18} strokeWidth={2} />
+            </button>
+            <button className="chipbtn" onClick={() => void handleMarkRead()} aria-label={t('mailbox.markRead')} title={t('mailbox.markRead')}>
+              <MailOpen size={18} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="list-hero">
+          <div className="hero-row">
+            <div className="hero-text">
+              <h1 className="list-title">{heroTitle}</h1>
+              <p>{unreadHere > 0 ? t('mailbox.unreadHere', { count: unreadHere }) : t('mailbox.nothingNew')}</p>
+            </div>
+            {currentSearch && (
+              // What a saved search actually does is otherwise invisible: the name is chosen by the
+              // user and says nothing about the query or how far it reaches. Clicking opens the
+              // editor, so the place that shows the setting is the place that changes it.
+              <button
+                className="saved-search-chip"
+                onClick={() => setSearchDraft(currentSearch)}
+                aria-label={t('savedSearch.edit')}
+                title={`${currentSearch.query}\n${t('savedSearch.edit')}`}
+              >
+                <span className="saved-search-chip-query">{currentSearch.query}</span>
+                <span className="saved-search-chip-scope">
+                  {currentSearch.accountIds.length === 0
+                    ? t('savedSearch.scopeAll')
+                    : t('savedSearch.scopeAccounts', { count: currentSearch.accountIds.length })}
+                </span>
+              </button>
+            )}
+            <button className="chipbtn" onClick={() => void handleSyncAll()} disabled={syncRunning} aria-label={t('mailbox.syncAll')} title={syncLabel}>
+              <RefreshCw size={18} strokeWidth={2} className={syncRunning || loadingMessages ? 'spinning' : ''} />
+            </button>
+          </div>
+          <div className="hero-search">
+            <label className="hero-field">
+              <Search size={18} strokeWidth={1.75} />
+              <input
+                ref={searchInputRef}
+                className="search-input"
+                type="search"
+                placeholder={t('mailbox.searchPlaceholder')}
+                aria-label={t('mailbox.searchPlaceholder')}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <>
+                  {/* Saving is offered where the search is, not in the settings: the moment you
+                      know a search is worth keeping is the moment you have just run it. */}
+                  <button className="field-button" onClick={saveCurrentSearch} aria-label={t('savedSearch.save')} title={t('savedSearch.save')}>
+                    <Star size={15} strokeWidth={1.75} />
+                  </button>
+                  <button className="field-button" onClick={() => setSearchQuery('')} aria-label={t('compose.cancel')}>
+                    <X size={15} strokeWidth={1.75} />
+                  </button>
+                </>
+              )}
+            </label>
+          </div>
+          <div className="hero-filters" role="group" aria-label={t('mailbox.filters')}>
+            <button
+              data-active={filter.unreadOnly ? 'on' : 'off'}
+              aria-pressed={filter.unreadOnly}
+              onClick={() => setFilter({ unreadOnly: !filter.unreadOnly })}
+            >
+              {filter.unreadOnly ? <Check size={15} strokeWidth={2} /> : <Mail size={15} strokeWidth={2} />}
+              {t('mailbox.filterUnread')}
+            </button>
+            <button
+              data-active={filter.flaggedOnly ? 'on' : 'off'}
+              aria-pressed={filter.flaggedOnly}
+              onClick={() => setFilter({ flaggedOnly: !filter.flaggedOnly })}
+            >
+              {filter.flaggedOnly ? <Check size={15} strokeWidth={2} /> : <Star size={15} strokeWidth={2} />}
+              {t('mailbox.filterFlagged')}
+            </button>
+            <button
+              data-active={filter.attachmentsOnly ? 'on' : 'off'}
+              aria-pressed={filter.attachmentsOnly}
+              onClick={() => setFilter({ attachmentsOnly: !filter.attachmentsOnly })}
+            >
+              {filter.attachmentsOnly ? <Check size={15} strokeWidth={2} /> : <Paperclip size={15} strokeWidth={2} />}
+              {t('mailbox.filterAttachments')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -1345,9 +1336,15 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             setSelection([message.id], message.id)
             void handleDelete()
           }}
-          onContextMenu={(message, x, y) =>
-            setContextMenu({ x, y, items: messageMenuItems(message) })
-          }
+          onArchiveRow={(message) => {
+            setSelection([message.id], message.id)
+            void handleArchive()
+          }}
+          onToggleReadRow={(message) => {
+            setSelection([message.id], message.id)
+            void (message.isRead ? handleMarkUnread() : handleMarkRead())
+          }}
+          onContextMenu={(message, x, y) => setContextMenu({ x, y, items: messageMenuItems(message) })}
           onDragMessages={(ids) => {
             draggedIds.current = ids
           }}
@@ -1360,38 +1357,15 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
   return (
     <div className="mailbox-shell">
       <header className="app-topbar">
-        <button className="compose-new-button" onClick={() => openCompose({})}>
-          <PenSquare size={15} strokeWidth={1.75} />
-          {t('mailbox.newMessage')}
-        </button>
-        <div className="global-search">
-          <Search size={14} strokeWidth={1.75} />
-          <input
-            ref={searchInputRef}
-            className="search-input"
-            placeholder={t('mailbox.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <>
-              {/* Saving is offered where the search is, not in the settings: the moment you
-                  know a search is worth keeping is the moment you have just run it. */}
-              <button
-                className="icon-button"
-                onClick={saveCurrentSearch}
-                aria-label={t('savedSearch.save')}
-                title={t('savedSearch.save')}
-              >
-                <Star size={14} strokeWidth={1.75} />
-              </button>
-              <button className="icon-button" onClick={() => setSearchQuery('')} aria-label={t('compose.cancel')}>
-                <X size={14} strokeWidth={1.75} />
-              </button>
-            </>
-          )}
-          <kbd>Ctrl+K</kbd>
+        <div className="brand">
+          <Seal />
+          <span>Waxy</span>
         </div>
+        <button className="global-search cmdbar" onClick={() => setPaletteOpen(true)}>
+          <Search size={14} strokeWidth={1.75} />
+          <span>{t('mailbox.commandPlaceholder')}</span>
+          <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘⇧P' : 'Ctrl+Shift+P'}</kbd>
+        </button>
         {/* Actions taken without a connection are otherwise invisible: they look done, and
             the only sign that they have not reached the server yet is this. */}
         {/* A message that has not gone out yet is named separately. "3 Aktionen warten" is
@@ -1405,11 +1379,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
         {/* Planned, not stuck. Clicking lists what is waiting and offers to call it back.
             A scheduled message that cannot be taken back is a promise, not a plan. */}
         {pending.scheduled > 0 && (
-          <button
-            className="pending-chip scheduled"
-            title={t('pending.scheduledHint')}
-            onClick={() => void showScheduled()}
-          >
+          <button className="pending-chip scheduled" title={t('pending.scheduledHint')} onClick={() => void showScheduled()}>
             <Clock size={13} strokeWidth={1.75} />
             {t('pending.scheduled', { count: pending.scheduled })}
           </button>
@@ -1418,61 +1388,34 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             looks done, and until now the only way to change one's mind about a move was to
             move the message somewhere else again. */}
         {pending.total - pending.byKind.send > 0 && (
-          <button
-            className="pending-chip"
-            title={t('pending.waitingHint')}
-            onClick={() => void showWaiting()}
-          >
+          <button className="pending-chip" title={t('pending.waitingHint')} onClick={() => void showWaiting()}>
             <CloudOff size={13} strokeWidth={1.75} />
             {t('pending.waiting', { count: pending.total - pending.byKind.send })}
           </button>
         )}
         {pending.failed > 0 && (
-          <button
-            className="pending-chip failed"
-            title={t('pending.failedHint')}
-            onClick={() => void discardFailed()}
-          >
+          <button className="pending-chip failed" title={t('pending.failedHint')} onClick={() => void discardFailed()}>
             <CloudOff size={13} strokeWidth={1.75} />
             {t('pending.failed', { count: pending.failed })}
           </button>
         )}
-        <button
-          className="icon-button"
-          onClick={() => void handleSyncAll()}
-          disabled={syncRunning}
-          aria-label={t('mailbox.syncAll')}
-          title={syncLabel}
-        >
-          <RefreshCw
-            size={16}
-            strokeWidth={1.75}
-            className={syncRunning ? 'spinning' : undefined}
-          />
-        </button>
-        <button
-          className="icon-button"
-          onClick={onOpenSettings}
-          aria-label={t('settings.title')}
-          title={t('settings.title')}
-        >
-          <SettingsIcon size={16} strokeWidth={1.75} />
+        <button className="keys-button" onClick={() => onOpenSettings('shortcuts')} title={t('settings.sections.shortcuts')}>
+          {t('mailbox.shortcutsButton')}
         </button>
       </header>
 
-      <div
-        className="mailbox-body"
-        ref={bodyRef}
-        style={{ gridTemplateColumns: `${sidebarWidth}px 5px minmax(0, 1fr)` }}
-      >
+      <div className="mailbox-body" ref={bodyRef} style={{ gridTemplateColumns: `${sidebarWidth}px 5px minmax(0, 1fr)` }}>
         <aside className="mailbox-sidebar">
+          <button className="compose-new-button" onClick={() => openCompose({})}>
+            <PenSquare size={16} strokeWidth={1.75} />
+            {t('mailbox.newMessage')}
+          </button>
           {foldersError && <p className="wizard-error">{foldersError}</p>}
           <FolderTree
             accounts={accounts}
             folders={folders}
             savedSearches={savedSearches}
             snoozedCount={snoozedCount}
-            openTaskCount={openTaskCount}
             view={view}
             connectionStates={connectionStates}
             unifiedEnabled={settings.unifiedFolders}
@@ -1483,12 +1426,8 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
                 if (folder) select(folder.accountId)
               }
             }}
-            onFolderContextMenu={(folder, x, y) =>
-              setContextMenu({ x, y, items: folderMenuItems(folder) })
-            }
-            onSavedSearchContextMenu={(search, x, y) =>
-              setContextMenu({ x, y, items: savedSearchMenuItems(search) })
-            }
+            onFolderContextMenu={(folder, x, y) => setContextMenu({ x, y, items: folderMenuItems(folder) })}
+            onSavedSearchContextMenu={(search, x, y) => setContextMenu({ x, y, items: savedSearchMenuItems(search) })}
             onAccountContextMenu={(account, x, y) =>
               setContextMenu({
                 x,
@@ -1515,13 +1454,19 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
                     label: t('settings.editAccount'),
                     icon: SettingsIcon,
                     separatorBefore: true,
-                    run: onOpenSettings
+                    run: () => onOpenSettings('accounts')
                   }
                 ]
               })
             }
             onDropMessages={(folder) => void handleDropOnFolder(folder)}
           />
+          <div className="side-foot">
+            <button className="nav-button" onClick={() => onOpenSettings()}>
+              <SettingsIcon size={18} strokeWidth={1.75} />
+              {t('settings.title')}
+            </button>
+          </div>
         </aside>
 
         <Splitter
@@ -1533,18 +1478,6 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           onResizeEnd={(size) => void updateSettings({ sidebarWidth: size })}
         />
 
-        {/* The daily list takes the whole pane. It holds tasks, not mail, so neither the
-            message list nor the reading pane has anything to show beside it. */}
-        {view?.kind === 'daily' ? (
-          <main className="mailbox-main reader-hidden">
-            <DailyList
-              onOpenMail={(ref) => {
-                setView({ kind: 'folder', folderId: ref.folderId })
-                void openMessageByRef(ref)
-              }}
-            />
-          </main>
-        ) : (
         <main
           className={`mailbox-main reader-${settings.readerPosition}`}
           // minmax keeps the list from collapsing to nothing in a small window: the list
@@ -1552,7 +1485,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
           style={
             settings.readerPosition === 'right'
               ? {
-                  gridTemplateColumns: `minmax(${LIST_MIN}px, 1fr) 5px minmax(0, ${readerPaneWidth}px)`
+                  gridTemplateColumns: `${listPaneWidth}px 5px minmax(0, 1fr)`
                 }
               : settings.readerPosition === 'bottom'
                 ? {
@@ -1566,12 +1499,11 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             <>
               <Splitter
                 axis="x"
-                size={readerPaneWidth}
-                min={READER_MIN}
-                max={readerWidthMax}
-                invert
-                onResize={(size) => setLocalSettings({ readerPaneWidth: size })}
-                onResizeEnd={(size) => void updateSettings({ readerPaneWidth: size })}
+                size={listPaneWidth}
+                min={LIST_MIN}
+                max={listWidthMax}
+                onResize={(size) => setLocalSettings({ listPaneWidth: size })}
+                onResizeEnd={(size) => void updateSettings({ listPaneWidth: size })}
               />
               {readerPane}
             </>
@@ -1591,14 +1523,35 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
             </>
           )}
         </main>
-        )}
       </div>
+
+      {composes.map((compose) => (
+        <DockedCompose
+          key={compose.id}
+          seed={compose.seed}
+          accounts={accounts}
+          minimized={compose.minimized}
+          lift={!compose.minimized && composes.some((other) => other.minimized)}
+          slot={composes.filter((other) => other.minimized).findIndex((other) => other.id === compose.id)}
+          onMinimize={(minimized) =>
+            setComposes((current) =>
+              current.map((other) =>
+                other.id === compose.id
+                  ? { ...other, minimized }
+                  : // Only one is in full: opening one puts the others down.
+                    minimized
+                    ? other
+                    : { ...other, minimized: true }
+              )
+            )
+          }
+          onClose={() => setComposes((current) => current.filter((other) => other.id !== compose.id))}
+        />
+      ))}
 
       <ContextMenu state={contextMenu} onClose={() => setContextMenu(null)} />
 
-      {paletteOpen && (
-        <CommandPalette commands={paletteCommands} onClose={() => setPaletteOpen(false)} />
-      )}
+      {paletteOpen && <CommandPalette commands={paletteCommands} onClose={() => setPaletteOpen(false)} />}
 
       {snoozeOpen && (
         <SnoozeDialog
@@ -1612,12 +1565,7 @@ function Mailbox({ onOpenSettings }: MailboxProps): JSX.Element {
       )}
 
       {searchDraft && (
-        <SavedSearchDialog
-          draft={searchDraft}
-          accounts={accounts}
-          onSave={(entry) => void commitSavedSearch(entry)}
-          onCancel={() => setSearchDraft(null)}
-        />
+        <SavedSearchDialog draft={searchDraft} accounts={accounts} onSave={(entry) => void commitSavedSearch(entry)} onCancel={() => setSearchDraft(null)} />
       )}
     </div>
   )

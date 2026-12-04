@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import type { Attachment } from 'mailparser'
 import { isInside, safeFilename } from '@waxy/core/safeFilename'
-import { insertAttachment, setAttachmentLocalPath } from '../db/repositories/attachmentsRepo'
+import { deleteAttachmentsOf, insertAttachment, setAttachmentLocalPath } from '../db/repositories/attachmentsRepo'
 
 /**
  * Writes the attachments of a parsed message to the cache and records them.
@@ -14,12 +14,10 @@ import { insertAttachment, setAttachmentLocalPath } from '../db/repositories/att
  * does mean they land in the cache in the clear. The cache is emptied automatically after
  * 30 days and can be cleared by hand under Privacy.
  */
-export async function persistAttachments(
-  db: SqlDb,
-  accountId: string,
-  messageId: string,
-  attachments: Attachment[]
-): Promise<void> {
+export async function persistAttachments(db: SqlDb, accountId: string, messageId: string, attachments: Attachment[]): Promise<void> {
+  // Written down anew each time: after the cache was emptied the rows of an attachment are there and their files are not, and a message that is read again has to get
+  // them back and not a second set of rows beside the first.
+  await deleteAttachmentsOf(db, messageId)
   for (const attachment of attachments) {
     const attachmentId = await insertAttachment(db, {
       messageId,

@@ -36,16 +36,19 @@ const MAX_BYTES = 256 * 1024
  * holds the promise regardless of the signal. Measured against a domain that does not answer:
  * without the outer race a single lookup ran for close to two minutes.
  */
-async function fetchText(url: string): Promise<string | null> {
+export async function fetchText(url: string, fetchImpl: typeof fetch = fetch): Promise<string | null> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   const request = async (): Promise<string | null> => {
-    const response = await fetch(url, {
+    const response = await fetchImpl(url, {
       signal: controller.signal,
       redirect: 'follow',
       headers: { Accept: 'application/xml, text/xml' }
     })
     if (!response.ok) return null
+    // Redirects are followed, and where they lead is looked at: a document that came over a line that is not encrypted is not believed, however it was reached. A server
+    // that answers on https and sends the client on to http is the case that this is for.
+    if (response.url && !response.url.toLowerCase().startsWith('https://')) return null
     const length = Number(response.headers.get('content-length') ?? 0)
     if (length > MAX_BYTES) return null
     const text = await response.text()
@@ -73,20 +76,14 @@ async function fromSrv(domain: string, email: string): Promise<DiscoveredConfig 
     try {
       // Same reason as the fetch: a resolver that does not answer must not hold the setup.
       const records = await withTimeout(resolveSrv(`${service}.${domain}`), TIMEOUT_MS, service)
-      const usable = records
-        .filter((record) => record.name && record.name !== '.')
-        .sort((a, b) => a.priority - b.priority || b.weight - a.weight)[0]
+      const usable = records.filter((record) => record.name && record.name !== '.').sort((a, b) => a.priority - b.priority || b.weight - a.weight)[0]
       return usable ? { host: usable.name, port: usable.port } : null
     } catch {
       return null
     }
   }
 
-  const [imaps, submissions, submission] = await Promise.all([
-    lookup('_imaps._tcp'),
-    lookup('_submissions._tcp'),
-    lookup('_submission._tcp')
-  ])
+  const [imaps, submissions, submission] = await Promise.all([lookup('_imaps._tcp'), lookup('_submissions._tcp'), lookup('_submission._tcp')])
   if (!imaps) return null
 
   // `_submissions` is the implicit-TLS one, `_submission` the STARTTLS one; the record that

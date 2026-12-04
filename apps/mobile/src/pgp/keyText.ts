@@ -1,5 +1,5 @@
 import { daysUntilExpiry, keyHealth, type KeyFacts } from '@waxy/core/keyHealth'
-import { t, tn } from '../i18n'
+import { t } from '../i18n'
 
 /**
  * What to tell of a key that is not in order, for a tag on its card, or null for a key that is. A key that was withdrawn or
